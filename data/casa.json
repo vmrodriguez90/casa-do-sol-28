@@ -1366,6 +1366,38 @@
       ],
       "fijo": true,
       "revision": 40
+    },
+    {
+      "id": "tb-comedor",
+      "nivel": "pb",
+      "tipo": "estufa",
+      "nombre": "Estufa tiro balanceado grande (entre la puerta-ventana y la puerta vaivén)",
+      "rect": [576, 820, 70, 22],
+      "fijo": true
+    },
+    {
+      "id": "tb-habitacion",
+      "nivel": "pb",
+      "tipo": "estufa",
+      "nombre": "Estufa tiro balanceado (ubicación aproximada)",
+      "rect": [1000, 1578, 50, 22],
+      "fijo": true
+    },
+    {
+      "id": "tb-dorm-fondo",
+      "nivel": "pa",
+      "tipo": "estufa",
+      "nombre": "Estufa tiro balanceado (ubicación aproximada)",
+      "rect": [1000, 700, 50, 22],
+      "fijo": true
+    },
+    {
+      "id": "tb-dorm-frente",
+      "nivel": "pa",
+      "tipo": "estufa",
+      "nombre": "Estufa tiro balanceado (ubicación aproximada)",
+      "rect": [1000, 1578, 50, 22],
+      "fijo": true
     }
   ],
   "correcciones": [

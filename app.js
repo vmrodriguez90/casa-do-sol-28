@@ -583,7 +583,7 @@
       } else if (m.tipo === "parrilla") {
         for (let i = 1; i < 6; i++) el("line", { x1: x + 8, y1: y + h * i / 6, x2: x + w - 8, y2: y + h * i / 6, class: "eq-linea-f" }, grupo);
       }
-      const corto = { heladera: "Heladera", horno: "Horno", lavarropas: "", anafe: "", bacha: "", parrilla: "Parrilla", mesa: "Mesa", barra: "Barra", banera: "", "ducha-panel": "", placard: "PL" }[m.tipo];
+      const corto = { heladera: "Heladera", horno: "Horno", lavarropas: "", anafe: "", bacha: "", parrilla: "Parrilla", mesa: "Mesa", barra: "Barra", banera: "", "ducha-panel": "", placard: "PL", estufa: "TB" }[m.tipo];
       const txt = corto ?? (w > 120 || h > 120 ? m.nombre : "");
       if (txt) {
         const vertical = h > w * 2.2;
