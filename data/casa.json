@@ -457,7 +457,7 @@
       "area_m2": 2.73,
       "cota_piso": "+0.10",
       "humedo": true,
-      "nota": "Ventilación forzada por conducto 4\". Mesada contra el fondo con, en orden: pileta, lavarropas y termotanque contra la pared. Está abierto hacia la cocina (dos pasos a los costados de la heladera) y hacia el pasillo. La pared del lado del pasillo solo existe a lo largo de la mesada.",
+      "nota": "Ventilación forzada por conducto 4\". Mesada contra el fondo con, en orden: pileta, lavarropas y termotanque contra la pared. Está abierto hacia la cocina (dos pasos a los costados de la heladera) y hacia el pasillo. La pared del lado del pasillo solo existe a lo largo de la mesada. En el rincón junto a la medianera hay un placard (por ahí suben los caños de agua).",
       "poligono": [
         [
           875,
@@ -477,7 +477,7 @@
         ]
       ],
       "etiqueta": [
-        1030,
+        950,
         1045
       ]
     },
@@ -493,7 +493,7 @@
       "area_m2": 2.73,
       "cota_piso": "+0.10",
       "humedo": true,
-      "nota": "Ventilación forzada por conducto 4\". Inodoro, bacha rectangular hacia el medio y ducha en el rincón.",
+      "nota": "Ventilación forzada por conducto 4\". Inodoro, mesada con bacha rectangular y ducha en el rincón.",
       "etiqueta": [
         965,
         1232
@@ -1184,6 +1184,20 @@
       "fijo": true
     },
     {
+      "id": "mesada-bano-pb",
+      "nivel": "pb",
+      "tipo": "mesada",
+      "nombre": "Mesada",
+      "rect": [
+        875,
+        1150,
+        140,
+        52
+      ],
+      "fijo": true,
+      "revision": 44
+    },
+    {
       "id": "bacha-bano-pb",
       "nivel": "pb",
       "tipo": "bacha",
@@ -1366,6 +1380,20 @@
       ],
       "fijo": true,
       "revision": 40
+    },
+    {
+      "id": "placard-lavadero",
+      "nivel": "pb",
+      "tipo": "placard",
+      "nombre": "Placard",
+      "rect": [
+        1022,
+        1012,
+        63,
+        70
+      ],
+      "fijo": true,
+      "revision": 43
     }
   ],
   "correcciones": [
@@ -1584,6 +1612,18 @@
       ],
       "motivo": "Pared entre el comedor y la escalera de H°A°",
       "revision": 36
+    },
+    {
+      "nivel": "pb",
+      "tipo": "agregar-muro",
+      "rect": [
+        650,
+        866,
+        20,
+        42
+      ],
+      "motivo": "El vano de la puerta de vaivén es de una persona (~0,80 m); el resto es pared",
+      "revision": 42
     }
   ],
   "_ayuda_aberturas": "aberturas: puertas (bisagra → cierre = hoja cerrada; 'abre' 1 o -1 elige de qué lado barre) y ventanas (p1 → p2 sobre el eje del muro, 'espesor' del muro). escaleras: tramos con pedadas, compensados y línea de corte. Todo en cm.",
@@ -1860,18 +1900,18 @@
       "id": "puerta-cocina-comedor",
       "nivel": "pb",
       "tipo": "puerta-vaiven",
-      "nombre": "Puerta de vaivén entre cocina y comedor",
+      "nombre": "Puerta de vaivén entre cocina y comedor (0,80 m)",
       "linea": [
         [
           660,
-          868
+          988
         ],
         [
           660,
-          988
+          908
         ]
       ],
-      "revision": 37
+      "revision": 42
     }
   ],
   "escaleras": [
