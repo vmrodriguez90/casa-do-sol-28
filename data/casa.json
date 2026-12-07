@@ -364,7 +364,7 @@
           1000
         ]
       ],
-      "nota": "Mesada en L (contra el fondo y la medianera derecha) con pileta, anafe y horno empotrado. Barra, mesa empotrada y heladera dentro de un mueble de melamina que da la espalda al lavadero."
+      "nota": "Mesada en L: la de la bacha (1,64 × 0,59) va contra el fondo hasta la medianera y la de la hornalla (1,67 × 0,59) sigue por la medianera hasta el mueble del horno. Barra de 1,55 × 0,60 perpendicular al fondo, con la mesa empotrada de 1,20 × 0,80 pegada a su costado. Heladera dentro de un mueble de melamina que da la espalda al lavadero."
     },
     {
       "id": "garage",
@@ -999,7 +999,7 @@
       ]
     }
   ],
-  "_ayuda_equipamiento": "equipamiento: muebles y artefactos dibujados sobre el plano (rect [x, y, ancho, alto] o linea). correcciones: ajustes sobre el plano importado del PDF. tipo 'quitar-muro' tapa un muro que ya no existe, 'agregar-muro' dibuja uno nuevo y 'ocultar-detalle' esconde líneas sobrantes. 'revision' es el número de la marca que originó el cambio.",
+  "_ayuda_equipamiento": "equipamiento: muebles y artefactos dibujados sobre el plano (rect [x, y, ancho, alto] o linea). correcciones: ajustes sobre el plano importado del PDF. tipo 'quitar-muro' tapa un muro que ya no existe, 'agregar-muro' dibuja uno nuevo y 'ocultar-detalle' esconde líneas sobrantes. 'revision' es el número de la marca que originó el cambio. 'medido': true si el tamaño sale de una medición en obra (no tocarlo al corregir posiciones).",
   "equipamiento": [
     {
       "id": "parrilla",
@@ -1033,29 +1033,31 @@
       "id": "mesada-cocina-fondo",
       "nivel": "pb",
       "tipo": "mesada",
-      "nombre": "Mesada",
+      "nombre": "Mesada bacha",
       "rect": [
-        876,
+        921,
         700,
-        209,
-        62
+        164,
+        59
       ],
       "revision": 12,
-      "fijo": true
+      "fijo": true,
+      "medido": true
     },
     {
       "id": "mesada-cocina-lateral",
       "nivel": "pb",
       "tipo": "mesada",
-      "nombre": "Mesada / muebles",
+      "nombre": "Mesada hornalla",
       "rect": [
-        1023,
-        762,
-        62,
-        238
+        1026,
+        759,
+        59,
+        167
       ],
       "revision": 13,
-      "fijo": true
+      "fijo": true,
+      "medido": true
     },
     {
       "id": "bacha-cocina",
@@ -1063,7 +1065,7 @@
       "tipo": "bacha",
       "nombre": "Pileta de cocina",
       "rect": [
-        915,
+        928,
         712,
         75,
         40
@@ -1086,6 +1088,19 @@
       "fijo": true
     },
     {
+      "id": "mueble-horno",
+      "nivel": "pb",
+      "tipo": "mesada",
+      "nombre": "Mueble del horno",
+      "rect": [
+        1026,
+        926,
+        59,
+        74
+      ],
+      "fijo": true
+    },
+    {
       "id": "horno",
       "nivel": "pb",
       "tipo": "horno",
@@ -1105,13 +1120,14 @@
       "tipo": "barra",
       "nombre": "Barra",
       "rect": [
-        836,
+        816,
         700,
-        40,
-        178
+        60,
+        155
       ],
       "revision": 16,
-      "fijo": true
+      "fijo": true,
+      "medido": true
     },
     {
       "id": "mesa-cocina",
@@ -1119,13 +1135,14 @@
       "tipo": "mesa",
       "nombre": "Mesa empotrada",
       "rect": [
-        735,
-        790,
-        95,
-        50
+        696,
+        775,
+        120,
+        80
       ],
       "revision": 17,
-      "fijo": true
+      "fijo": true,
+      "medido": true
     },
     {
       "id": "heladera",
