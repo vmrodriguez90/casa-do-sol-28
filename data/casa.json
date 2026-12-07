@@ -364,7 +364,7 @@
           1000
         ]
       ],
-      "nota": "Mesada en L: la de la bacha (1,64 × 0,59) va contra el fondo hasta la medianera y la de la hornalla (1,67 × 0,59) sigue por la medianera hasta el mueble del horno. Barra de 1,55 × 0,60 perpendicular al fondo, con la mesa empotrada de 1,20 × 0,80 pegada a su costado. Heladera dentro de un mueble de melamina que da la espalda al lavadero."
+      "nota": "Mesada en L: la de la bacha (1,64 × 0,59) va contra el fondo hasta la medianera y la de la hornalla (1,67 × 0,59) sigue por la medianera hasta el mueble del horno. Barra de 1,55 × 0,60 perpendicular al fondo, pegada a la mesada de la bacha, con la mesa empotrada de 1,20 × 0,80 pegada a su costado. Heladera dentro de un mueble de melamina que da la espalda al lavadero."
     },
     {
       "id": "garage",
@@ -1120,7 +1120,7 @@
       "tipo": "barra",
       "nombre": "Barra",
       "rect": [
-        816,
+        861,
         700,
         60,
         155
@@ -1135,7 +1135,7 @@
       "tipo": "mesa",
       "nombre": "Mesa empotrada",
       "rect": [
-        696,
+        741,
         775,
         120,
         80
