@@ -364,7 +364,7 @@
           1000
         ]
       ],
-      "nota": "Mesada en L: la de la bacha (1,64 × 0,59) va contra el fondo hasta la medianera y la de la hornalla (1,67 × 0,59) sigue por la medianera hasta el mueble del horno. Barra de 1,55 × 0,60 perpendicular al fondo, pegada a la mesada de la bacha, con la mesa empotrada de 1,20 × 0,80 pegada a su costado. Heladera dentro de un mueble de melamina que da la espalda al lavadero."
+      "nota": "Mesada en L: la de la bacha (1,64 × 0,59) va contra el fondo hasta la medianera y la de la hornalla (1,67 × 0,59) sigue por la medianera hasta el mueble del horno; las hornallas empiezan a 0,40 m del comienzo de esta mesada (del lado de la bacha). Barra de 1,55 × 0,60 perpendicular al fondo, pegada a la mesada de la bacha, con la mesa empotrada de 1,20 × 0,80 pegada a su costado. Heladera dentro de un mueble de melamina que da la espalda al lavadero."
     },
     {
       "id": "garage",
@@ -1080,12 +1080,13 @@
       "nombre": "Anafe",
       "rect": [
         1030,
-        787,
+        799,
         48,
         50
       ],
       "revision": 15,
-      "fijo": true
+      "fijo": true,
+      "medido": true
     },
     {
       "id": "mueble-horno",
