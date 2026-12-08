@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-135 -64 610 572" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<style>text{fill:#2b2824}.t{font-size:13px;font-weight:700}.s{font-size:10.5px;fill:#5c5852}.m{font-size:10px}.c{font-size:9px;fill:#5c5852}.r{font-size:9.5px;fill:#b3261e;font-weight:700}</style>
+<rect x="-135" y="-64" width="610" height="572" fill="#ffffff"/>
+<text class="t" x="-125" y="-42">Dormitorio del fondo · pared de la puerta, vista desde adentro</text>
+<text class="s" x="-125" y="-26">Mueble alto propuesto. Alturas estimadas: medir H1, H2 y H3 antes de pedir presupuesto.</text>
+<polygon points="0,400 0,100.0 227,10 420,86.5 420,400" fill="#faf8f4" stroke="#444" stroke-width="1"/>
+<polyline points="-15,102.4 227,6.5 435,89.0" fill="none" stroke="#8b5a2b" stroke-width="7"/>
+<rect x="-15" y="105.9" width="15" height="294.1" fill="#9a958c"/>
+<rect x="420" y="86.5" width="15" height="313.5" fill="#9a958c"/>
+<rect x="-15" y="400" width="450" height="10" fill="#9a958c"/>
+<rect x="221" y="12" width="12" height="20" fill="#6b4423"/>
+<line x1="233" y1="22" x2="250" y2="3" stroke="#6b4423" stroke-width=".8"/><text class="c" x="252" y="1">viga cumbrera</text>
+<rect x="370" y="190" width="50" height="210" fill="#ece6dc" stroke="#6d685f"/>
+<rect x="365" y="180" width="55" height="10" fill="#a0522d"/>
+<rect x="370" y="115" width="50" height="65" fill="#ece6dc" stroke="#6d685f"/>
+<text class="c" x="395" y="153" text-anchor="middle">maletero</text>
+<text class="c" x="395" y="280" text-anchor="middle">placard</text>
+<text class="c" x="395" y="291" text-anchor="middle">de costado</text>
+<rect x="232" y="193" width="76" height="207" fill="#a0522d"/>
+<rect x="239" y="200" width="62" height="200" fill="#c98b4f"/>
+<circle cx="246" cy="300" r="2" fill="#5a3a1a"/>
+<text class="c" x="270" y="250" text-anchor="middle" style="fill:#3d2510">puerta</text>
+<rect x="192" y="276" width="8" height="14" fill="#eee6cc" stroke="#8e8a83" stroke-width=".6"/>
+<rect x="0" y="345" width="200" height="55" fill="none" stroke="#8e8a83" stroke-dasharray="5 4"/>
+<text class="c" x="100" y="376" text-anchor="middle">cama (adelante)</text>
+<rect x="2" y="105" width="218" height="75" fill="#ffffff" stroke="#8a4a20" stroke-width="2"/>
+<line x1="111.0" y1="105" x2="111.0" y2="180" stroke="#8a4a20" stroke-width="1"/>
+<rect x="104.0" y="150" width="4" height="9" fill="#2b2824"/>
+<rect x="114.0" y="150" width="4" height="9" fill="#2b2824"/>
+<polygon points="2,105 220,105 220,15.8 2,102.2" fill="#f6f1e8" stroke="#8a4a20" stroke-width="2"/>
+<line x1="60" y1="105" x2="60" y2="79.2" stroke="#8a4a20" stroke-width="1"/>
+<line x1="140" y1="105" x2="140" y2="47.5" stroke="#8a4a20" stroke-width="1"/>
+<rect x="234" y="105" width="134" height="75" fill="#ffffff" stroke="#8a4a20" stroke-width="2"/>
+<line x1="301.0" y1="105" x2="301.0" y2="180" stroke="#8a4a20" stroke-width="1"/>
+<rect x="294.0" y="150" width="4" height="9" fill="#2b2824"/>
+<rect x="304.0" y="150" width="4" height="9" fill="#2b2824"/>
+<polygon points="234,105 368,105 368,68.9 234,15.8" fill="#f6f1e8" stroke="#8a4a20" stroke-width="2"/>
+<line x1="301" y1="105" x2="301" y2="42.3" stroke="#8a4a20" stroke-width="1"/>
+<text class="m" x="56.5" y="138" text-anchor="middle">corredizas</text>
+<text class="m" x="267.5" y="138" text-anchor="middle">corredizas</text>
+<text class="m" x="-127" y="44">Arriba de +2,95:</text>
+<text class="m" x="-127" y="57">puertas de abrir,</text>
+<text class="m" x="-127" y="70">cosas de temporada</text>
+<polyline points="-36,57 -20,57 105,86" fill="none" stroke="#6d685f" stroke-width=".7"/>
+<text class="m" x="-127" y="131">De +2,20 a +2,95:</text>
+<text class="m" x="-127" y="144">corredizas como</text>
+<text class="m" x="-127" y="157">las del maletero</text>
+<polyline points="-36,144 30,144" fill="none" stroke="#6d685f" stroke-width=".7"/>
+<line x1="368" y1="105" x2="440" y2="105" stroke="#6d685f" stroke-width=".7" stroke-dasharray="3 3"/>
+<text class="m" x="443" y="108.5">+2,95</text>
+<line x1="368" y1="180" x2="440" y2="180" stroke="#6d685f" stroke-width=".7" stroke-dasharray="3 3"/>
+<text class="m" x="443" y="183.5">+2,20</text>
+<line x1="8" y1="400" x2="8" y2="96.8" stroke="#b3261e" stroke-width="1" stroke-dasharray="4 3"/>
+<circle cx="8" cy="300" r="10" fill="#ffffff" stroke="#b3261e" stroke-width="1.2"/>
+<text class="r" x="8" y="303.3" text-anchor="middle">H1</text>
+<line x1="215" y1="400" x2="215" y2="14.8" stroke="#b3261e" stroke-width="1" stroke-dasharray="4 3"/>
+<circle cx="215" cy="300" r="10" fill="#ffffff" stroke="#b3261e" stroke-width="1.2"/>
+<text class="r" x="215" y="303.3" text-anchor="middle">H2</text>
+<line x1="362" y1="400" x2="362" y2="63.5" stroke="#b3261e" stroke-width="1" stroke-dasharray="4 3"/>
+<circle cx="362" cy="300" r="10" fill="#ffffff" stroke="#b3261e" stroke-width="1.2"/>
+<text class="r" x="362" y="303.3" text-anchor="middle">H3</text>
+<line x1="0" y1="430" x2="221" y2="430" stroke="#444" stroke-width=".7"/>
+<line x1="0" y1="426" x2="0" y2="434" stroke="#444" stroke-width=".7"/>
+<line x1="221" y1="426" x2="221" y2="434" stroke="#444" stroke-width=".7"/>
+<text class="m" x="110.5" y="426" text-anchor="middle">2,21</text>
+<line x1="233" y1="430" x2="370" y2="430" stroke="#444" stroke-width=".7"/>
+<line x1="233" y1="426" x2="233" y2="434" stroke="#444" stroke-width=".7"/>
+<line x1="370" y1="426" x2="370" y2="434" stroke="#444" stroke-width=".7"/>
+<text class="m" x="301.5" y="426" text-anchor="middle">1,37</text>
+<line x1="0" y1="455" x2="370" y2="455" stroke="#444" stroke-width=".7"/>
+<line x1="0" y1="451" x2="0" y2="459" stroke="#444" stroke-width=".7"/>
+<line x1="370" y1="451" x2="370" y2="459" stroke="#444" stroke-width=".7"/>
+<text class="m" x="185.0" y="451" text-anchor="middle">3,70 · de la medianera al frente del placard</text>
+<text class="c" x="-2" y="447" text-anchor="end">medianera</text>
+<text class="s" x="-125" y="482">H1 ≈ 3,05 · H2 ≈ 3,85 · H3 ≈ 3,35: del piso al machimbre (H2 pegado a la viga, del lado de la medianera).</text>
+<text class="s" x="-125" y="497">Fondo del mueble: 30 a 35 cm. Alto: ~0,80 contra la medianera, ~1,65 junto a la viga, ~1,10 junto al placard.</text>
+</svg>

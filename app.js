@@ -1103,6 +1103,7 @@
       ${p.aviso ? `<p class="aviso" style="margin:0">${esc(p.aviso)}</p>` : ""}
       ${(p.ambientes || []).length ? `<div class="chips">${p.ambientes.map((id) => `<a href="#plano?amb=${id}">${esc(ambiente(id)?.nombre || id)}</a>`).join("")}</div>` : ""}
       ${niveles.length ? `<div class="ver-plano">Ver el cambio en el plano: ${niveles.map((n) => `<a href="#plano/${n}">${esc(nivelNombre(n))}</a>`).join(" · ")}</div>` : ""}
+      ${(p.dibujos || []).map((d) => `<figure class="dibujo"><a href="${esc(d.src)}" target="_blank" rel="noopener"><img src="${esc(d.src)}" alt="${esc(d.titulo || "")}" loading="lazy"></a>${d.titulo ? `<figcaption>${esc(d.titulo)}</figcaption>` : ""}</figure>`).join("")}
       ${t.total ? `<div><div class="bar" title="${t.hechas} de ${t.total} tareas"><span style="width:${(100 * t.hechas / t.total).toFixed(0)}%"></span></div>
         <span class="muted" style="font-size:12px">${t.hechas} de ${t.total} tareas</span></div>` : ""}
       ${(p.medidas || []).length ? `<details><summary>Medidas clave</summary><dl class="kv">${p.medidas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>` : ""}

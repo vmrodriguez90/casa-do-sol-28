@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras. 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta}.",
+  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras. 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'dibujos' (opcional): lista de {titulo, src} con imágenes o SVG (por ejemplo vistas de una pared en planos/vistas/) que se muestran en la tarjeta. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta}.",
   "proyectos": [
     {
       "id": "relevamiento-sanitario",
@@ -679,6 +679,145 @@
             [
               290,
               1201
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mueble-alto-dorm-fondo",
+      "nombre": "Mueble alto en la pared de la puerta (dormitorio del fondo)",
+      "estado": "idea",
+      "fase": null,
+      "version": "Idea v1, 08/12/2026 (alturas estimadas, falta medir)",
+      "descripcion": "Mueble de guardado de 30 a 35 cm de fondo a lo largo de toda la pared de la puerta, desde +2,20 (la misma línea que el maletero del placard) hasta el machimbre. La viga cumbrera llega a esta pared justo al lado de la puerta, así que arriba de la puerta está lo más alto de la habitación. De +2,20 a +2,95 va una banda de corredizas iguales a las del maletero, para que doble la esquina y parezca parte del placard. Arriba, la parte que sigue la pendiente lleva puertas de abrir, porque una corrediza no puede deslizar bajo un techo inclinado.",
+      "aviso": "Alturas estimadas a partir de dos fotos y de 'unos 3 m en los bordes y casi 4 en el medio'. Antes de pedir presupuesto hay que medir H1, H2 y H3 (ver el dibujo).",
+      "ambientes": [
+        "dormitorio-fondo"
+      ],
+      "dibujos": [
+        {
+          "titulo": "Vista de la pared de la puerta desde adentro (alturas estimadas)",
+          "src": "planos/vistas/dorm-fondo-pared-puerta.svg"
+        }
+      ],
+      "medidas": [
+        [
+          "Largo",
+          "3,70 m, de la medianera al frente del placard, en 2 módulos divididos por la viga: ~2,18 y ~1,34"
+        ],
+        [
+          "Fondo",
+          "30 a 35 cm"
+        ],
+        [
+          "Desde",
+          "+2,20 (misma línea que el maletero; el marco de la puerta llega a ~2,07)"
+        ],
+        [
+          "Banda de corredizas",
+          "+2,20 a +2,95 en todo el largo"
+        ],
+        [
+          "Alto total estimado",
+          "~0,80 contra la medianera · ~1,65 junto a la viga · ~1,10 junto al placard"
+        ],
+        [
+          "Capacidad estimada",
+          "~1,3 a 1,6 m³ (alrededor de un tercio de placard + maletero)"
+        ],
+        [
+          "Ventilador",
+          "~50 cm entre el frente del mueble y la punta de las paletas, si cuelga en el centro de la habitación"
+        ]
+      ],
+      "tareas": [
+        {
+          "id": "m1",
+          "grupo": "Medir",
+          "titulo": "H1: del piso al machimbre en el rincón de la medianera (estimado ~3,05)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "m2",
+          "grupo": "Medir",
+          "titulo": "H2: del piso al machimbre pegado a la viga cumbrera, del lado de la medianera (estimado ~3,85), y el ancho y alto de la viga",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "m3",
+          "grupo": "Medir",
+          "titulo": "H3: del piso al machimbre junto al placard (estimado ~3,35)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "m4",
+          "grupo": "Medir",
+          "titulo": "Altura de la parte de arriba del marco de la puerta y de la parte de abajo del maletero",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "m5",
+          "grupo": "Medir",
+          "titulo": "Ver con una linterna hasta dónde llega el hueco abierto a la izquierda del maletero",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c1",
+          "grupo": "Carpintería",
+          "titulo": "Elegir: parte de arriba cortada en diagonal siguiendo el techo, o escalonada (más simple y barata)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c2",
+          "grupo": "Carpintería",
+          "titulo": "Pedir presupuesto: los 2 módulos + 2 corredizas para cerrar el hueco abierto del maletero",
+          "estado": "pendiente",
+          "responsable": "Carpintero",
+          "fecha": null
+        }
+      ],
+      "presupuesto": [],
+      "notas": [
+        "Lo que quede por encima de ~2,90 solo se alcanza con escalera alta: sirve para lo que se baja una vez por año (arbolito, valijas, ropa de la otra temporada). Ese pico también se puede dejar sin hacer.",
+        "El placard actual tiene puertas corredizas de ~2 m y arriba un maletero de dos corredizas que llega casi al techo. Del lado de esta pared, el maletero tiene un hueco abierto que en la foto parece seguir por detrás, bajo la pendiente.",
+        "El techo es de machimbre con tirantes a la vista. El plano dice 15 % de pendiente, pero con ~1 m de diferencia entre el borde y el centro sería ~40 %: corregir techo-pa en casa.json cuando estén las medidas.",
+        "Cama alta descartada por el ventilador del centro. Para el resto de la habitación: puente con alacenas sobre la cabecera (medianera) y base con baulera o cama semialta."
+      ],
+      "overlay": [
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "proyeccion",
+          "etiqueta": "Mueble alto (+2,20)",
+          "puntos": [
+            [
+              715,
+              965
+            ],
+            [
+              1085,
+              965
+            ],
+            [
+              1085,
+              1000
+            ],
+            [
+              715,
+              1000
             ]
           ]
         }

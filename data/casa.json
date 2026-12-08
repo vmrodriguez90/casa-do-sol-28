@@ -746,7 +746,8 @@
           665,
           1000
         ]
-      ]
+      ],
+      "nota": "Arriba de la cocina. Techo de machimbre con tirantes a la vista, a dos aguas: unos 3 m contra el placard y la medianera y casi 4 m en el medio; la viga cumbrera llega a la pared de la puerta justo al lado de la puerta. Ventilador de techo en el centro. Placard empotrado con puertas corredizas de ~2 m y maletero de dos corredizas arriba."
     },
     {
       "id": "bano-pa",
@@ -1323,7 +1324,7 @@
       "id": "placard-pa-2",
       "nivel": "pa",
       "tipo": "placard",
-      "nombre": "Placard",
+      "nombre": "Placard con corredizas y maletero",
       "rect": [
         665,
         700,
