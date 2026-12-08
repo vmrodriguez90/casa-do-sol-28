@@ -687,7 +687,7 @@
     {
       "id": "mueble-alto-dorm-fondo",
       "nombre": "Mueble alto en la pared de la puerta (dormitorio del fondo)",
-      "estado": "idea",
+      "estado": "descartado",
       "fase": null,
       "version": "Idea v1, 08/12/2026 (alturas estimadas, falta medir)",
       "descripcion": "Mueble de guardado de 30 a 35 cm de fondo a lo largo de toda la pared de la puerta, desde +2,20 (la misma línea que el maletero del placard) hasta el machimbre. La viga cumbrera llega a esta pared justo al lado de la puerta, así que arriba de la puerta está lo más alto de la habitación. De +2,20 a +2,95 va una banda de corredizas iguales a las del maletero, para que doble la esquina y parezca parte del placard. Arriba, la parte que sigue la pendiente lleva puertas de abrir, porque una corrediza no puede deslizar bajo un techo inclinado.",
@@ -791,6 +791,7 @@
       ],
       "presupuesto": [],
       "notas": [
+        "08/12/2026: descartado. No hace falta más guardado; la prioridad en esta habitación es tener dónde sentarse (frente a la ventana y para cambiarse) y dónde trabajar.",
         "Lo que quede por encima de ~2,90 solo se alcanza con escalera alta: sirve para lo que se baja una vez por año (arbolito, valijas, ropa de la otra temporada). Ese pico también se puede dejar sin hacer.",
         "El placard actual tiene puertas corredizas de ~2 m y arriba un maletero de dos corredizas que llega casi al techo. Del lado de esta pared, el maletero tiene un hueco abierto que en la foto parece seguir por detrás, bajo la pendiente.",
         "El techo es de machimbre con tirantes a la vista. El plano dice 15 % de pendiente, pero con ~1 m de diferencia entre el borde y el centro sería ~40 %: corregir techo-pa en casa.json cuando estén las medidas.",
