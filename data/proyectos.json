@@ -823,6 +823,180 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cama-semialta-dorm-fondo",
+      "nombre": "Cama semialta con escalera y cajones (dormitorio del fondo)",
+      "estado": "idea",
+      "fase": null,
+      "version": "Idea v1, 15/12/2026 (medidas aproximadas)",
+      "descripcion": "Cama de 2 plazas sobre una plataforma a ~1,10 m, en el rincón de la medianera y la pared de la puerta, con la cabecera contra la pared de la puerta. Abajo, cajones y puertas; al costado, una escalera de 0,45 m con cajones en los escalones, que sube desde el lado de la puerta. Arriba, estantes en la cabecera y la medianera que hacen de mesa de luz. Así quedan libres 1,75 m delante del placard para cambiarse y la ventana para un escritorio.",
+      "aviso": "Con el ventilador como está (paletas a ~3,00), parado arriba de la cama la cabeza queda a la altura de las paletas, que pasan a ~20 cm del borde. Antes de hacer la cama hay que subir o mover el ventilador.",
+      "ambientes": [
+        "dormitorio-fondo"
+      ],
+      "dibujos": [
+        {
+          "titulo": "Planta y corte con la cama semialta (medidas aproximadas)",
+          "src": "planos/vistas/dorm-fondo-cama-semialta.svg"
+        }
+      ],
+      "medidas": [
+        [
+          "Plataforma",
+          "1,50 × 2,00 m para colchón de 1,40 × 1,90 (con colchón de 1,60: 1,70 × 2,00)"
+        ],
+        [
+          "Altura de la plataforma",
+          "~1,10 m; colchón arriba a ~1,30"
+        ],
+        [
+          "Escalera",
+          "0,45 × 1,00 m, 4 escalones de ~27 cm con cajones"
+        ],
+        [
+          "Libre delante del placard",
+          "1,75 m (1,55 con colchón de 1,60)"
+        ],
+        [
+          "Altura libre sobre el colchón",
+          "~1,70 contra la medianera, ~2,25 del lado de la habitación"
+        ],
+        [
+          "Ventilador hoy",
+          "Paletas a ~3,00: quedan ~1,70 sobre el colchón"
+        ],
+        [
+          "Ventilador subido",
+          "Con un barral corto, paletas a ~3,45: ~2,15 sobre el colchón (si la cumbrera mide ~3,90)"
+        ],
+        [
+          "Escritorio",
+          "1,20 × 0,50 debajo de la ventana"
+        ]
+      ],
+      "tareas": [
+        {
+          "id": "v1",
+          "grupo": "Verificar",
+          "titulo": "Medir la altura de la cumbrera del piso al machimbre (se estima ~3,90)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "v2",
+          "grupo": "Verificar",
+          "titulo": "Medir a qué altura del piso está la parte de abajo de la ventana (el escritorio necesita más de ~0,80)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "v3",
+          "grupo": "Verificar",
+          "titulo": "Elegir el ancho del colchón: 1,40 o 1,60",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "e1",
+          "grupo": "Ventilador",
+          "titulo": "Subir el ventilador con un barral corto (paletas a ~3,45) o, si la cumbrera da menos de ~3,85, moverlo hacia el lado del placard con un soporte para techo inclinado",
+          "estado": "pendiente",
+          "responsable": "Electricista",
+          "fecha": null
+        },
+        {
+          "id": "c1",
+          "grupo": "Carpintería",
+          "titulo": "Pedir presupuesto: plataforma con cajones y puertas, escalera con cajones y estantes en la cabecera y la medianera",
+          "estado": "pendiente",
+          "responsable": "Carpintero",
+          "fecha": null
+        }
+      ],
+      "presupuesto": [],
+      "notas": [
+        "Duermen dos personas a veces. La cama queda con un costado contra la medianera, así que quien duerme de ese lado entra por los pies o por encima.",
+        "Del otro lado de la pared de la cabecera está la ducha del baño de arriba: los estantes de la cabecera ayudan a que se escuche menos.",
+        "La idea sale de una foto de referencia con estantes, luz LED, escalera con cajones y una baranda corta del lado abierto.",
+        "Lo que hoy está en muebles sueltos, como la cajonera blanca, puede pasar a los cajones de abajo para liberar el piso.",
+        "Lo habitual es que las paletas del ventilador queden a 2,10 m o más de donde uno se para: con la cama a ~1,30 eso pide paletas a ~3,40 o más, o el ventilador lejos de la cama."
+      ],
+      "overlay": [
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "etiqueta": "Cama semialta (+1,10)",
+          "puntos": [
+            [
+              935,
+              800
+            ],
+            [
+              1085,
+              800
+            ],
+            [
+              1085,
+              1000
+            ],
+            [
+              935,
+              1000
+            ]
+          ]
+        },
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              890,
+              900
+            ],
+            [
+              935,
+              900
+            ],
+            [
+              935,
+              1000
+            ],
+            [
+              890,
+              1000
+            ]
+          ]
+        },
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              800,
+              700
+            ],
+            [
+              920,
+              700
+            ],
+            [
+              920,
+              750
+            ],
+            [
+              800,
+              750
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
