@@ -4,6 +4,8 @@
   "use strict";
 
   const NS = "http://www.w3.org/2000/svg";
+  /** Opcional, lo define la página antes de app.js: { soloLectura, capas }. Lo usa la vista publicada como artifact. */
+  const INICIO = window.CDS_INICIO || {};
   const $ = (s, r = document) => r.querySelector(s);
   const S = {
     casa: null, fases: null, desagues: null, proyectos: null, config: null, elec: null,
@@ -15,7 +17,7 @@
     fase: "actual",
     rev: { on: false, notas: [], marcando: false, borrador: null },
     // editor eléctrico: herramienta = tipo de punto a poner; modo = {tipo:'vincular'|'circuito'|'mover', ...}
-    ed: { api: false, estado: "", herramienta: null, modo: null, panel: null, borrador: false, deshacer: [], cola: Promise.resolve() },
+    ed: { api: false, estado: "", herramienta: null, modo: null, panel: null, borrador: false, deshacer: [], cola: Promise.resolve(), soloLectura: !!INICIO.soloLectura },
     view: { x: 0, y: 0, w: 0, h: 0 },
   };
 
@@ -23,6 +25,7 @@
   const store = {
     get(k, d) { try { const v = localStorage.getItem("cds:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem("cds:" + k, JSON.stringify(v)); } catch { /* sin storage */ } },
+    del(k) { try { localStorage.removeItem("cds:" + k); } catch { /* sin storage */ } },
   };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function el(tag, attrs = {}, parent, text) {
@@ -85,7 +88,7 @@
     await cargarRevision();
     await cargarElectrica();
     if (S.rev.on) { CAPAS.push(["revision", "Marcas de revisión"]); S.capas.revision = true; }
-    S.capas = Object.assign(S.capas, store.get("capas", {}));
+    S.capas = Object.assign(S.capas, INICIO.capas || {}, store.get("capas", {}));
     S.nivel = store.get("nivel", "pb");
     if (!S.casa.niveles.some((n) => n.id === S.nivel)) S.nivel = "pb";
     armarControles();
@@ -855,7 +858,7 @@
 
   // ---------- revisión (solo local, con tools/servidor.py) ----------
   async function cargarRevision() {
-    if (location.hostname.endsWith("github.io")) return;
+    if (location.hostname.endsWith("github.io") || S.ed.soloLectura) return;
     try {
       const r = await fetch("api/revision", { cache: "no-store" });
       if (!r.ok) return;
@@ -1096,6 +1099,7 @@
     const vacio = { actualizado: null, general: {}, circuitos: [], puntos: [], pendiente_relevar: [] };
     const pub = normalizarElec(await cargarJSON("data/electrica.json").catch(() => vacio));
     S.ed.publicado = pub;
+    if (S.ed.soloLectura) { S.elec = pub; return; }
     if (!location.hostname.endsWith("github.io")) {
       try {
         const r = await fetch("api/electrica", { cache: "no-store" });
@@ -1109,7 +1113,7 @@
       S.ed.baseBorrador = b.base ?? null;
       S.ed.estado = "local";
     } else {
-      if (b) localStorage.removeItem("cds:electrica-borrador"); // ya está publicado tal cual
+      if (b) store.del("electrica-borrador"); // ya está publicado tal cual
       S.elec = structuredClone(pub);
     }
   }
@@ -1367,6 +1371,8 @@
     $("#plano").classList.toggle("poniendo", on && !!(S.ed.herramienta || S.ed.modo));
     renderPanelElec();
     if (!on) return;
+    $("#el-barra").hidden = S.ed.soloLectura;
+    if (S.ed.soloLectura) { renderHoja(); return; }
     $("#el-barra").innerHTML = ["luz", "enchufe", "tecla", "otro"].map((k) =>
       `<button type="button" data-el-herr="${k}" aria-pressed="${S.ed.herramienta === k}">${ICONOS[k]}<span>${EL_TIPOS[k].nombre}</span></button>`).join("")
       + `<button type="button" data-el-acc="circuitos" aria-pressed="${S.ed.panel === "circuitos"}">${ICONOS.circuito}<span>Circuitos</span></button>`
@@ -1428,6 +1434,15 @@
     return h;
   }
 
+  /** Ficha de solo lectura: qué es, dónde está y todo lo cargado en una línea. */
+  function hojaLectura(p) {
+    const color = eCirc(circuitoDe(p))?.color;
+    return `<div class="el-cab"><span class="el-chip" ${color ? `style="--c:${color}"` : ""}>${esc(p.id)}</span>
+      <div><strong>${esc(tipoNombre(p))}</strong> <span class="muted">· ${esc(lugarNombre(p.ambiente))} · ${esc(nivelCorto(p.nivel))}</span>
+      <br><span class="muted">${esc(describirPunto(p))}</span></div>
+      <button type="button" class="el-x" data-el-acc="cerrar" aria-label="Cerrar">×</button></div>`;
+  }
+
   function hojaCircuitos() {
     const C = S.elec.circuitos, P = S.elec.puntos;
     const marcando = S.ed.modo?.tipo === "circuito" ? S.ed.modo.id : null;
@@ -1459,7 +1474,7 @@
     const box = $("#el-hoja");
     const vinc = S.ed.modo?.tipo === "vincular" ? ePunto(S.ed.modo.tecla) : null;
     const p = vinc || (S.sel?.tipo === "elec" ? ePunto(S.sel.id) : null);
-    const html = p ? hojaPunto(p) : S.ed.panel === "circuitos" ? hojaCircuitos() : "";
+    const html = p ? (S.ed.soloLectura ? hojaLectura(p) : hojaPunto(p)) : S.ed.panel === "circuitos" ? hojaCircuitos() : "";
     box.hidden = !html;
     conservar(box, html);
   }
@@ -1493,7 +1508,9 @@
     if (!box) return;
     const e = S.ed.estado;
     box.className = `el-estado ${e || ""}`;
-    box.textContent = S.ed.api
+    box.textContent = S.ed.soloLectura
+      ? (S.elec.actualizado ? `Actualizado el ${S.elec.actualizado.slice(0, 10).split("-").reverse().join("/")} a las ${S.elec.actualizado.slice(11, 16)}` : "Todavía no hay nada cargado")
+      : S.ed.api
       ? { ok: "✓ Guardado en data/electrica.json", guardando: "Guardando…", error: "⚠ No se pudo guardar" }[e] || ""
       : S.ed.borrador ? "Borrador en este dispositivo, sin publicar" : "Sin cambios";
   }
@@ -1523,7 +1540,14 @@
       h += `<ul class="el-faltan">${faltan.map(([n, pl, sg]) => `<li>${n} ${n === 1 ? sg : pl}</li>`).join("")}
         ${fallas.length ? `<li class="mal">No funcionan: ${fallas.map((p) => `<button type="button" class="el-ref" data-el-ir="${esc(p.id)}">${esc(p.id)}</button>`).join(" ")}</li>` : ""}</ul>`;
     }
-    h += `<details data-k="guia" ${P.length ? "" : "open"}><summary>Cómo relevar, paso a paso</summary><ol class="el-guia">
+    const L = S.ed.soloLectura;
+    if (L) {
+      const nombres = { monofasico: "monofásico", trifasico: "trifásico", si: "sí", no: "no" };
+      const datos = [["Suministro", G.suministro], ["Disyuntor", G.disyuntor], ["Puesta a tierra", G.puesta_a_tierra], ["Potencia contratada", G.potencia_contratada], ["Nota", G.nota]].filter(([, v]) => v);
+      h += `<p class="el-ayuda">Vista para ir viendo lo que me contás. Para agregar o corregir algo, decímelo en el chat.${P.length ? " Tocá un punto para ver qué es y qué lo prende." : ""}</p>
+        ${datos.length ? `<dl class="kv">${datos.map(([k, v]) => `<dt>${k}</dt><dd>${esc(nombres[v] || v)}</dd>`).join("")}</dl>` : ""}`;
+    }
+    if (!L) h += `<details data-k="guia" ${P.length ? "" : "open"}><summary>Cómo relevar, paso a paso</summary><ol class="el-guia">
         <li><b>Tablero.</b> Sacale una foto. Tocá <b>Circuitos</b> y cargá una fila por cada térmica, con el rótulo que tenga. Poné el tablero en el plano con <b>Otro</b>.</li>
         <li><b>Ambiente por ambiente.</b> Elegí <b>Luz</b>, <b>Enchufe</b> o <b>Tecla</b> y tocá el plano donde está cada uno. Incluí el frente, el patio y la galería. Conviene apagar la capa de desagües.</li>
         <li><b>Qué prende cada tecla.</b> Tocá la tecla, <b>Vincular</b>, prendé ese punto y tocá la luz que se prendió. Si una luz se prende desde dos lugares (escalera), vinculala desde las dos teclas.</li>
@@ -1539,7 +1563,7 @@
         ${campo("Nota", `<textarea ${gen("nota")} rows="2" placeholder="Ej.: tablero viejo, con fusibles; la jabalina está en el patio">${esc(G.nota || "")}</textarea>`)}
       </details>`;
     if (P.length) {
-      h += `<details data-k="ambientes"><summary>Por ambiente</summary>${grupos.map((a) => {
+      h += `<details data-k="ambientes" ${L ? "open" : ""}><summary>Por ambiente</summary>${grupos.map((a) => {
         const lista = P.filter((p) => (p.ambiente ?? null) === a).sort(ordenTipo);
         const niveles = [...new Set(lista.map((p) => nivelCorto(p.nivel)))].join(", ");
         return `<p class="t-grupo">${esc(lugarNombre(a))} <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· ${esc(niveles)} · ${resumenTipos(lista)}</span></p><ul class="el-lista">${lista.map(item).join("")}</ul>`;
@@ -1547,7 +1571,7 @@
     }
     if ((E.pendiente_relevar || []).length) h += `<details data-k="pendiente"><summary>Falta averiguar (${E.pendiente_relevar.length})</summary><ul class="mini">${E.pendiente_relevar.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
     const base = S.ed.publicado?.actualizado;
-    h += `<div class="el-export">
+    if (!L) h += `<div class="el-export">
       ${S.ed.api ? `<p class="el-ayuda">Cada cambio se guarda en <code>data/electrica.json</code>. Al terminar, hacé commit.</p>`
         : `<p class="el-ayuda">${S.ed.borrador ? "Lo que cargaste está guardado en este dispositivo. Al terminar, descargalo o compartilo y pasámelo para sumarlo a la casa." : "Lo que cargues se guarda en este dispositivo."}</p>
         ${S.ed.borrador && base && S.ed.baseBorrador !== base ? `<p class="aviso" style="margin:6px 0">El archivo publicado cambió (${esc(base.replace("T", " "))}) después de que empezaste este borrador. Pasame el borrador y los combino.</p>` : ""}`}
@@ -1680,7 +1704,7 @@
       case "importar": $("#el-archivo").click(); return;
       case "descartar":
         if (!confirm("¿Descartar todo lo cargado en este dispositivo y volver a lo publicado?")) return;
-        localStorage.removeItem("cds:electrica-borrador");
+        store.del("electrica-borrador");
         S.elec = structuredClone(S.ed.publicado);
         Object.assign(S.ed, { borrador: false, deshacer: [], modo: null, estado: "" });
         S.sel = null;

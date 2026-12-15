@@ -8,3 +8,6 @@ __pycache__/
 
 # Marcas de revisión locales (tools/servidor.py)
 revision/
+
+# Vista de solo lectura para publicar como artifact (tools/vista_artifact.py)
+vista/
