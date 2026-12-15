@@ -1045,7 +1045,7 @@
         "¿Por qué no 2 bajo mesadas de 160? Kappesberg no los fabrica (tiene de 20, 40, 60, 80, 120 y 200, y el esquinero de 98), pero otras marcas sí: Mosconi, Centro Estant, Orlandi, Ricchezze. Entra uno solo, en la mesada del anafe: ver «Alternativa: económica».",
         "Aunque existieran, en L no entran dos de 160: el rincón es de las dos mesadas, y el mueble de un lado taparía la puerta del otro. Por eso el rincón lleva el esquinero y debajo de la mesada de la bacha quedan ~105 cm útiles.",
         "En la medianera van las piezas más grandes posibles: esquinero de 98 + 120. En el 120 las 2 puertas quedan del lado del rincón y los 3 cajones del lado del horno, así el anafe cae sobre las puertas.",
-        "Alternativa más barata: línea Elara (MDP canela y negro), con la misma distribución. Su presupuesto está abajo, en «Alternativa: línea Elara»; no suma al total.",
+        "Alternativas más baratas: línea Elara (MDP canela y negro), con la misma distribución, y la misma L Elara con una isla comprada hecha, que es la más barata de todas. Sus presupuestos están abajo, en «Alternativa: …»; no suman al total.",
         "El especiero extraíble de 20 cm y el cajonero de 60 solo vienen en Nogal. Si se elige ese color, el relleno de 25 junto a la pileta puede ser el especiero ($ 109.000).",
         "Kappesberg no vende islas ni muebles con ruedas: la isla se arma con el bajo mesada de 120 sobre una base de fenólico con 4 ruedas con freno, y una tapa más grande que el mueble para poder sentarse de un lado.",
         "Con ruedas la isla queda en ~1,00 m (88 del módulo + base + ruedas + tapa): altura de barra, con banquetas de asiento a 70–75 cm. Para dejarla a ~91 cm como la mesada, ruedas de 50 mm y que el carpintero recorte el zócalo, o usar el módulo Elara, que viene con patas.",
@@ -1595,6 +1595,183 @@
           ]
         },
         {
+          "nombre": "línea Elara con isla hecha (la más barata)",
+          "descripcion": "La L de la línea Elara, igual que en «Alternativa: línea Elara», y la isla comprada hecha, de madera y con ruedas, en vez de armarla con un 120 sobre una base. Los muebles de la L están confirmados en kappesberg.ar el 15/12/2026; las islas solo están en MercadoLibre, que pide iniciar sesión, y siguen sin confirmar.",
+          "medidas": [
+            [
+              "Mesada del anafe (medianera)",
+              "Desde la pared del fondo: esquinero de 98 + 120 de 2 puertas y 3 cajones + relleno de 8 hasta el horno"
+            ],
+            [
+              "Mesada de la bacha (fondo)",
+              "Heladera + 80 bajo pileta + relleno de 25 hasta el esquinero"
+            ],
+            [
+              "Anafe",
+              "De 102 a 160 cm de la pared del fondo: cae sobre las 2 puertas del 120"
+            ],
+            [
+              "Módulos Elara",
+              "89 cm de alto con patas y 52 de fondo (el esquinero, 59). MDP de 15 mm, estructura canela y frentes negros"
+            ],
+            [
+              "Isla",
+              "Hecha, de madera con ruedas con freno: 120 × 60–80 cm y 90–100 cm de alto. Va en el mismo lugar del plano y no necesita carpintero"
+            ]
+          ],
+          "presupuesto": [
+            {
+              "concepto": "Kappesberg Elara para la L: esquinero 98, bajo mesada 120 (2 puertas y 3 cajones) y 80 bajo pileta",
+              "proveedor": "Kappesberg (web)",
+              "monto": 487000,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-15"
+            },
+            {
+              "concepto": "Isla de madera con ruedas, 120 cm, ya armada (con envío)",
+              "proveedor": "MercadoLibre (NMD u otra), sin confirmar",
+              "monto": 283000,
+              "monto_max": 450000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos",
+              "proveedor": null,
+              "monto": 250000,
+              "monto_max": 450000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Marmolero: levantar el granito, volver a asentarlo sobre los muebles nuevos y sellar la unión y la bacha",
+              "proveedor": null,
+              "monto": 100000,
+              "monto_max": 200000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Gasista matriculado: desconectar y reconectar el anafe (si es eléctrico, lo hace el electricista)",
+              "proveedor": null,
+              "monto": 80000,
+              "monto_max": 150000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Sacar barra, mesa empotrada y mueble de la heladera; reparar piso y pared",
+              "proveedor": null,
+              "monto": 150000,
+              "monto_max": 350000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Rellenos de 25 cm (junto a la pileta) y 8 cm (junto al horno), en melamina a medida",
+              "proveedor": null,
+              "monto": 50000,
+              "monto_max": 100000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Plomero: desconectar y reconectar la pileta (sifón y flexibles nuevos)",
+              "proveedor": null,
+              "monto": 60000,
+              "monto_max": 120000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Electricista: tomacorriente para la heladera",
+              "proveedor": null,
+              "monto": 50000,
+              "monto_max": 100000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Imprevistos 10 %",
+              "proveedor": null,
+              "monto": 151000,
+              "monto_max": 241000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Kappesberg: Mueble Horno 70 cm Elara, 205 cm de alto (solo si también se cambia el mueble del horno)",
+              "proveedor": "Kappesberg (web)",
+              "monto": 209000,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-15",
+              "condicional": true
+            }
+          ],
+          "materiales": [
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada Esquinero 98 cm Elara (Kappesberg, 89 × 98 × 59)",
+              "para": "Rincón, contra la medianera: la puerta da al frente y la parte ciega queda detrás del mueble de la pileta",
+              "cantidad": "1 u",
+              "unitario": 149000,
+              "subtotal": 149000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-esquinero-98cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 120 cm Elara 2 puertas y 3 cajones (Kappesberg, 89 × 120 × 52)",
+              "para": "Mesada del anafe: las puertas bajo el anafe y los cajones del lado del horno",
+              "cantidad": "1 u",
+              "unitario": 209000,
+              "subtotal": 209000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-120cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 80 cm Elara 2 puertas (Kappesberg, 89 × 80 × 52)",
+              "para": "Bajo la pileta, mesada del fondo (sacar el estante y recortar el fondo para el sifón)",
+              "cantidad": "1 u",
+              "unitario": 129000,
+              "subtotal": 129000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Opción isla (elegir 1)",
+              "producto": "Isla de madera estilo campo 120, con ruedas (NMD Muebles) · $391.399 + envío ~$45.000–55.000 (sin confirmar)",
+              "para": "120 × 90 (+7 de ruedas) × 80, viene armada",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-1131959037-isla-madera-cocina-quincho-parrilla-estilo-campo-accesor-120-_JM"
+            },
+            {
+              "rubro": "Opción isla (elegir 1)",
+              "producto": "Barra isla con ruedas 120, hierro y madera · $283.126 (sin confirmar)",
+              "para": "120 × 90 × 60",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://listado.mercadolibre.com.ar/barras-moviles-de-cocina"
+            }
+          ],
+          "notas": [
+            "Es la más barata: $1.661.000–2.648.000, contra $1.782.420–2.769.420 la económica, $1.844.000–2.845.000 Elara con la isla armada y $2.163.000–3.164.000 la de MDF.",
+            "Frente a la económica: entra una bacha común (el 80 bajo pileta), los tres módulos de la L son de la misma línea y la misma altura, y no hay que suplementar nada para nivelar el granito.",
+            "Frente a Elara con la isla armada: la isla viene lista y sale entre $166.000 y $179.000 menos, pero no tiene cajones como el 120 y es de otra madera y otro color que la L.",
+            "En contra: el MDP (aglomerado) se hincha si la pileta pierde. Conviene una bandeja o un protector bajo la pileta.",
+            "Antes de comprar la isla: abrir la publicación, confirmar el precio y el envío, que las 4 ruedas tengan freno y que mida 90–100 cm de alto.",
+            "Si también se cambia el mueble del horno, el Elara de 70 cm sale $209.000 (el de MDF, $499.000)."
+          ]
+        },
+        {
           "nombre": "económica: bajo mesada de 160 (otras marcas) e isla hecha",
           "descripcion": "Usa un bajo mesada de 160 entero en la mesada del anafe. Para eso, el esquinero pasa abajo de la mesada de la bacha, con un 60 al lado para la pileta. La isla se compra hecha, de madera y con ruedas. Precios confirmados el 15/12/2026: el Mosconi 160 en Megatone y los Kappesberg en su web. Las islas y las otras marcas de 160 solo están en MercadoLibre, que pide iniciar sesión, y siguen sin confirmar.",
           "medidas": [
@@ -1799,7 +1976,7 @@
             "A cambio de ser más barata: melamina o MDP de 15 mm en vez de MDF, frentes de dos marcas distintas, y una bacha que tiene que ser chica.",
             "Precios confirmados el 15/12/2026: Mosconi 160 en Megatone ($299.420, 26 % menos que la lista de $404.220; en stock y lo vende Mosconi) y los Kappesberg en su web. El Mosconi sale más caro que lo que mostraban las búsquedas de MercadoLibre ($150.000–202.000).",
             "Sin confirmar: Centro Estant, Ricchezze Arco y las dos islas. Solo están en MercadoLibre, que no las muestra sin iniciar sesión desde el servidor donde se armó este presupuesto: abrirlas antes de comprar. Kimai Muebles tiene la tienda suspendida.",
-            "Con estos precios, la L de esta opción ($597.420) sale $59.580 menos que la de MDF ($657.000) pero $110.420 más que la de Elara ($487.000). Lo que más baja el total es la isla hecha: la L de Elara con una isla hecha queda en ~$1.661.000–2.648.000, la más barata de todas, y sin la restricción de la bacha.",
+            "Con estos precios, la L de esta opción ($597.420) sale $59.580 menos que la de MDF ($657.000) pero $110.420 más que la de Elara ($487.000). Lo que más baja el total es la isla hecha: la L de Elara con una isla hecha es la más barata de todas y no tiene la restricción de la bacha (ver «Alternativa: línea Elara con isla hecha»).",
             "En el 160, confirmar que la cajonera quede del lado del horno, y que entre 43 y 101 cm desde el rincón haya puertas sin tabique (ahí va el anafe).",
             "En Easy (vende Ricchezze) no hay de 160: la línea Potenza es modular (30–100 cm, 57,7 de fondo, 81,9 de alto) y sale más cara que Kappesberg (esquinero 98 $193.000, 80 de 2 puertas $200.320). Easy cobra $114.990 por armar un bajo mesada de hasta 1,40 m en AMBA.",
             "Madesa (madesa.ar) no tiene bajo mesadas de 160: llega a 150 ($320.000–336.000 sin mesada, 81 cm de alto). En su web sale más caro que Kappesberg (esquinero de 94 $243.000, 120 con 3 cajones $426.000) y sus islas ($615.000 en adelante) no tienen ruedas.",
