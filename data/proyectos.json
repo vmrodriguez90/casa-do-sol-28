@@ -826,45 +826,57 @@
     },
     {
       "id": "cama-semialta-dorm-fondo",
-      "nombre": "Cama semialta con escalera y cajones (dormitorio del fondo)",
+      "nombre": "Cama semialta con escalera de los dos lados (dormitorio del fondo)",
       "estado": "idea",
       "fase": null,
-      "version": "Idea v1, 15/12/2026 (medidas aproximadas)",
-      "descripcion": "Cama de 2 plazas sobre una plataforma a ~1,10 m, en el rincón de la medianera y la pared de la puerta, con la cabecera contra la pared de la puerta. Abajo, cajones y puertas; al costado, una escalera de 0,45 m con cajones en los escalones, que sube desde el lado de la puerta. Arriba, estantes en la cabecera y la medianera que hacen de mesa de luz. Así quedan libres 1,75 m delante del placard para cambiarse y la ventana para un escritorio.",
-      "aviso": "Con el ventilador como está (paletas a ~3,00), parado arriba de la cama la cabeza queda a la altura de las paletas, que pasan a ~20 cm del borde. Antes de hacer la cama hay que subir o mover el ventilador.",
+      "version": "Idea v2, 15/12/2026: cama más al centro, con una escalera de cada lado (medidas aproximadas)",
+      "descripcion": "Cama de 2 plazas sobre una plataforma a ~1,10 m, con la cabecera contra la pared de la puerta y separada 45 cm de la medianera. Hay una escalera con cajones de cada lado, para que cada uno pueda bajar sin pasar por encima del otro: la del lado de la puerta sube hacia la ventana y la del lado de la medianera sube desde la ventana. Abajo de la cama, cajones y puertas; arriba, estantes en la cabecera que hacen de mesa de luz. Quedan libres 1,35 m delante del placard para cambiarse y la ventana para un escritorio.",
+      "aviso": "Con la cama más al centro, las paletas del ventilador (hoy a ~3,00) quedan justo encima del borde de la cama: parado arriba, la cabeza llega a las paletas. Antes de hacer la cama hay que subir o mover el ventilador.",
       "ambientes": [
         "dormitorio-fondo"
       ],
       "dibujos": [
         {
-          "titulo": "Planta y corte con la cama semialta (medidas aproximadas)",
+          "titulo": "Planta y corte, v2: cama más al centro con escalera de los dos lados (medidas aproximadas)",
           "src": "planos/vistas/dorm-fondo-cama-semialta.svg"
         }
       ],
       "medidas": [
         [
           "Plataforma",
-          "1,50 × 2,00 m para colchón de 1,40 × 1,90 (con colchón de 1,60: 1,70 × 2,00)"
+          "1,45 × 1,95 m para colchón de 1,40 × 1,90"
         ],
         [
           "Altura de la plataforma",
           "~1,10 m; colchón arriba a ~1,30"
         ],
         [
-          "Escalera",
-          "0,45 × 1,00 m, 4 escalones de ~27 cm con cajones"
+          "Escaleras",
+          "2, de 0,45 × 1,00 m, con 4 escalones de ~27 cm y cajones"
+        ],
+        [
+          "Ancho total",
+          "2,35 m (0,45 + 1,45 + 0,45), contra la medianera"
         ],
         [
           "Libre delante del placard",
-          "1,75 m (1,55 con colchón de 1,60)"
+          "1,35 m"
+        ],
+        [
+          "Paso a los pies de la cama",
+          "~0,55 m entre la plataforma y el escritorio, con la silla guardada"
+        ],
+        [
+          "Con colchón de 1,60",
+          "Plataforma de 1,65; delante del placard quedan 1,15"
         ],
         [
           "Altura libre sobre el colchón",
-          "~1,70 contra la medianera, ~2,25 del lado de la habitación"
+          "~1,90 del lado de la medianera, ~2,45 del lado de la puerta"
         ],
         [
           "Ventilador hoy",
-          "Paletas a ~3,00: quedan ~1,70 sobre el colchón"
+          "Paletas a ~3,00: ~1,70 sobre el colchón y encima del borde de la cama"
         ],
         [
           "Ventilador subido",
@@ -872,7 +884,7 @@
         ],
         [
           "Escritorio",
-          "1,20 × 0,50 debajo de la ventana"
+          "1,20 × 0,50 debajo de la ventana, un poco corrido hacia el placard"
         ]
       ],
       "tareas": [
@@ -895,7 +907,7 @@
         {
           "id": "v3",
           "grupo": "Verificar",
-          "titulo": "Elegir el ancho del colchón: 1,40 o 1,60",
+          "titulo": "Elegir el ancho del colchón: 1,40 o 1,60 (con 1,60, delante del placard quedan 1,15)",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -919,7 +931,8 @@
       ],
       "presupuesto": [],
       "notas": [
-        "Duermen dos personas a veces. La cama queda con un costado contra la medianera, así que quien duerme de ese lado entra por los pies o por encima.",
+        "Duermen dos personas a veces: por eso la cama va separada de la medianera, con una escalera de cada lado. Quien duerme del lado de la medianera baja por su escalera hacia la ventana y sale por los pies de la cama.",
+        "Un sillón como escalón no alcanza: de la plataforma (~1,10) a un asiento (~0,45) hay 65 cm de bajada.",
         "Del otro lado de la pared de la cabecera está la ducha del baño de arriba: los estantes de la cabecera ayudan a que se escuche menos.",
         "La idea sale de una foto de referencia con estantes, luz LED, escalera con cajones y una baranda corta del lado abierto.",
         "Lo que hoy está en muebles sueltos, como la cajonera blanca, puede pasar a los cajones de abajo para liberar el piso.",
@@ -933,42 +946,19 @@
           "etiqueta": "Cama semialta (+1,10)",
           "puntos": [
             [
-              935,
-              800
+              895,
+              805
             ],
             [
-              1085,
-              800
+              1040,
+              805
             ],
             [
-              1085,
+              1040,
               1000
             ],
             [
-              935,
-              1000
-            ]
-          ]
-        },
-        {
-          "nivel": "pa",
-          "tipo": "poligono",
-          "estilo": "nuevo",
-          "puntos": [
-            [
-              890,
-              900
-            ],
-            [
-              935,
-              900
-            ],
-            [
-              935,
-              1000
-            ],
-            [
-              890,
+              895,
               1000
             ]
           ]
@@ -979,19 +969,65 @@
           "estilo": "nuevo",
           "puntos": [
             [
-              800,
+              850,
+              900
+            ],
+            [
+              895,
+              900
+            ],
+            [
+              895,
+              1000
+            ],
+            [
+              850,
+              1000
+            ]
+          ]
+        },
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              1040,
+              805
+            ],
+            [
+              1085,
+              805
+            ],
+            [
+              1085,
+              905
+            ],
+            [
+              1040,
+              905
+            ]
+          ]
+        },
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              780,
               700
             ],
             [
-              920,
+              900,
               700
             ],
             [
-              920,
+              900,
               750
             ],
             [
-              800,
+              780,
               750
             ]
           ]
