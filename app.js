@@ -244,7 +244,7 @@
       const ico = (t) => `<span class="ley-ico">${ICONOS[t]}</span>`;
       h += `<div class="leyenda-item">${ico("luz")} Luz · ${ico("enchufe")} Enchufe · ${ico("tecla")} Tecla</div>
             <div class="leyenda-item"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2,14 Q11,0 20,14" style="fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:4 3"/></svg> Tecla → lo que prende</div>
-            <div class="leyenda-item"><span>Relleno blanco: circuito sin identificar. <b>×2</b>: enchufe doble.</span></div>`;
+            <div class="leyenda-item"><span>Relleno blanco: circuito sin identificar. <b>×2</b>: enchufe doble. Tecla más larga, con dos patitas al costado: tiene un enchufe en la misma placa.</span></div>`;
       for (const c of S.elec.circuitos) {
         const n = S.elec.puntos.filter((p) => p.circuito === c.id).length;
         h += `<div class="leyenda-item"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" style="fill:${c.color};stroke:var(--ink);stroke-width:1.5"/></svg> <span><b>${esc(c.id)}</b>${c.nombre ? " · " + esc(c.nombre) : ""} <span class="muted">(${n})</span></span></div>`;
@@ -1193,6 +1193,10 @@
       p.modulos = (mods.length ? mods : [{}]).map((m) => ({
         controla: [...new Set((Array.isArray(m?.controla) ? m.controla : []).filter((x) => typeof x === "string" && ID_OK.test(x) && x !== id))].slice(0, 60) }));
     }
+    if (p.tipo === "tecla") {
+      const e = Number.isInteger(d.enchufes) && d.enchufes >= 1 && d.enchufes <= 3 ? d.enchufes : 0;
+      if (e) Object.assign(p, { enchufes: e, tierra: deLista(d.tierra, SI_NO_SE) });
+    }
     if (p.tipo === "otro") p.subtipo = deLista(d.subtipo, SUBTIPOS, "otro");
     p.circuito = typeof d.circuito === "string" && ID_OK.test(d.circuito) ? d.circuito : null;
     p.funciona = deLista(d.funciona, SI_NO);
@@ -1421,7 +1425,7 @@
   // --- dibujo en el plano ---
   function simbolo(g, p) {
     if (p.tipo === "luz") {
-      if (p.montaje === "tira") { el("rect", { x: -20, y: -7, width: 40, height: 14, rx: 7, class: "el-cuerpo" }, g); return; }
+      if (p.montaje === "tira") { el("rect", { x: -20, y: -7, width: 40, height: 14, rx: 7, class: "el-cuerpo" }, g); return 15; }
       const r = p.montaje === "embutido" ? 11 : 14, k = r * 0.68;
       el("circle", { r, class: "el-cuerpo" }, g);
       el("path", { d: `M${-k},${-k}L${k},${k}M${-k},${k}L${k},${-k}`, class: "el-glifo" }, g);
@@ -1430,15 +1434,28 @@
       el("path", { d: "M-5,-6V1.5M5,-6V1.5", class: "el-glifo grueso" }, g);
       if (p.tierra === "si") el("circle", { cy: 6.5, r: 2.4, class: "el-glifo-f" }, g);
     } else if (p.tipo === "tecla") {
-      const n = Math.max(1, (p.modulos || []).length), w = 9 + 7 * n;
+      const n = Math.max(1, (p.modulos || []).length), e = p.enchufes || 0;
+      const wt = 9 + 7 * n, w = wt + (e ? 2 + 15 * e : 0);
       el("rect", { x: -w / 2, y: -14, width: w, height: 28, rx: 3, class: "el-cuerpo" }, g);
       for (let i = 0; i < n; i++) { const x = -w / 2 + 8 + 7 * i; el("line", { x1: x, y1: -7, x2: x, y2: 7, class: "el-glifo grueso" }, g); }
+      if (e) { // enchufe en la misma placa: una división y las dos patitas
+        const x0 = -w / 2 + wt;
+        el("line", { x1: x0, y1: -14, x2: x0, y2: 14, class: "el-glifo" }, g);
+        for (let j = 0; j < e; j++) {
+          const cx = x0 + 8.5 + 15 * j;
+          el("path", { d: `M${cx - 3.5},-6V1M${cx + 3.5},-6V1`, class: "el-glifo grueso" }, g);
+          if (p.tierra === "si") el("circle", { cx, cy: 6.5, r: 2.2, class: "el-glifo-f" }, g);
+        }
+      }
+      return w / 2;
     } else {
       const [k, , sigla] = subtipo(p.subtipo);
       const w = Math.max(28, sigla.length * 11 + 10);
       el("rect", { x: -w / 2, y: -13, width: w, height: 26, rx: k === "tablero" ? 2 : 6, class: "el-cuerpo" }, g);
       el("text", { class: "el-sigla" }, g, sigla);
+      return w / 2;
     }
+    return 14;
   }
 
   function dibujarElectrica(g, nivel) {
@@ -1472,8 +1489,8 @@
       const n = el("g", { class: cls, "data-elec": p.id, transform: `translate(${p.pos[0]},${p.pos[1]})`, style: color ? `--c:${color}` : null }, g);
       el("circle", { r: 26, class: "el-hit" }, n);
       el("circle", { r: 22, class: "el-halo" }, n);
-      simbolo(n, p);
-      el("text", { x: 17, y: -15, class: "el-id" }, n, p.id + (p.tipo === "enchufe" && p.bocas > 1 ? ` ×${p.bocas}` : ""));
+      const mitad = simbolo(n, p);
+      el("text", { x: Math.max(17, mitad + 2), y: -15, class: "el-id" }, n, p.id + (p.tipo === "enchufe" && p.bocas > 1 ? ` ×${p.bocas}` : ""));
       el("title", {}, n, `${p.id} · ${tipoNombre(p)}${p.nombre ? " · " + p.nombre : ""}`);
     }
   }
@@ -1645,6 +1662,8 @@
           ${p.modulos.length > 1 ? `<button type="button" class="el-x" data-el-acc="quitar-mod" data-i="${i}" aria-label="Quitar el punto ${i + 1}">×</button>` : ""}
         </div>`).join("")}
         <button type="button" class="btn" data-el-acc="agregar-mod">+ Otro punto en la misma placa</button></div>`;
+      h += campo("Enchufe en la placa", segHTML(set("enchufes"), [[0, "No"], [1, "1"], [2, "2"]], p.enchufes || 0));
+      if (p.enchufes) h += campo("Tierra del enchufe", segHTML(set("tierra"), SI_NO_SE, p.tierra));
     } else {
       const ts = teclasDe(p.id);
       h += campo("Se prende con", ts.length ? `<span class="el-prende">${ts.map((x) => `<button type="button" class="el-ref" data-el-ir="${esc(x.t.id)}">${esc(refTecla(x))}</button>`).join("")}</span>`
@@ -1720,6 +1739,7 @@
       if (ts.length) partes.push("comandado por " + ts.map(refTecla).join(" y "));
     } else if (p.tipo === "tecla") {
       partes.push(p.modulos.map((m, i) => `${p.modulos.length > 1 ? `${i + 1}` : "prende"} → ${m.controla.join(", ") || "?"}`).join(" · "));
+      if (p.enchufes) partes.push(`con ${p.enchufes > 1 ? p.enchufes + " enchufes" : "enchufe"} en la placa${p.tierra === "si" ? " (con tierra)" : p.tierra === "no" ? " (sin tierra)" : ""}`);
     } else partes.push(subtipo(p.subtipo)[1]);
     const c = circuitoDe(p);
     if (c) partes.push(c);
@@ -1747,7 +1767,8 @@
     box.hidden = !S.capas.electrica || !S.elec;
     if (box.hidden) return;
     const E = S.elec, P = E.puntos, G = E.general || {};
-    const cuenta = (t) => P.filter((p) => p.tipo === t).length;
+    const enTeclas = P.reduce((a, p) => a + (p.tipo === "tecla" && p.enchufes || 0), 0);
+    const cuenta = (t) => P.filter((p) => p.tipo === t).length + (t === "enchufe" ? enTeclas : 0);
     const faltan = [
       [P.filter((p) => p.tipo === "luz" && !teclasDe(p.id).length).length, "luces sin tecla vinculada", "luz sin tecla vinculada"],
       [P.filter((p) => p.tipo === "tecla" && p.modulos.some((m) => !m.controla.length)).length, "teclas con algún punto sin vincular", "tecla con algún punto sin vincular"],
@@ -1762,7 +1783,7 @@
     const item = (p) => `<li><button type="button" class="el-ref" data-el-ir="${esc(p.id)}">${esc(p.id)}</button> ${esc(describirPunto(p))}</li>`;
     const ordenTipo = (a, b) => Object.keys(EL_TIPOS).indexOf(a.tipo) - Object.keys(EL_TIPOS).indexOf(b.tipo) || a.id.localeCompare(b.id, "es", { numeric: true });
     let h = `<h2 class="label">Relevamiento eléctrico</h2><p id="el-estado"></p>
-      <p class="el-stats">${Object.keys(EL_TIPOS).map((t) => `<span><b>${cuenta(t)}</b> ${cuenta(t) === 1 ? EL_TIPOS[t].uno : EL_TIPOS[t].varios}</span>`).join("")}<span><b>${E.circuitos.length}</b> ${E.circuitos.length === 1 ? "circuito" : "circuitos"}</span></p>`;
+      <p class="el-stats">${Object.keys(EL_TIPOS).map((t) => `<span><b>${cuenta(t)}</b> ${cuenta(t) === 1 ? EL_TIPOS[t].uno : EL_TIPOS[t].varios}${t === "enchufe" && enTeclas ? ` <span class="muted">(${enTeclas} en teclas)</span>` : ""}</span>`).join("")}<span><b>${E.circuitos.length}</b> ${E.circuitos.length === 1 ? "circuito" : "circuitos"}</span></p>`;
     if (P.length && (faltan.length || fallas.length)) {
       h += `<ul class="el-faltan">${faltan.map(([n, pl, sg]) => `<li>${n} ${n === 1 ? sg : pl}</li>`).join("")}
         ${fallas.length ? `<li class="mal">No funcionan: ${fallas.map((p) => `<button type="button" class="el-ref" data-el-ir="${esc(p.id)}">${esc(p.id)}</button>`).join(" ")}</li>` : ""}</ul>`;
@@ -1778,7 +1799,7 @@
     if (!L) h += `<details data-k="guia" ${P.length ? "" : "open"}><summary>Cómo relevar, paso a paso</summary><ol class="el-guia">
         <li><b>Tablero.</b> Sacale una foto. Tocá <b>Circuitos</b> y cargá una fila por cada térmica, con el rótulo que tenga. Poné el tablero en el plano con <b>Otro</b>.</li>
         <li><b>Ambiente por ambiente.</b> Elegí <b>Luz</b>, <b>Enchufe</b> o <b>Tecla</b> y tocá el plano donde está cada uno. Incluí el frente, el patio y la galería. Conviene apagar la capa de desagües.</li>
-        <li><b>Qué prende cada tecla.</b> Tocá la tecla, <b>Vincular</b>, prendé ese punto y tocá la luz que se prendió. Si una luz se prende desde dos lugares (escalera), vinculala desde las dos teclas.</li>
+        <li><b>Qué prende cada tecla.</b> Tocá la tecla, <b>Vincular</b>, prendé ese punto y tocá la luz que se prendió. Si una luz se prende desde dos lugares (escalera), vinculala desde las dos teclas. Si la placa también tiene un enchufe, marcalo en la ficha de la tecla.</li>
         <li><b>Circuitos.</b> Prendé todas las luces, bajá <b>una</b> térmica, tocá <b>Marcar</b> y tocá todo lo que se apagó. Los enchufes, con un cargador de celular o un buscapolo. Subila y seguí con la próxima.</li>
         <li><b>Enchufes.</b> Con un probador de enchufes marcá si tienen tierra y si funcionan.</li>
         <li><b>Problemas.</b> En la nota: chispea, calienta, está flojo, sin tapa, cable de tela. Si no anda, marcá <b>Funciona: No</b>.</li>
@@ -1865,12 +1886,14 @@
     if (k === "circuito") v = v || null;
     const texto = k === "nombre" || k === "nota";
     if (texto) v = String(v).trim();
-    if ((p[k] ?? (texto ? "" : null)) === v) return;
-    cambiar(() => { if (texto && !v) delete p[k]; else p[k] = v; });
+    if ((p[k] ?? (texto ? "" : k === "enchufes" ? 0 : null)) === v) return;
+    cambiar(() => {
+      if ((texto || k === "enchufes") && !v) { delete p[k]; if (k === "enchufes") delete p.tierra; } else p[k] = v;
+    });
     if (k === "subtipo") S.ed.ultimoSubtipo = v;
     marcarSeg(nodo);
     renderPlano(false); renderDetalle(); renderLeyenda(); renderPanelElec();
-    if (k === "circuito" || k === "subtipo") renderHoja();
+    if (k === "circuito" || k === "subtipo" || k === "enchufes") renderHoja();
   }
   function setCircuito(id, k, v, nodo) {
     const c = eCirc(id);
