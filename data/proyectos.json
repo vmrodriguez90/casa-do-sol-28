@@ -683,6 +683,257 @@
           ]
         }
       ]
+    },
+    {
+      "id": "estufas-smart",
+      "nombre": "Estufas smart: dormitorio del fondo y living",
+      "estado": "idea",
+      "prioridad": "media",
+      "version": "Presupuesto estimado, precios relevados el 15/12/2026",
+      "descripcion": "Reemplazar el tiro balanceado del dormitorio del fondo y el del living por tiro balanceado Caldén Smart a gas natural, que se manejan desde el celular con la app Calden Smart: prender y apagar desde cualquier lado, temperatura de corte, horarios por día, encendido por cercanía y Alexa. Dormitorio: TB 2.0 Smart. Living: TB 4.0 Smart, en el mismo rincón que la estufa actual.",
+      "aviso": "La instalación y la prueba de hermeticidad las tiene que hacer un gasista matriculado.",
+      "ambientes": [
+        "dormitorio-fondo",
+        "comedor"
+      ],
+      "medidas": [
+        [
+          "Dormitorio del fondo",
+          "11,1 m² × ~2,60 m ≈ 29 m³ → TB 2.0: 1.537 kcal/h útiles, calefacciona hasta 34 m³"
+        ],
+        [
+          "Living hoy",
+          "≈ 51 m³ → TB 4.0: 3.175 kcal/h útiles, calefacciona hasta 70 m³"
+        ],
+        [
+          "Living con doble altura",
+          "≈ 90–100 m³ → haría falta el TB 5.0: 4.172 kcal/h útiles, hasta 92 m³"
+        ],
+        [
+          "Tamaño de los equipos",
+          "2.0: 43 cm · 4.0: 58 cm · 5.0: 83 cm de ancho (todos 53 de alto y 18 de profundidad)"
+        ],
+        [
+          "Rincón del living",
+          "≈ 80 cm entre la puerta-ventana y la esquina: entra el 4.0, el 5.0 no"
+        ],
+        [
+          "Pase en la pared",
+          "2.0 a 4.0: caños de 8,3 y 15 cm · 5.0: caños de 10 y 19 cm"
+        ],
+        [
+          "Espesor de las paredes",
+          "≈ 15 cm en el dormitorio y en el living hacia la galería (Caldén pide avisar si pasan de 20 cm)"
+        ],
+        [
+          "Altura al piso",
+          "Dejar al menos 12 cm"
+        ]
+      ],
+      "tareas": [
+        {
+          "id": "es-1",
+          "grupo": "Antes de comprar",
+          "titulo": "Llamar a Caldén ((011) 4647-1960): ¿el Smart necesita enchufe de 220 V? ¿Qué pasa si se corta la luz o el WiFi? ¿Tienen detector de gas o monóxido compatible con la app?",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-2",
+          "grupo": "Antes de comprar",
+          "titulo": "Medir el pase de las estufas actuales (diámetro de los caños y altura al piso) y mandarle fotos al gasista para ver si sirve para las Caldén",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-3",
+          "grupo": "Antes de comprar",
+          "titulo": "Ver si llega bien el WiFi al dormitorio del fondo y al rincón del living",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-4",
+          "grupo": "Antes de comprar",
+          "titulo": "Decidir 4.0 o 5.0 para el living según si se hace la doble altura (el 5.0 no entra en el rincón)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-5",
+          "grupo": "Antes de comprar",
+          "titulo": "Elegir frente: negro o blanco (mismo precio) o inoxidable (≈ $ 47.000–59.000 más)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-6",
+          "grupo": "Compra e instalación",
+          "titulo": "Comprar TB 2.0 Smart a gas natural para el dormitorio del fondo",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-7",
+          "grupo": "Compra e instalación",
+          "titulo": "Comprar TB 4.0 Smart a gas natural para el living",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-8",
+          "grupo": "Compra e instalación",
+          "titulo": "Gasista matriculado: sacar los tiro balanceado actuales, instalar los Smart y hacer la prueba de hermeticidad",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-9",
+          "grupo": "Compra e instalación",
+          "titulo": "Electricista: tomacorriente al lado de cada estufa (si hace falta)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-10",
+          "grupo": "Configurar",
+          "titulo": "Instalar la app Calden Smart, vincular cada estufa por Bluetooth y después conectarla al WiFi",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-11",
+          "grupo": "Configurar",
+          "titulo": "Programar horarios y temperatura de corte (ej.: dormitorio a las 6:30 los días de semana)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-12",
+          "grupo": "Configurar",
+          "titulo": "Vincular con Alexa (opcional)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "es-13",
+          "grupo": "Configurar",
+          "titulo": "Poner un detector de monóxido en la planta alta",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        }
+      ],
+      "presupuesto": [
+        {
+          "concepto": "Caldén TB 2.0 Smart, gas natural, frente negro o blanco (dormitorio del fondo). Efectivo −10 % a precio de lista",
+          "proveedor": "Caldén (web)",
+          "monto": 764280,
+          "monto_max": 849200,
+          "moneda": "ARS",
+          "estado": "cotizado",
+          "fecha": "2026-12-15"
+        },
+        {
+          "concepto": "Caldén TB 4.0 Smart, gas natural, frente negro o blanco (living). Efectivo −10 % a precio de lista",
+          "proveedor": "Caldén (web)",
+          "monto": 867060,
+          "monto_max": 963400,
+          "moneda": "ARS",
+          "estado": "cotizado",
+          "fecha": "2026-12-15"
+        },
+        {
+          "concepto": "Gasista matriculado: sacar los 2 tiro balanceado actuales, instalar los Smart y prueba de hermeticidad",
+          "proveedor": null,
+          "monto": 280000,
+          "monto_max": 520000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Electricista: tomacorriente al lado de cada estufa (si el Smart va enchufado y no hay uno cerca)",
+          "proveedor": null,
+          "monto": 60000,
+          "monto_max": 140000,
+          "moneda": "ARS",
+          "estado": "estimado",
+          "condicional": true
+        }
+      ],
+      "notas": [
+        "Se eligió Caldén porque es la única marca con tiro balanceado smart de fábrica que se encontró: Emegé, Eskabe y Orbis no tienen modelos con app.",
+        "Qué hace la app Calden Smart: WiFi para manejar la estufa desde afuera y Bluetooth para la configuración inicial (o como único control dentro de casa). Temperatura de corte, horarios por día de la semana, encendido y apagado por cercanía, eventos por clima, grupos y disparadores (termómetro o detector). Alexa sí; Google Home no lo mencionan.",
+        "Se eligió el TB común, que sale horizontal por la pared como las estufas actuales, y no el TBU, que sale por caños verticales hasta el techo y entrega un 10–12 % menos de calor.",
+        "El 4.0 alcanza para el living como está hoy. Con la doble altura del proyecto del pasillo el volumen pasa a ~95 m³: o se suma un ventilador de techo, o se pasa al 5.0 ($ 903.600–1.004.000). El 5.0 mide 83 cm y no entra en el rincón actual: habría que ponerlo en otra pared exterior y hacer un pase nuevo más grande.",
+        "La versión Smart cuesta unos $ 380.000 más que la misma estufa sin app (TB 2.0 común: $ 470.700; TB 4.0 común: $ 584.900).",
+        "El manual dice que el modelo Smart no usa pilas, así que probablemente se alimente de 220 V. Por eso el tomacorriente figura como condicional hasta que Caldén lo confirme.",
+        "Precios del 15/12/2026 en la web de Caldén (también en 3 cuotas sin interés). Provincia Compras tiene los mismos precios; otras tiendas, más caros.",
+        "Mano de obra estimada con referencias de diciembre 2026 para AMBA (AppMaestro, TodoResuelto, Servidos) y los mínimos del Círculo Argentino de Gasistas (junio 2026). Desinstalar la estufa vieja no figura aparte: confirmarlo con el gasista.",
+        "Las estufas actuales se pueden vender para compensar parte del gasto."
+      ],
+      "overlay": [
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "etiqueta": "TB 2.0 Smart",
+          "puntos": [
+            [
+              1000,
+              700
+            ],
+            [
+              1043,
+              700
+            ],
+            [
+              1043,
+              718
+            ],
+            [
+              1000,
+              718
+            ]
+          ]
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "etiqueta": "TB 4.0 Smart",
+          "puntos": [
+            [
+              588,
+              820
+            ],
+            [
+              646,
+              820
+            ],
+            [
+              646,
+              838
+            ],
+            [
+              588,
+              838
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
