@@ -543,3 +543,9 @@ kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-
   .el-campo { grid-template-columns: 78px 1fr; }
 }
 .el-cab:last-child { margin-bottom: 0; }
+
+/* diálogo propio para confirmar (dentro del chat de Claude no hay confirm) */
+.el-dialogo { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 16px; max-width: min(360px, calc(100vw - 32px)); box-shadow: 0 10px 40px rgba(0, 0, 0, .25); }
+.el-dialogo::backdrop { background: rgba(0, 0, 0, .35); }
+.el-dialogo p { margin: 0 0 14px; font-size: 15px; line-height: 1.4; }
+.el-dialogo .rev-acciones { justify-content: flex-end; }

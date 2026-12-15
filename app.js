@@ -98,6 +98,7 @@
     armarElectrica();
     window.addEventListener("hashchange", ruta);
     ruta();
+    if (S.ed.nube) conectarNube();
   }
 
   // ---------- ruteo ----------
@@ -858,7 +859,7 @@
 
   // ---------- revisión (solo local, con tools/servidor.py) ----------
   async function cargarRevision() {
-    if (location.hostname.endsWith("github.io") || S.ed.soloLectura) return;
+    if (location.hostname.endsWith("github.io") || S.ed.soloLectura || INICIO.nube) return;
     try {
       const r = await fetch("api/revision", { cache: "no-store" });
       if (!r.ok) return;
@@ -1100,6 +1101,17 @@
     const pub = normalizarElec(await cargarJSON("data/electrica.json").catch(() => vacio));
     S.ed.publicado = pub;
     if (S.ed.soloLectura) { S.elec = pub; return; }
+    if (INICIO.nube) {
+      // artifact de Claude: se guarda en la base de la página (se conecta al terminar de armar)
+      if (window.claude?.use) {
+        S.elec = { ...structuredClone(pub), general: {}, circuitos: [], puntos: [] };
+        Object.assign(S.ed, { nube: true, listo: false, estado: "conectando", sync: new Map(), vistos: new Set() });
+      } else {
+        S.elec = pub;
+        Object.assign(S.ed, { soloLectura: true, motivo: "Solo para mirar: esta página no tiene dónde guardar." });
+      }
+      return;
+    }
     if (!location.hostname.endsWith("github.io")) {
       try {
         const r = await fetch("api/electrica", { cache: "no-store" });
@@ -1127,6 +1139,7 @@
   }
   function guardarElec() {
     S.elec.actualizado = ahoraLocal();
+    if (S.ed.nube) { programarNube(); return; }
     if (!S.ed.api) {
       if (!S.ed.borrador) { S.ed.borrador = true; S.ed.baseBorrador = S.ed.publicado?.actualizado ?? null; }
       store.set("electrica-borrador", { base: S.ed.baseBorrador, datos: S.elec });
@@ -1145,9 +1158,188 @@
     const prev = S.ed.deshacer.pop();
     if (!prev) return;
     S.elec = JSON.parse(prev);
+    validarSeleccion();
+    guardarElec();
+    refrescarElec();
+  }
+  /** Suelta la selección o el modo si el punto o el circuito ya no existe. */
+  function validarSeleccion() {
     if (S.sel?.tipo === "elec" && !ePunto(S.sel.id)) S.sel = null;
     if (S.ed.modo && !(S.ed.modo.tecla ? ePunto(S.ed.modo.tecla) : S.ed.modo.id && (ePunto(S.ed.modo.id) || eCirc(S.ed.modo.id)))) S.ed.modo = null;
-    guardarElec();
+  }
+
+  // --- guardado en la página (base de datos del artifact de Claude) ---
+  // Un documento por punto (puntos/L1) y por circuito (circuitos/C1), más meta/general.
+  // Se guarda solo lo que cambió, de a una escritura por vez. Lo que llega de la base
+  // (otro dispositivo, o Claude desde el chat) se limpia antes de usarlo: no es confiable.
+  const ID_OK = /^[A-Za-z0-9_.~:@+-]{1,60}$/;
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  const estable = (v) => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x)
+    ? Object.fromEntries(Object.keys(x).sort().map((c) => [c, x[c]])) : x);
+  const deLista = (v, ops, def = null) => ops.some(([k]) => k === v) ? v : def;
+  const texto = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
+
+  function limpiarPunto(id, d) {
+    if (!d || typeof d !== "object" || !ID_OK.test(id) || !EL_TIPOS[d.tipo]) return null;
+    if (!S.casa.niveles.some((n) => n.id === d.nivel && n.id !== "techos")) return null;
+    if (!Array.isArray(d.pos) || d.pos.length !== 2 || !d.pos.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5)) return null;
+    const p = { id, tipo: d.tipo, nivel: d.nivel, ambiente: typeof d.ambiente === "string" && ID_OK.test(d.ambiente) ? d.ambiente : null,
+      pos: d.pos.map((v) => Math.round(v)) };
+    if (p.tipo === "luz") p.montaje = deLista(d.montaje, MONTAJES);
+    if (p.tipo === "enchufe") Object.assign(p, { bocas: Number.isInteger(d.bocas) && d.bocas >= 1 && d.bocas <= 9 ? d.bocas : 1,
+      tierra: deLista(d.tierra, SI_NO_SE), altura: deLista(d.altura, ALTURAS) });
+    if (p.tipo === "tecla") {
+      const mods = Array.isArray(d.modulos) ? d.modulos.slice(0, 12) : [];
+      p.modulos = (mods.length ? mods : [{}]).map((m) => ({
+        controla: [...new Set((Array.isArray(m?.controla) ? m.controla : []).filter((x) => typeof x === "string" && ID_OK.test(x) && x !== id))].slice(0, 60) }));
+    }
+    if (p.tipo === "otro") p.subtipo = deLista(d.subtipo, SUBTIPOS, "otro");
+    p.circuito = typeof d.circuito === "string" && ID_OK.test(d.circuito) ? d.circuito : null;
+    p.funciona = deLista(d.funciona, SI_NO);
+    const nombre = texto(d.nombre, 120), nota = texto(d.nota, 2000);
+    if (nombre) p.nombre = nombre;
+    if (nota) p.nota = nota;
+    return p;
+  }
+  function limpiarCirc(id, d) {
+    if (!d || typeof d !== "object" || !ID_OK.test(id)) return null;
+    return { id, nombre: texto(d.nombre, 120) || "", proteccion: texto(d.proteccion, 120) || "",
+      diferencial: deLista(d.diferencial, SI_NO), nota: texto(d.nota, 2000) || "",
+      color: typeof d.color === "string" && HEX.test(d.color) ? d.color : COLORES_CIRC[(parseInt(id.replace(/\D/g, ""), 10) || 0) % COLORES_CIRC.length] };
+  }
+  function limpiarGeneral(g) {
+    g = g && typeof g === "object" ? g : {};
+    return { suministro: deLista(g.suministro, [["monofasico"], ["trifasico"]]), disyuntor: deLista(g.disyuntor, SI_NO_SE),
+      puesta_a_tierra: deLista(g.puesta_a_tierra, SI_NO_SE), potencia_contratada: texto(g.potencia_contratada, 120) || null,
+      nota: texto(g.nota, 2000) || null };
+  }
+  /** Documento ya limpio para una clave (puntos/L1, circuitos/C1, meta/general), o null. */
+  function limpiarDoc(k, d) {
+    const [col, id] = k.split("/");
+    if (col === "puntos") return limpiarPunto(id, d);
+    if (col === "circuitos") return limpiarCirc(id, d);
+    const g = limpiarGeneral(d?.general);
+    return Object.values(g).some((v) => v != null) ? { general: g } : null;
+  }
+  function valorLocal(k) {
+    const [col, id] = k.split("/");
+    const x = col === "puntos" ? ePunto(id) : col === "circuitos" ? eCirc(id) : { general: S.elec.general };
+    const c = x && limpiarDoc(k, x);
+    return c ? estable(c) : null;
+  }
+  /** Cómo deberían quedar los documentos según lo que hay en pantalla. */
+  function estadoNube() {
+    const m = new Map();
+    for (const p of S.elec.puntos) m.set("puntos/" + p.id, null);
+    for (const c of S.elec.circuitos) m.set("circuitos/" + c.id, null);
+    m.set("meta/general", null);
+    for (const k of m.keys()) m.set(k, valorLocal(k));
+    for (const [k, v] of m) if (v === null) m.delete(k);
+    return m;
+  }
+
+  async function conectarNube() {
+    S.ed.timerCarga = setTimeout(() => { if (!S.ed.listo && S.ed.nube) { S.ed.estado = "lento"; renderElecUI(); } }, 10000);
+    let db = null;
+    try { db = await window.claude.use("db"); } catch { db = null; }
+    if (!db) return sinNube("Solo para mirar: no se pudo conectar con lo guardado en esta página.");
+    S.ed.db = db;
+    const error = (e) => perderNube(e);
+    for (const col of ["puntos", "circuitos"]) {
+      db.collection(col).onSnapshot((snap) => {
+        let cambio = false;
+        for (const ch of snap.docChanges()) cambio = aplicarRemoto(`${col}/${ch.doc.id}`, ch.type === "removed" ? null : ch.doc.data()) || cambio;
+        recibido(col, snap.metadata, cambio);
+      }, error);
+    }
+    db.doc("meta/general").onSnapshot((snap) => recibido("meta", snap.metadata, aplicarRemoto("meta/general", snap.exists ? snap.data() : null)), error);
+  }
+  function recibido(col, meta, cambio) {
+    if (!meta.fromCache) S.ed.vistos.add(col);
+    if (!S.ed.listo && S.ed.vistos.size === 3) {
+      S.ed.listo = true;
+      clearTimeout(S.ed.timerCarga);
+      if (S.ed.estado === "conectando" || S.ed.estado === "lento") S.ed.estado = "ok";
+      cambio = true;
+    }
+    if (cambio) refrescarRemoto();
+  }
+  /** Aplica un documento que llegó de la base. Si ese punto tiene cambios sin guardar acá, ganan los de acá. */
+  function aplicarRemoto(k, datos) {
+    const limpio = datos == null ? null : limpiarDoc(k, datos);
+    const nuevo = limpio ? estable(limpio) : null, local = valorLocal(k);
+    if (local !== (S.ed.sync.get(k) ?? null)) return false;
+    if (nuevo === null) S.ed.sync.delete(k); else S.ed.sync.set(k, nuevo);
+    if (local === nuevo) return false;
+    const [col, id] = k.split("/");
+    if (col === "meta") S.elec.general = limpio ? limpio.general : {};
+    else {
+      const lista = S.elec[col], i = lista.findIndex((x) => x.id === id);
+      if (!limpio) { if (i >= 0) lista.splice(i, 1); } else if (i >= 0) lista[i] = limpio; else lista.push(limpio);
+    }
+    // deshacer volvería a una copia sin este cambio y lo pisaría
+    S.ed.deshacer = [];
+    validarSeleccion();
+    return true;
+  }
+  function refrescarRemoto() {
+    renderPlano(false); renderDetalle(); renderLeyenda();
+    if (campoActivo()) { S.ed.renderPendiente = true; return; } // no pisar lo que se está escribiendo
+    renderElecUI();
+  }
+  const campoActivo = () => { const f = document.activeElement; return !!f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && !!f.closest("#el-ui, #el-panel"); };
+
+  function programarNube() {
+    if (!S.ed.listo || S.ed.soloLectura) return;
+    S.ed.estado = "guardando";
+    S.ed.pendiente = true;
+    clearTimeout(S.ed.timer);
+    S.ed.timer = setTimeout(() => {
+      S.ed.cola = S.ed.cola.then(escribirNube).then(() => { renderEstadoElec(); renderBanner(); });
+    }, 400);
+  }
+  async function escribirNube() {
+    if (S.ed.soloLectura) return;
+    S.ed.pendiente = false;
+    const quiero = estadoNube();
+    try {
+      for (const k of new Set([...quiero.keys(), ...S.ed.sync.keys()])) {
+        const v = quiero.get(k) ?? null;
+        if (v === (S.ed.sync.get(k) ?? null)) continue;
+        const ref = S.ed.db.doc(k);
+        const escribir = () => v === null ? ref.delete() : ref.set(JSON.parse(v));
+        try { await escribir(); } catch (e) {
+          if (e?.code !== "unavailable") throw e;
+          await new Promise((r) => setTimeout(r, 800 + Math.random() * 1200));
+          await escribir();
+        }
+        if (v === null) S.ed.sync.delete(k); else S.ed.sync.set(k, v);
+      }
+      S.ed.estado = S.ed.pendiente ? "guardando" : "ok";
+    } catch (e) {
+      const c = e?.code;
+      if (["invalid_argument", "revoked", "not_granted", "capability_disabled", "capability_removed"].includes(c)) {
+        perderNube(e, "Solo para mirar: no se pudo guardar en esta página. Lo último que cambiaste no quedó guardado.");
+        return;
+      }
+      S.ed.estado = "error";
+      S.ed.error = { quota_exceeded: "se llenó el espacio de la página", resource_exhausted: "demasiados cambios seguidos", unavailable: "sin conexión" }[c] || e?.message || String(e);
+    }
+  }
+  function sinNube(motivo) {
+    clearTimeout(S.ed.timerCarga);
+    S.elec = structuredClone(S.ed.publicado);
+    Object.assign(S.ed, { nube: false, soloLectura: true, motivo, herramienta: null, modo: null, estado: "" });
+    S.sel = null;
+    refrescarElec();
+  }
+  function perderNube(e, motivo) {
+    if (S.ed.soloLectura) return;
+    clearTimeout(S.ed.timerCarga);
+    if (!S.ed.listo) return sinNube("Solo para mirar: no se pudo leer lo guardado en esta página.");
+    Object.assign(S.ed, { soloLectura: true, herramienta: null, modo: null, estado: "",
+      motivo: motivo || "Solo para mirar: se cortó la conexión con lo guardado. Lo que cambies ahora no se guarda." });
+    console.warn("db:", e?.code, e?.message);
     refrescarElec();
   }
 
@@ -1214,14 +1406,16 @@
     });
     return c;
   }
-  function borrarCircuito(id) {
+  async function borrarCircuito(id) {
     const n = S.elec.puntos.filter((p) => p.circuito === id).length;
-    if (n && !confirm(`¿Borrar el circuito ${id}? Sus ${n} puntos quedan sin circuito.`)) return;
+    if (n && !await preguntar(`¿Borrar el circuito ${id}? ${n === 1 ? "El punto marcado queda" : `Los ${n} puntos marcados quedan`} sin circuito.`, `Borrar ${id}`)) return;
+    if (!eCirc(id)) return;
     cambiar(() => {
       S.elec.circuitos = S.elec.circuitos.filter((c) => c.id !== id);
       for (const p of S.elec.puntos) if (p.circuito === id) p.circuito = null;
     });
     if (S.ed.modo?.id === id) S.ed.modo = null;
+    refrescarElec();
   }
 
   // --- dibujo en el plano ---
@@ -1290,7 +1484,11 @@
     const id = e.target.closest("[data-elec]")?.dataset.elec;
     const pos = [Math.round(pt.x), Math.round(pt.y)];
     const m = S.ed.modo;
-    if (m?.tipo === "mover") {
+    if (bloqueado()) {
+      if (!id) return false;
+      S.sel = { tipo: "elec", id };
+      S.ed.panel = null;
+    } else if (m?.tipo === "mover") {
       const p = ePunto(m.id);
       if (p && !id) cambiar(() => { p.pos = pos; p.nivel = S.nivel; p.ambiente = lugarEn(S.nivel, pos); });
       S.ed.modo = null;
@@ -1333,6 +1531,27 @@
     if (desdePanel && (rect.top < 0 || rect.bottom > innerHeight)) $(".canvas-wrap").scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
+  /** Pregunta con un diálogo propio (dentro del chat de Claude no hay confirm). */
+  function preguntar(msg, si) {
+    let d = $("#el-dialogo");
+    if (!d) {
+      d = document.createElement("dialog");
+      d.id = "el-dialogo";
+      d.className = "el-dialogo";
+      d.innerHTML = `<form method="dialog"><p></p><div class="rev-acciones"><button class="btn" value="no">Cancelar</button><button class="btn peligro" value="si"></button></div></form>`;
+      document.body.appendChild(d);
+    }
+    if (!d.showModal) return Promise.resolve(window.confirm(msg));
+    d.querySelector("p").textContent = msg;
+    d.querySelector('[value="si"]').textContent = si;
+    d.returnValue = "";
+    return new Promise((res) => {
+      d.addEventListener("close", () => res(d.returnValue === "si"), { once: true });
+      d.showModal();
+      d.querySelector('[value="no"]').focus();
+    });
+  }
+
   function avisar(msg) {
     S.ed.aviso = msg;
     renderBanner();
@@ -1363,6 +1582,9 @@
   const botonesCab = () => `<button type="button" class="el-x" data-el-acc="min" aria-label="${S.ed.hojaMin ? "Agrandar" : "Achicar"} la ficha" title="${S.ed.hojaMin ? "Agrandar" : "Achicar"} la ficha">${S.ed.hojaMin ? "▴" : "▾"}</button>
       <button type="button" class="el-x" data-el-acc="cerrar" aria-label="Cerrar la ficha">×</button>`;
 
+  /** Mientras conecta con lo guardado, o si es solo para mirar, no se edita. */
+  const bloqueado = () => S.ed.soloLectura || (S.ed.nube && !S.ed.listo);
+
   function renderElecUI() {
     if (!S.elec) return;
     const on = !!S.capas.electrica && S.nivel !== "techos";
@@ -1372,11 +1594,12 @@
     renderPanelElec();
     if (!on) return;
     $("#el-barra").hidden = S.ed.soloLectura;
-    if (S.ed.soloLectura) { renderHoja(); return; }
+    if (S.ed.soloLectura) { renderBanner(); renderHoja(); return; }
+    const off = bloqueado() ? "disabled" : "";
     $("#el-barra").innerHTML = ["luz", "enchufe", "tecla", "otro"].map((k) =>
-      `<button type="button" data-el-herr="${k}" aria-pressed="${S.ed.herramienta === k}">${ICONOS[k]}<span>${EL_TIPOS[k].nombre}</span></button>`).join("")
-      + `<button type="button" data-el-acc="circuitos" aria-pressed="${S.ed.panel === "circuitos"}">${ICONOS.circuito}<span>Circuitos</span></button>`
-      + `<button type="button" data-el-acc="deshacer" ${S.ed.deshacer.length ? "" : "disabled"}>${ICONOS.deshacer}<span>Deshacer</span></button>`;
+      `<button type="button" data-el-herr="${k}" aria-pressed="${S.ed.herramienta === k}" ${off}>${ICONOS[k]}<span>${EL_TIPOS[k].nombre}</span></button>`).join("")
+      + `<button type="button" data-el-acc="circuitos" aria-pressed="${S.ed.panel === "circuitos"}" ${off}>${ICONOS.circuito}<span>Circuitos</span></button>`
+      + `<button type="button" data-el-acc="deshacer" ${S.ed.deshacer.length && !off ? "" : "disabled"}>${ICONOS.deshacer}<span>Deshacer</span></button>`;
     renderBanner();
     renderHoja();
   }
@@ -1386,7 +1609,9 @@
     if (!b) return;
     const m = S.ed.modo, listo = `<button type="button" class="btn primario" data-el-acc="listo">Listo</button>`;
     let h = "";
-    if (S.ed.estado === "error") h = `<span>⚠ No se pudo guardar (${esc(S.ed.error)}). Los cambios siguen en esta pantalla y se reintenta con el próximo.</span>`;
+    if (S.ed.soloLectura) h = S.ed.motivo ? `<span>${esc(S.ed.motivo)}</span>` : "";
+    else if (S.ed.nube && !S.ed.listo) h = `<span>${S.ed.estado === "lento" ? "Tarda en conectar con lo guardado. Esperá un poco más: no hace falta recargar." : "Conectando con lo guardado…"}</span>`;
+    else if (S.ed.estado === "error") h = `<span>⚠ No se pudo guardar (${esc(S.ed.error)}). Los cambios siguen en esta pantalla.</span><button type="button" class="btn" data-el-acc="reintentar">Reintentar</button>`;
     else if (S.ed.aviso) h = `<span>${esc(S.ed.aviso)}</span>`;
     else if (m?.tipo === "vincular") h = `<span>Prendé el <b>punto ${m.punto + 1}</b> de <b>${esc(m.tecla)}</b> y tocá lo que se prendió. Si es una luz que no está en el plano, tocá donde está y se agrega.</span>${listo}`;
     else if (m?.tipo === "circuito") { const c = eCirc(m.id); h = `<span>Con la térmica <b>${esc(m.id)}${c?.nombre ? " · " + esc(c.nombre) : ""}</b> bajada, tocá todo lo que se apagó. Tocá de nuevo para sacarlo.</span>${listo}`; }
@@ -1474,7 +1699,7 @@
     const box = $("#el-hoja");
     const vinc = S.ed.modo?.tipo === "vincular" ? ePunto(S.ed.modo.tecla) : null;
     const p = vinc || (S.sel?.tipo === "elec" ? ePunto(S.sel.id) : null);
-    const html = p ? (S.ed.soloLectura ? hojaLectura(p) : hojaPunto(p)) : S.ed.panel === "circuitos" ? hojaCircuitos() : "";
+    const html = p ? (bloqueado() ? hojaLectura(p) : hojaPunto(p)) : S.ed.panel === "circuitos" && !bloqueado() ? hojaCircuitos() : "";
     box.hidden = !html;
     conservar(box, html);
   }
@@ -1510,6 +1735,8 @@
     box.className = `el-estado ${e || ""}`;
     box.textContent = S.ed.soloLectura
       ? (S.elec.actualizado ? `Actualizado el ${S.elec.actualizado.slice(0, 10).split("-").reverse().join("/")} a las ${S.elec.actualizado.slice(11, 16)}` : "Todavía no hay nada cargado")
+      : S.ed.nube
+      ? { conectando: "Conectando…", lento: "Conectando… (tarda más de lo normal)", ok: "✓ Guardado en la página", guardando: "Guardando…", error: "⚠ No se pudo guardar" }[e] || ""
       : S.ed.api
       ? { ok: "✓ Guardado en data/electrica.json", guardando: "Guardando…", error: "⚠ No se pudo guardar" }[e] || ""
       : S.ed.borrador ? "Borrador en este dispositivo, sin publicar" : "Sin cambios";
@@ -1540,11 +1767,12 @@
       h += `<ul class="el-faltan">${faltan.map(([n, pl, sg]) => `<li>${n} ${n === 1 ? sg : pl}</li>`).join("")}
         ${fallas.length ? `<li class="mal">No funcionan: ${fallas.map((p) => `<button type="button" class="el-ref" data-el-ir="${esc(p.id)}">${esc(p.id)}</button>`).join(" ")}</li>` : ""}</ul>`;
     }
-    const L = S.ed.soloLectura;
+    const L = bloqueado();
     if (L) {
       const nombres = { monofasico: "monofásico", trifasico: "trifásico", si: "sí", no: "no" };
       const datos = [["Suministro", G.suministro], ["Disyuntor", G.disyuntor], ["Puesta a tierra", G.puesta_a_tierra], ["Potencia contratada", G.potencia_contratada], ["Nota", G.nota]].filter(([, v]) => v);
-      h += `<p class="el-ayuda">Vista para ir viendo lo que me contás. Para agregar o corregir algo, decímelo en el chat.${P.length ? " Tocá un punto para ver qué es y qué lo prende." : ""}</p>
+      h += `<p class="el-ayuda">${S.ed.nube && !S.ed.soloLectura ? "Conectando con lo guardado. En un ratito se puede editar."
+        : `${S.ed.motivo ? esc(S.ed.motivo) + " " : "Vista para ir viendo lo que me contás. "}Para agregar o corregir algo, decímelo en el chat.`}${P.length ? " Tocá un punto para ver qué es y qué lo prende." : ""}</p>
         ${datos.length ? `<dl class="kv">${datos.map(([k, v]) => `<dt>${k}</dt><dd>${esc(nombres[v] || v)}</dd>`).join("")}</dl>` : ""}`;
     }
     if (!L) h += `<details data-k="guia" ${P.length ? "" : "open"}><summary>Cómo relevar, paso a paso</summary><ol class="el-guia">
@@ -1572,12 +1800,13 @@
     if ((E.pendiente_relevar || []).length) h += `<details data-k="pendiente"><summary>Falta averiguar (${E.pendiente_relevar.length})</summary><ul class="mini">${E.pendiente_relevar.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
     const base = S.ed.publicado?.actualizado;
     if (!L) h += `<div class="el-export">
-      ${S.ed.api ? `<p class="el-ayuda">Cada cambio se guarda en <code>data/electrica.json</code>. Al terminar, hacé commit.</p>`
+      ${S.ed.nube ? `<p class="el-ayuda">Se guarda solo, en esta página: lo ves igual desde la compu o el celular, y yo lo leo desde el chat.</p>`
+        : S.ed.api ? `<p class="el-ayuda">Cada cambio se guarda en <code>data/electrica.json</code>. Al terminar, hacé commit.</p>`
         : `<p class="el-ayuda">${S.ed.borrador ? "Lo que cargaste está guardado en este dispositivo. Al terminar, descargalo o compartilo y pasámelo para sumarlo a la casa." : "Lo que cargues se guarda en este dispositivo."}</p>
         ${S.ed.borrador && base && S.ed.baseBorrador !== base ? `<p class="aviso" style="margin:6px 0">El archivo publicado cambió (${esc(base.replace("T", " "))}) después de que empezaste este borrador. Pasame el borrador y los combino.</p>` : ""}`}
       <div class="rev-acciones">
-        <button type="button" class="btn" data-el-acc="descargar">Descargar</button>
-        ${navigator.share ? `<button type="button" class="btn" data-el-acc="compartir">Compartir</button>` : ""}
+        ${S.ed.nube ? "" : `<button type="button" class="btn" data-el-acc="descargar">Descargar</button>`}
+        ${navigator.share && !S.ed.nube ? `<button type="button" class="btn" data-el-acc="compartir">Compartir</button>` : ""}
         <button type="button" class="btn" data-el-acc="copiar">Copiar</button>
         <button type="button" class="btn" data-el-acc="importar">Importar…</button>
         ${S.ed.borrador ? `<button type="button" class="btn peligro" data-el-acc="descartar">Descartar borrador</button>` : ""}
@@ -1620,12 +1849,13 @@
     try {
       const d = JSON.parse(await file.text());
       if (!Array.isArray(d.puntos) || !Array.isArray(d.circuitos)) throw new Error("no parece un relevamiento eléctrico (faltan puntos o circuitos)");
-      if (S.elec.puntos.length && !confirm(`¿Reemplazar lo cargado (${S.elec.puntos.length} puntos) por el archivo (${d.puntos.length} puntos)?`)) return;
+      if (S.elec.puntos.length && !await preguntar(`¿Reemplazar lo cargado (${S.elec.puntos.length} puntos) por el archivo (${d.puntos.length} puntos)?`, "Reemplazar")) return;
+      if (bloqueado()) return;
       cambiar(() => { S.elec = normalizarElec(d); });
       S.sel = null; S.ed.modo = null;
       refrescarElec();
       avisar(`Importado: ${d.puntos.length} puntos y ${d.circuitos.length} circuitos.`);
-    } catch (err) { alert("No se pudo importar: " + err.message); }
+    } catch (err) { avisar("No se pudo importar: " + err.message); }
   }
 
   // --- eventos ---
@@ -1697,18 +1927,22 @@
         S.ed.modo = m?.tipo === "circuito" && m.id === b.dataset.id ? null : { tipo: "circuito", id: b.dataset.id };
         S.ed.herramienta = null; S.sel = null;
         break;
-      case "borrar-circ": borrarCircuito(b.dataset.id); break;
+      case "borrar-circ": borrarCircuito(b.dataset.id); return;
+      case "reintentar": guardarElec(); renderEstadoElec(); renderBanner(); return;
       case "descargar": descargarElectrica(); return;
       case "compartir": compartirElectrica(); return;
       case "copiar": copiarElectrica(); return;
       case "importar": $("#el-archivo").click(); return;
       case "descartar":
-        if (!confirm("¿Descartar todo lo cargado en este dispositivo y volver a lo publicado?")) return;
-        store.del("electrica-borrador");
-        S.elec = structuredClone(S.ed.publicado);
-        Object.assign(S.ed, { borrador: false, deshacer: [], modo: null, estado: "" });
-        S.sel = null;
-        break;
+        preguntar("¿Descartar todo lo cargado en este dispositivo y volver a lo publicado?", "Descartar").then((ok) => {
+          if (!ok) return;
+          store.del("electrica-borrador");
+          S.elec = structuredClone(S.ed.publicado);
+          Object.assign(S.ed, { borrador: false, deshacer: [], modo: null, estado: "" });
+          S.sel = null;
+          refrescarElec();
+        });
+        return;
       default: return;
     }
     refrescarElec();
@@ -1740,6 +1974,10 @@
     for (const box of [$("#el-ui"), $("#el-panel")]) {
       box.addEventListener("click", clicks);
       box.addEventListener("change", cambios);
+      // lo que llegó de otro dispositivo mientras se escribía se muestra al salir del campo
+      box.addEventListener("focusout", () => setTimeout(() => {
+        if (S.ed.renderPendiente && !campoActivo()) { S.ed.renderPendiente = false; renderElecUI(); }
+      }, 0));
     }
     $("#el-archivo").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importarElectrica(f); });
     document.addEventListener("keydown", (e) => {
@@ -1750,7 +1988,7 @@
       refrescarElec();
     });
     // avisar antes de cerrar si hay un guardado pendiente en el servidor
-    window.addEventListener("beforeunload", (e) => { if (S.ed.api && S.ed.estado === "guardando") e.preventDefault(); });
+    window.addEventListener("beforeunload", (e) => { if ((S.ed.api || S.ed.nube) && S.ed.estado === "guardando") e.preventDefault(); });
   }
 
   // ---------- fases ----------

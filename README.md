@@ -46,6 +46,7 @@ El panel lateral muestra lo que falta (luces sin tecla, puntos sin circuito, enc
 
   Imprime la dirección para abrir en el teléfono. Con `--red` cualquiera en esa red puede escribir el archivo: usalo solo en casa.
 - En GitHub Pages (o sin el servidor) queda como borrador en el dispositivo. Al terminar, en el panel: **Descargar**, **Compartir** o **Copiar**, y el archivo reemplaza `data/electrica.json`. **Importar** carga un archivo para seguir en otro dispositivo.
+- Como artifact de Claude (`python3 tools/vista_artifact.py` arma `vista/index.html` para publicarlo): se guarda solo en la base de datos de la página, un documento por punto (`puntos/L1`), por circuito (`circuitos/C1`) y `meta/general`. Se ve igual desde la compu o el celular, y Claude lo lee y lo escribe desde el chat. Para pasarlo a `data/electrica.json`, pedíselo a Claude.
 
 ## Qué hay en cada archivo
 
@@ -61,6 +62,7 @@ El panel lateral muestra lo que falta (luces sin tecla, puntos sin circuito, enc
 | `planos/cotas.json` | Cotas extraídas del PDF; solo se guardan las que coinciden con el número escrito |
 | `tools/importar_pdf.py` | Script que generó los SVG a partir del PDF de ArchiCAD |
 | `tools/servidor.py` | Servidor local: sirve la página, guarda las marcas de revisión y el relevamiento eléctrico |
+| `tools/vista_artifact.py` | Arma `vista/index.html`: la página con la capa Electricidad prendida, para publicarla como artifact de Claude |
 
 Cada JSON tiene un campo `_ayuda` con lo que acepta. El historial de git queda como registro de cambios.
 

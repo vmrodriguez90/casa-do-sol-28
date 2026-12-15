@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """
-Genera vista/index.html: la misma página, en solo lectura y con la capa
-Electricidad prendida, para publicarla como artifact de Claude y que el dueño
-vea el relevamiento eléctrico mientras se lo va contando en el chat.
+Genera vista/index.html: la misma página con la capa Electricidad prendida,
+para publicarla como artifact de Claude. Ahí se puede editar el relevamiento
+(luces, enchufes, teclas, qué prende cada una, circuitos) y se guarda en la
+base de datos del artifact, que Claude también lee y escribe desde el chat.
+Sin esa base (fuera de Claude), la vista queda en solo lectura.
 
     python3 tools/vista_artifact.py
 
 La vista usa los mismos app.js, styles.css, data/ y planos/ del repo; solo
 cambia index.html. vista/ está en .gitignore.
+
+Para traer lo cargado en el artifact a data/electrica.json, pedíselo a Claude:
+lo lee de la base (puntos/, circuitos/ y meta/general) y arma el archivo.
 """
 import json
 from pathlib import Path
@@ -18,7 +23,7 @@ BUSQUEDA = ("Plano interactivo de una casa de dos plantas con la instalación el
             "luces, enchufes, teclas y circuitos del tablero. Se toca un punto para ver qué es, dónde está y qué tecla lo prende. "
             "Parecido a un plano eléctrico de obra.")
 INICIO = {
-    "soloLectura": True,
+    "nube": True,
     "capas": {"electrica": True, "desagues": False, "agua": False, "proyectos": False, "cotas": False,
               "muebles": True, "etiquetas": True, "exterior": True, "pdf": False},
 }
