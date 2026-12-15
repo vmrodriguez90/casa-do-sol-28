@@ -692,7 +692,7 @@
       "fase": null,
       "version": "Anteproyecto v1, 15/12/2026 (precios de kappesberg.ar del 15/12/2026)",
       "descripcion": "Cambiar los muebles bajo mesada de la L por módulos estándar Kappesberg (línea MDF), dejando las mesadas de granito y el mueble del horno. La barra y la mesa empotrada se reemplazan por una isla de 120 × 80 cm con ruedas, que se usa como mesa y se acerca a las mesadas para trabajar. La heladera pasa a la pared del fondo, donde hoy toca la barra.",
-      "aviso": "Supuesto a confirmar: la mesada de la bacha (164 cm) es la que cubre el rincón y la del anafe (167 cm) arranca en su frente. Es lo único que cierra con el fondo de 3,00 m (59 + 167 + 68 = 294 cm). Si es al revés, cambia la distribución.",
+      "aviso": "Confirmado el 15/12/2026: la mesada de la bacha (164 cm) cubre el rincón y la del anafe (167 cm) arranca en su frente. Antes de comprar falta medir la altura del piso a la cara de abajo del granito (MDF 88 cm, Elara 89), el borde del anafe (101 a 119 cm de la pared del fondo) y el centro de la bacha (30 a 70 cm de la punta, lado barra).",
       "ambientes": [
         "cocina"
       ],
@@ -739,9 +739,9 @@
           "id": "c-v1",
           "grupo": "Verificar antes de comprar",
           "titulo": "Confirmar que la mesada de la bacha (164) cubre el rincón y que la del anafe (167) arranca en su frente",
-          "estado": "pendiente",
+          "estado": "hecha",
           "responsable": null,
-          "fecha": null
+          "fecha": "2026-12-15"
         },
         {
           "id": "c-v2",
