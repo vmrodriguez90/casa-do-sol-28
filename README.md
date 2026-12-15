@@ -1,6 +1,6 @@
 # Casa do Sol
 
-Planos digitales de la casa en una web simple: plantas, desagües, fases de obra, proyectos, tareas y presupuestos.
+Planos digitales de la casa en una web simple: plantas, desagües, electricidad, fases de obra, proyectos, tareas y presupuestos.
 El repositorio es también la página (GitHub Pages, sin build).
 
 ## Ver en local
@@ -22,6 +22,31 @@ Con `tools/servidor.py` corriendo aparece el botón **✎ Marcar un error** en e
 
 En GitHub Pages el botón no aparece.
 
+## Relevamiento eléctrico (capa Electricidad)
+
+Sirve para relevar la instalación recorriendo la casa con el celular: dónde están las luces, los enchufes y las teclas, qué prende cada tecla y qué corta cada térmica. Prendé la capa **Electricidad** (o abrí `#plano/pb?capa=electrica`) y aparece una barra sobre el plano:
+
+| Botón | Qué hace |
+|---|---|
+| **Luz**, **Enchufe**, **Tecla**, **Otro** | Elegís uno y tocás el plano donde está cada uno. Queda asignado al ambiente donde cae. *Otro* es aire, termotanque, tablero, medidor, timbre, etc. |
+| Tocar un punto | Abre su ficha: tipo, bocas, tierra, si funciona, circuito, nombre y nota |
+| **Vincular** (en la ficha de una tecla) | Prendés ese punto de la tecla y tocás lo que se prendió. Una placa puede tener varios puntos |
+| **Circuitos** | Una fila por térmica. Con **Marcar** bajás esa térmica y tocás todo lo que se apagó; cada circuito pinta sus puntos de un color |
+| **Deshacer** | Vuelve atrás el último cambio |
+
+El panel lateral muestra lo que falta (luces sin tecla, puntos sin circuito, enchufes sin probar), un resumen por ambiente y una guía paso a paso.
+
+**Dónde se guarda:**
+
+- Con `tools/servidor.py`, cada cambio se escribe en `data/electrica.json` (y se commitea como cualquier dato). Para usarlo desde el celular en la misma wifi:
+
+  ```bash
+  python3 tools/servidor.py --red
+  ```
+
+  Imprime la dirección para abrir en el teléfono. Con `--red` cualquiera en esa red puede escribir el archivo: usalo solo en casa.
+- En GitHub Pages (o sin el servidor) queda como borrador en el dispositivo. Al terminar, en el panel: **Descargar**, **Compartir** o **Copiar**, y el archivo reemplaza `data/electrica.json`. **Importar** carga un archivo para seguir en otro dispositivo.
+
 ## Qué hay en cada archivo
 
 | Archivo | Para qué |
@@ -29,11 +54,13 @@ En GitHub Pages el botón no aparece.
 | `data/casa.json` | Ambientes, aberturas (puertas y ventanas), escaleras, equipamiento, correcciones al plano importado, zonas exteriores y techos |
 | `data/fases.json` | Etapas de la casa: superficie aprobada original, cerramientos, ampliación, estado actual. Acá se suman las fases futuras |
 | `data/desagues.json` | Artefactos, ventilaciones, cámaras y tramos de cañería (cloacal, pluvial, ventilación, agua) |
+| `data/electrica.json` | Relevamiento eléctrico: luces, enchufes, teclas (y qué prende cada una), otros puntos y circuitos del tablero |
 | `data/proyectos.json` | Proyectos con tareas, ambientes afectados, presupuesto y dibujo opcional del cambio |
 | `data/config.json` | Tipo de cambio ARS/USD de referencia |
 | `planos/*.svg` | Muros de cada planta, importados del plano en PDF (el detalle original queda como capa opcional) |
 | `planos/cotas.json` | Cotas extraídas del PDF; solo se guardan las que coinciden con el número escrito |
 | `tools/importar_pdf.py` | Script que generó los SVG a partir del PDF de ArchiCAD |
+| `tools/servidor.py` | Servidor local: sirve la página, guarda las marcas de revisión y el relevamiento eléctrico |
 
 Cada JSON tiene un campo `_ayuda` con lo que acepta. El historial de git queda como registro de cambios.
 

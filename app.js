@@ -1,4 +1,4 @@
-/* Casa do Sol: visor de planos, desagües, fases, proyectos y presupuestos.
+/* Casa do Sol: visor de planos, desagües, electricidad, fases, proyectos y presupuestos.
    Sin dependencias ni build. Todos los datos salen de data/*.json y planos/*.svg. */
 (() => {
   "use strict";
@@ -6,14 +6,16 @@
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const S = {
-    casa: null, fases: null, desagues: null, proyectos: null, config: null,
+    casa: null, fases: null, desagues: null, proyectos: null, config: null, elec: null,
     svgs: {},            // nivel -> {muros, rellenos, detalle} (nodos importados)
     nivel: "pb",
-    capas: { etiquetas: true, muebles: true, desagues: true, agua: false, proyectos: true, cotas: true, exterior: true, pdf: false },
-    sel: null,           // {tipo:'amb'|'art'|'vent', id}
+    capas: { etiquetas: true, muebles: true, desagues: true, agua: false, electrica: false, proyectos: true, cotas: true, exterior: true, pdf: false },
+    sel: null,           // {tipo:'amb'|'art'|'vent'|'tramo'|'cam'|'rev'|'elec', id}
     resaltar: null,      // id de ambiente pedido por URL
     fase: "actual",
     rev: { on: false, notas: [], marcando: false, borrador: null },
+    // editor eléctrico: herramienta = tipo de punto a poner; modo = {tipo:'vincular'|'circuito'|'mover', ...}
+    ed: { api: false, estado: "", herramienta: null, modo: null, panel: null, borrador: false, deshacer: [], cola: Promise.resolve() },
     view: { x: 0, y: 0, w: 0, h: 0 },
   };
 
@@ -81,6 +83,7 @@
       return;
     }
     await cargarRevision();
+    await cargarElectrica();
     if (S.rev.on) { CAPAS.push(["revision", "Marcas de revisión"]); S.capas.revision = true; }
     S.capas = Object.assign(S.capas, store.get("capas", {}));
     S.nivel = store.get("nivel", "pb");
@@ -89,6 +92,7 @@
     armarZoom();
     armarTema();
     armarRevision();
+    armarElectrica();
     window.addEventListener("hashchange", ruta);
     ruta();
   }
@@ -110,9 +114,17 @@
       if (sub && S.casa.niveles.some((n) => n.id === sub)) S.nivel = sub;
       const amb = params.get("amb");
       if (amb && ambiente(amb)) { S.nivel = ambiente(amb).nivel; S.sel = { tipo: "amb", id: amb }; }
+      const capa = params.get("capa");
+      if (capa && capa in S.capas) {
+        S.capas[capa] = true;
+        store.set("capas", S.capas);
+        const cb = $(`[data-capa="${capa}"]`);
+        if (cb) cb.checked = true;
+      }
       renderNiveles();
       renderPlano(true);
       renderDetalle();
+      renderElecUI();
     } else if (v === "fases") renderFases(sub);
     else if (v === "proyectos") renderProyectos();
     else renderPresupuesto();
@@ -142,6 +154,7 @@
     ["muebles", "Muebles sueltos"],
     ["desagues", "Desagües y ventilaciones"],
     ["agua", "Agua (fría y caliente)"],
+    ["electrica", "Electricidad (luces, enchufes, teclas)"],
     ["proyectos", "Proyectos activos"],
     ["cotas", "Cotas generales"],
     ["exterior", "Patio, frente y vereda"],
@@ -156,24 +169,35 @@
       if (!k) return;
       S.capas[k] = e.target.checked;
       store.set("capas", S.capas);
+      if (k === "electrica" && !S.capas.electrica) {
+        Object.assign(S.ed, { herramienta: null, modo: null, panel: null });
+        if (S.sel?.tipo === "elec") S.sel = null;
+      }
       renderPlano(false);
       renderLeyenda();
+      renderDetalle();
+      renderElecUI();
     });
   }
   function renderNiveles() {
-    const box = $("#niveles");
+    const box = $("#niveles"), flot = $("#niveles-flot");
     box.innerHTML = S.casa.niveles.map((n) =>
       `<button type="button" role="tab" data-nivel="${n.id}" aria-selected="${n.id === S.nivel}">${esc(n.nombre)}</button>`).join("");
-    box.onclick = (e) => {
+    // selector compacto sobre el plano, para el celular (el panel lateral queda abajo)
+    flot.innerHTML = S.casa.niveles.map((n) =>
+      `<button type="button" data-nivel="${n.id}" aria-pressed="${n.id === S.nivel}" title="${esc(n.nombre)}">${esc(n.corto)}</button>`).join("");
+    box.onclick = flot.onclick = (e) => {
       const b = e.target.closest("button[data-nivel]");
       if (!b) return;
       S.nivel = b.dataset.nivel;
       store.set("nivel", S.nivel);
       if (S.sel?.tipo === "amb" && ambiente(S.sel.id)?.nivel !== S.nivel) S.sel = null;
+      if (S.sel?.tipo === "elec" && ePunto(S.sel.id)?.nivel !== S.nivel && S.ed.modo?.tipo !== "vincular") S.sel = null;
       history.replaceState(null, "", `#plano/${S.nivel}`);
       renderNiveles();
       renderPlano(false);
       renderDetalle();
+      renderElecUI();
     };
     renderLeyenda();
   }
@@ -210,6 +234,16 @@
       }
       if ((d.pendiente_relevar || []).length) {
         h += `<details class="notas-plano"><summary>Falta verificar en obra (${d.pendiente_relevar.length})</summary><ul>${d.pendiente_relevar.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+      }
+    }
+    if (S.capas.electrica && S.elec) {
+      const ico = (t) => `<span class="ley-ico">${ICONOS[t]}</span>`;
+      h += `<div class="leyenda-item">${ico("luz")} Luz · ${ico("enchufe")} Enchufe · ${ico("tecla")} Tecla</div>
+            <div class="leyenda-item"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2,14 Q11,0 20,14" style="fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:4 3"/></svg> Tecla → lo que prende</div>
+            <div class="leyenda-item"><span>Relleno blanco: circuito sin identificar. <b>×2</b>: enchufe doble.</span></div>`;
+      for (const c of S.elec.circuitos) {
+        const n = S.elec.puntos.filter((p) => p.circuito === c.id).length;
+        h += `<div class="leyenda-item"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" style="fill:${c.color};stroke:var(--ink);stroke-width:1.5"/></svg> <span><b>${esc(c.id)}</b>${c.nombre ? " · " + esc(c.nombre) : ""} <span class="muted">(${n})</span></span></div>`;
       }
     }
     h += `<div class="leyenda-item">${sw("--room-wet", "rect")} Local húmedo</div>`;
@@ -634,6 +668,7 @@
     if (capas.proyectos) dibujarProyectos(el("g", {}, raiz), nivel);
     if (capas.etiquetas && nivel !== "techos") dibujarEtiquetas(el("g", {}, raiz), nivel);
     if (capas.desagues || capas.agua) dibujarDesagues(el("g", {}, raiz), nivel, capas);
+    if (capas.electrica && nivel !== "techos") dibujarElectrica(el("g", { class: "capa-el" }, raiz), nivel);
     if (S.rev.on && (capas.revision || S.rev.borrador)) dibujarRevision(el("g", {}, raiz), nivel);
   }
 
@@ -732,6 +767,7 @@
 
     svg.addEventListener("click", (e) => {
       if (movido) return;
+      if (!S.rev.marcando && clickElectrica(e, aSVG(e.clientX, e.clientY))) return;
       const t = e.target.closest("[data-rev],[data-amb],[data-art],[data-vent],[data-tramo],[data-cam]");
       if (!t) { S.sel = null; }
       else if (t.dataset.rev) S.sel = { tipo: "rev", id: t.dataset.rev };
@@ -764,12 +800,22 @@
     const s = S.sel;
     if (!s) { box.innerHTML = `<p class="muted">Tocá un ambiente o un artefacto para ver sus datos.</p>`; return; }
     if (s.tipo === "rev") { detalleRevision(box, s.id); return; }
+    if (s.tipo === "elec") {
+      const p = ePunto(s.id);
+      if (!p) { box.innerHTML = ""; return; }
+      box.innerHTML = `<h3>${esc(p.id)} · ${esc(tipoNombre(p))}</h3>
+        <span class="muted">${esc(lugarNombre(p.ambiente))} · ${esc(nivelNombre(p.nivel))}</span>
+        <p>${esc(describirPunto(p))}</p>
+        <p class="muted" style="font-size:13px">Se edita en la ficha que aparece sobre el plano.</p>`;
+      return;
+    }
     if (s.tipo === "amb") {
       const a = ambiente(s.id);
       if (!a) { box.innerHTML = ""; return; }
       const arts = S.desagues.artefactos.filter((x) => x.ambiente === a.id);
       const vents = S.desagues.ventilaciones.filter((x) => x.ambiente === a.id);
       const proys = S.proyectos.proyectos.filter((p) => (p.ambientes || []).includes(a.id));
+      const elec = (S.elec?.puntos || []).filter((p) => p.ambiente === a.id);
       box.innerHTML = `
         <h3>${a.numero ? `<span class="muted">${a.numero} · </span>` : ""}${esc(a.nombre)}</h3>
         <span class="muted">${esc(nivelNombre(a.nivel))}${a.humedo ? " · local húmedo" : ""}</span>
@@ -779,6 +825,7 @@
           ${a.cota_piso ? `<dt>Nivel de piso</dt><dd>${esc(a.cota_piso)} m</dd>` : ""}
         </dl>
         ${a.nota ? `<p>${esc(a.nota)}</p>` : ""}
+        ${elec.length ? `<p style="margin:0 0 8px"><strong>Electricidad:</strong> ${resumenTipos(elec)}</p>` : ""}
         ${arts.length || vents.length ? `<strong>Instalaciones</strong><ul class="mini">${[...arts, ...vents].map((x) => `<li>${esc(x.nombre)} <span class="muted">(${esc(x.estado)})</span></li>`).join("")}</ul>` : ""}
         ${proys.length ? `<p style="margin-top:10px"><strong>Proyectos</strong></p><ul class="mini">${proys.map((p) => {
           const t = tareasDe(p);
@@ -808,7 +855,7 @@
 
   // ---------- revisión (solo local, con tools/servidor.py) ----------
   async function cargarRevision() {
-    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+    if (location.hostname.endsWith("github.io")) return;
     try {
       const r = await fetch("api/revision", { cache: "no-store" });
       if (!r.ok) return;
@@ -885,6 +932,7 @@
       camaras: d.camaras.filter((o) => enNivel(o) && dentro(o.pos)).map((o) => o.id),
       ventilaciones: d.ventilaciones.filter((o) => enNivel(o) && dentro(o.pos)).map((o) => o.id),
       tramos: d.tramos.filter((o) => enNivel(o) && o.puntos.some(dentro)).map((o) => o.id),
+      electrica: (S.elec?.puntos || []).filter((o) => enNivel(o) && dentro(o.pos)).map((o) => o.id),
       proyectos: S.proyectos.proyectos.filter((p) => (p.overlay || []).some((o) => enNivel(o) && cruza(o.puntos))).map((p) => p.id),
       capas_visibles: Object.keys(S.capas).filter((k) => S.capas[k]),
     };
@@ -980,6 +1028,705 @@
         await recargarRevision();
       } catch (err) { alert("No se pudo guardar: " + err.message); }
     };
+  }
+
+  // ---------- electricidad: relevamiento ----------
+  const EL_TIPOS = {
+    luz: { nombre: "Luz", pref: "L", uno: "luz", varios: "luces", cada: "cada luz" },
+    enchufe: { nombre: "Enchufe", pref: "E", uno: "enchufe", varios: "enchufes", cada: "cada enchufe" },
+    tecla: { nombre: "Tecla", pref: "T", uno: "tecla", varios: "teclas", cada: "cada placa de teclas" },
+    otro: { nombre: "Otro", pref: "X", uno: "otro", varios: "otros", cada: "cada cosa eléctrica (aire, termotanque, tablero, timbre…)" },
+  };
+  const SUBTIPOS = [
+    ["tablero", "Tablero (térmicas)", "TG"], ["medidor", "Medidor", "M"], ["aire", "Aire acondicionado", "AA"],
+    ["termotanque", "Termotanque eléctrico", "TT"], ["horno", "Horno / anafe eléctrico", "H"], ["extractor", "Extractor / campana", "Ex"],
+    ["ventilador", "Ventilador de techo", "V"], ["bomba", "Bomba de agua", "B"], ["porton", "Portón eléctrico", "P"],
+    ["timbre", "Timbre / portero", "Ti"], ["tv", "Antena / TV", "TV"], ["datos", "Internet / datos", "D"],
+    ["telefono", "Teléfono", "Tel"], ["alarma", "Alarma / cámaras", "Al"], ["caja", "Caja de paso", "CP"], ["otro", "Otro", "?"],
+  ];
+  const SIN_CONSUMO = ["tablero", "medidor", "tv", "datos", "telefono", "caja"];
+  const MONTAJES = [["techo", "Techo"], ["pared", "Aplique"], ["embutido", "Spot"], ["exterior", "Exterior"], ["tira", "Tira LED"]];
+  const ALTURAS = [["zocalo", "Zócalo"], ["media", "Media"], ["mesada", "Mesada"], ["alta", "Alta"]];
+  const SI_NO = [[true, "Sí"], [false, "No"], [null, "Sin probar"]];
+  const SI_NO_SE = [["si", "Sí"], ["no", "No"], [null, "No sé"]];
+  const COLORES_CIRC = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1", "#ff9da7", "#9c755f", "#17becf"];
+  const PLACEHOLDER = { luz: "Ej.: luz de la mesada", enchufe: "Ej.: enchufe de la heladera", tecla: "Ej.: tecla al lado de la puerta", otro: "Ej.: aire del dormitorio" };
+  const ICONOS = {
+    luz: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-6,-6L6,6M-6,6L6,-6" stroke="currentColor" stroke-width="2"/></svg>`,
+    enchufe: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-10" y="-7.5" width="20" height="15" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-3.5,-3.5V2M3.5,-3.5V2" stroke="currentColor" stroke-width="2.4"/></svg>`,
+    tecla: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-6.5" y="-10" width="13" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0,-5V5" stroke="currentColor" stroke-width="2.6"/></svg>`,
+    otro: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-10.5" y="-7.5" width="21" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="-4.5" r="1.7" fill="currentColor"/><circle r="1.7" fill="currentColor"/><circle cx="4.5" r="1.7" fill="currentColor"/></svg>`,
+    circuito: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M2,-11L-6.5,1.5H0L-2,11L6.5,-1.5H0Z" fill="currentColor"/></svg>`,
+    deshacer: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7,-2H3A5,5 0 0 1 3,8H-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M-3,-6.5L-7.5,-2L-3,2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  };
+
+  const ePunto = (id) => S.elec.puntos.find((p) => p.id === id);
+  const eCirc = (id) => S.elec.circuitos.find((c) => c.id === id);
+  const subtipo = (k) => SUBTIPOS.find((s) => s[0] === k) || SUBTIPOS[SUBTIPOS.length - 1];
+  const tipoNombre = (p) => p.tipo === "otro" ? subtipo(p.subtipo)[1] : EL_TIPOS[p.tipo]?.nombre || p.tipo;
+  const nivelCorto = (id) => S.casa.niveles.find((n) => n.id === id)?.corto || id;
+  const lugarNombre = (id) => ambiente(id)?.nombre || S.casa.zonas.find((z) => z.id === id)?.nombre || "Sin ambiente";
+  /** Teclas (y cuál de sus puntos) que prenden el punto `id`. */
+  const teclasDe = (id) => S.elec.puntos.filter((t) => t.tipo === "tecla")
+    .flatMap((t) => (t.modulos || []).map((m, i) => ({ t, i, m }))).filter((x) => (x.m.controla || []).includes(id));
+  const refTecla = ({ t, i }) => t.id + ((t.modulos || []).length > 1 ? `·${i + 1}` : "");
+  /** Circuito del punto; una tecla sin circuito propio toma el de lo que prende. */
+  function circuitoDe(p) {
+    if (p.circuito || p.tipo !== "tecla") return p.circuito || null;
+    for (const m of p.modulos || []) for (const id of m.controla || []) { const c = ePunto(id)?.circuito; if (c) return c; }
+    return null;
+  }
+  const plural = (n, t) => `${n} ${n === 1 ? EL_TIPOS[t].uno : EL_TIPOS[t].varios}`;
+  const resumenTipos = (lista) => Object.keys(EL_TIPOS).map((t) => [t, lista.filter((p) => p.tipo === t).length]).filter(([, n]) => n).map(([t, n]) => plural(n, t)).join(" · ");
+  const ahoraLocal = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
+
+  function normalizarElec(d) {
+    d.general = d.general || {};
+    d.circuitos = Array.isArray(d.circuitos) ? d.circuitos : [];
+    d.puntos = Array.isArray(d.puntos) ? d.puntos : [];
+    d.circuitos.forEach((c, i) => { c.color = c.color || COLORES_CIRC[i % COLORES_CIRC.length]; });
+    for (const p of d.puntos) if (p.tipo === "tecla") {
+      p.modulos = Array.isArray(p.modulos) && p.modulos.length ? p.modulos : [{ controla: [] }];
+      for (const m of p.modulos) m.controla = Array.isArray(m.controla) ? m.controla : [];
+    }
+    return d;
+  }
+
+  async function cargarElectrica() {
+    const vacio = { actualizado: null, general: {}, circuitos: [], puntos: [], pendiente_relevar: [] };
+    const pub = normalizarElec(await cargarJSON("data/electrica.json").catch(() => vacio));
+    S.ed.publicado = pub;
+    if (!location.hostname.endsWith("github.io")) {
+      try {
+        const r = await fetch("api/electrica", { cache: "no-store" });
+        if (r.ok) { S.ed.api = true; S.ed.estado = "ok"; S.elec = normalizarElec(await r.json()); return; }
+      } catch { /* sin servidor local: se usa un borrador en el dispositivo */ }
+    }
+    const b = store.get("electrica-borrador", null);
+    if (b?.datos?.puntos && b.datos.actualizado !== pub.actualizado) {
+      S.elec = normalizarElec(b.datos);
+      S.ed.borrador = true;
+      S.ed.baseBorrador = b.base ?? null;
+      S.ed.estado = "local";
+    } else {
+      if (b) localStorage.removeItem("cds:electrica-borrador"); // ya está publicado tal cual
+      S.elec = structuredClone(pub);
+    }
+  }
+
+  /** Aplica un cambio con posibilidad de deshacer y lo guarda. */
+  function cambiar(fn) {
+    S.ed.deshacer.push(JSON.stringify(S.elec));
+    if (S.ed.deshacer.length > 80) S.ed.deshacer.shift();
+    fn();
+    guardarElec();
+  }
+  function guardarElec() {
+    S.elec.actualizado = ahoraLocal();
+    if (!S.ed.api) {
+      if (!S.ed.borrador) { S.ed.borrador = true; S.ed.baseBorrador = S.ed.publicado?.actualizado ?? null; }
+      store.set("electrica-borrador", { base: S.ed.baseBorrador, datos: S.elec });
+      S.ed.estado = "local";
+      return;
+    }
+    S.ed.estado = "guardando";
+    clearTimeout(S.ed.timer);
+    S.ed.timer = setTimeout(() => {
+      S.ed.cola = S.ed.cola.then(() => api("PUT", "api/electrica", S.elec))
+        .then(() => { S.ed.estado = "ok"; }, (err) => { S.ed.estado = "error"; S.ed.error = String(err.message || err); })
+        .then(() => { renderEstadoElec(); renderBanner(); });
+    }, 300);
+  }
+  function deshacer() {
+    const prev = S.ed.deshacer.pop();
+    if (!prev) return;
+    S.elec = JSON.parse(prev);
+    if (S.sel?.tipo === "elec" && !ePunto(S.sel.id)) S.sel = null;
+    if (S.ed.modo && !(S.ed.modo.tecla ? ePunto(S.ed.modo.tecla) : S.ed.modo.id && (ePunto(S.ed.modo.id) || eCirc(S.ed.modo.id)))) S.ed.modo = null;
+    guardarElec();
+    refrescarElec();
+  }
+
+  // --- ubicación ---
+  function dentroPoly([x, y], poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  /** Ambiente (o zona exterior) donde cae un punto. Sobre un muro, el ambiente más cercano. */
+  function lugarEn(nivel, pos) {
+    const ambs = S.casa.ambientes.filter((a) => a.nivel === nivel);
+    const area = (a) => { const b = bbox(a.poligono); return b.w * b.h; };
+    const dentro = ambs.filter((a) => dentroPoly(pos, a.poligono)).sort((a, b) => area(a) - area(b));
+    if (dentro.length) return dentro[0].id;
+    if (nivel === "pb") {
+      const z = S.casa.zonas.find((z) => z.tipo !== "lote" && dentroPoly(pos, z.poligono));
+      if (z) return z.id;
+    }
+    let mejor = null, dmin = 40;
+    for (const a of ambs) {
+      const b = bbox(a.poligono);
+      const d = Math.hypot(Math.max(b.x0 - pos[0], 0, pos[0] - b.x1), Math.max(b.y0 - pos[1], 0, pos[1] - b.y1));
+      if (d < dmin) { dmin = d; mejor = a.id; }
+    }
+    return mejor;
+  }
+
+  // --- altas y bajas ---
+  function nuevoId(tipo) {
+    const pref = EL_TIPOS[tipo].pref, re = new RegExp(`^${pref}(\\d+)$`);
+    return pref + (Math.max(0, ...S.elec.puntos.map((p) => +(re.exec(p.id)?.[1] || 0))) + 1);
+  }
+  function crearPunto(tipo, pos) {
+    const amb = lugarEn(S.nivel, pos);
+    const p = { id: nuevoId(tipo), tipo, nivel: S.nivel, ambiente: amb, pos };
+    if (tipo === "luz") p.montaje = S.casa.zonas.some((z) => z.id === amb) ? "exterior" : "techo";
+    if (tipo === "enchufe") Object.assign(p, { bocas: 1, tierra: null, altura: null });
+    if (tipo === "tecla") p.modulos = [{ controla: [] }];
+    if (tipo === "otro") p.subtipo = S.ed.ultimoSubtipo || "otro";
+    Object.assign(p, { circuito: null, funciona: null });
+    S.elec.puntos.push(p);
+    return p;
+  }
+  function borrarPunto(id) {
+    cambiar(() => {
+      S.elec.puntos = S.elec.puntos.filter((p) => p.id !== id);
+      for (const t of S.elec.puntos) for (const m of t.modulos || []) m.controla = m.controla.filter((x) => x !== id);
+    });
+    if (S.sel?.id === id) S.sel = null;
+    if (S.ed.modo?.tecla === id || S.ed.modo?.id === id) S.ed.modo = null;
+  }
+  function agregarCircuito() {
+    let c;
+    cambiar(() => {
+      const C = S.elec.circuitos;
+      const n = Math.max(0, ...C.map((x) => +(/^C(\d+)$/.exec(x.id)?.[1] || 0))) + 1;
+      const libre = COLORES_CIRC.find((col) => !C.some((x) => x.color === col)) || COLORES_CIRC[C.length % COLORES_CIRC.length];
+      c = { id: `C${n}`, nombre: "", proteccion: "", diferencial: null, color: libre };
+      C.push(c);
+    });
+    return c;
+  }
+  function borrarCircuito(id) {
+    const n = S.elec.puntos.filter((p) => p.circuito === id).length;
+    if (n && !confirm(`¿Borrar el circuito ${id}? Sus ${n} puntos quedan sin circuito.`)) return;
+    cambiar(() => {
+      S.elec.circuitos = S.elec.circuitos.filter((c) => c.id !== id);
+      for (const p of S.elec.puntos) if (p.circuito === id) p.circuito = null;
+    });
+    if (S.ed.modo?.id === id) S.ed.modo = null;
+  }
+
+  // --- dibujo en el plano ---
+  function simbolo(g, p) {
+    if (p.tipo === "luz") {
+      if (p.montaje === "tira") { el("rect", { x: -20, y: -7, width: 40, height: 14, rx: 7, class: "el-cuerpo" }, g); return; }
+      const r = p.montaje === "embutido" ? 11 : 14, k = r * 0.68;
+      el("circle", { r, class: "el-cuerpo" }, g);
+      el("path", { d: `M${-k},${-k}L${k},${k}M${-k},${k}L${k},${-k}`, class: "el-glifo" }, g);
+    } else if (p.tipo === "enchufe") {
+      el("rect", { x: -15, y: -11, width: 30, height: 22, rx: 7, class: "el-cuerpo" }, g);
+      el("path", { d: "M-5,-6V1.5M5,-6V1.5", class: "el-glifo grueso" }, g);
+      if (p.tierra === "si") el("circle", { cy: 6.5, r: 2.4, class: "el-glifo-f" }, g);
+    } else if (p.tipo === "tecla") {
+      const n = Math.max(1, (p.modulos || []).length), w = 9 + 7 * n;
+      el("rect", { x: -w / 2, y: -14, width: w, height: 28, rx: 3, class: "el-cuerpo" }, g);
+      for (let i = 0; i < n; i++) { const x = -w / 2 + 8 + 7 * i; el("line", { x1: x, y1: -7, x2: x, y2: 7, class: "el-glifo grueso" }, g); }
+    } else {
+      const [k, , sigla] = subtipo(p.subtipo);
+      const w = Math.max(28, sigla.length * 11 + 10);
+      el("rect", { x: -w / 2, y: -13, width: w, height: 26, rx: k === "tablero" ? 2 : 6, class: "el-cuerpo" }, g);
+      el("text", { class: "el-sigla" }, g, sigla);
+    }
+  }
+
+  function dibujarElectrica(g, nivel) {
+    if (!S.elec) return;
+    const E = S.elec, m = S.ed.modo;
+    const sel = S.sel?.tipo === "elec" ? ePunto(S.sel.id) : null;
+    const foco = m?.tipo === "vincular" ? ePunto(m.tecla) : sel;
+    const rel = new Set();
+    const gl = el("g", { class: "el-links" }, g);
+    for (const t of E.puntos.filter((p) => p.tipo === "tecla")) {
+      (t.modulos || []).forEach((mod, i) => {
+        for (const id of mod.controla || []) {
+          const o = ePunto(id);
+          if (!o) continue;
+          const on = !!foco && (foco.id === t.id || foco.id === o.id) && (m?.tipo !== "vincular" || i === m.punto);
+          if (on) { rel.add(t.id); rel.add(o.id); }
+          if (t.nivel !== nivel || o.nivel !== nivel) continue;
+          const [x1, y1] = t.pos, [x2, y2] = o.pos, k = 0.18;
+          const cx = (x1 + x2) / 2 - (y2 - y1) * k, cy = (y1 + y2) / 2 + (x2 - x1) * k;
+          el("path", { d: `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`, class: `el-link${on ? " on" : ""}` }, gl);
+        }
+      });
+    }
+    if (foco) rel.delete(foco.id);
+    const circ = m?.tipo === "circuito" ? m.id : null;
+    for (const p of E.puntos.filter((p) => p.nivel === nivel)) {
+      const c = circuitoDe(p), color = eCirc(c)?.color;
+      const cls = ["el-p", `el-${p.tipo}`, color ? "con-color" : "", c && !p.circuito ? "inferido" : "",
+        foco?.id === p.id ? "sel" : "", rel.has(p.id) ? "rel" : "", p.funciona === false ? "falla" : "",
+        circ ? (p.circuito === circ ? "en-circ" : p.circuito ? "otro-circ" : "") : ""].join(" ").replace(/\s+/g, " ");
+      const n = el("g", { class: cls, "data-elec": p.id, transform: `translate(${p.pos[0]},${p.pos[1]})`, style: color ? `--c:${color}` : null }, g);
+      el("circle", { r: 26, class: "el-hit" }, n);
+      el("circle", { r: 22, class: "el-halo" }, n);
+      simbolo(n, p);
+      el("text", { x: 17, y: -15, class: "el-id" }, n, p.id + (p.tipo === "enchufe" && p.bocas > 1 ? ` ×${p.bocas}` : ""));
+      el("title", {}, n, `${p.id} · ${tipoNombre(p)}${p.nombre ? " · " + p.nombre : ""}`);
+    }
+  }
+
+  /** Clicks sobre el plano con la capa eléctrica prendida. Devuelve true si los atendió. */
+  function clickElectrica(e, pt) {
+    if (!S.elec || !S.capas.electrica || S.nivel === "techos") return false;
+    const id = e.target.closest("[data-elec]")?.dataset.elec;
+    const pos = [Math.round(pt.x), Math.round(pt.y)];
+    const m = S.ed.modo;
+    if (m?.tipo === "mover") {
+      const p = ePunto(m.id);
+      if (p && !id) cambiar(() => { p.pos = pos; p.nivel = S.nivel; p.ambiente = lugarEn(S.nivel, pos); });
+      S.ed.modo = null;
+      S.sel = { tipo: "elec", id: m.id };
+    } else if (m?.tipo === "vincular") {
+      const t = ePunto(m.tecla), mod = t?.modulos?.[m.punto];
+      if (!mod) S.ed.modo = null;
+      else if (id && id !== t.id) {
+        if (ePunto(id).tipo === "tecla") avisar("Una tecla no prende otra tecla: tocá la luz o el enchufe que se prendió.");
+        else cambiar(() => { const i = mod.controla.indexOf(id); if (i >= 0) mod.controla.splice(i, 1); else mod.controla.push(id); });
+      } else if (!id) {
+        cambiar(() => { mod.controla.push(crearPunto("luz", pos).id); });
+      }
+    } else if (m?.tipo === "circuito") {
+      if (id) { const p = ePunto(id); cambiar(() => { p.circuito = p.circuito === m.id ? null : m.id; }); }
+    } else if (S.ed.herramienta) {
+      if (id) S.sel = { tipo: "elec", id };
+      else { let p; cambiar(() => { p = crearPunto(S.ed.herramienta, pos); }); S.sel = { tipo: "elec", id: p.id }; }
+      S.ed.panel = null;
+    } else if (id) {
+      S.sel = { tipo: "elec", id };
+      S.ed.panel = null;
+    } else return false;
+    refrescarElec();
+    return true;
+  }
+
+  function irAPunto(id, desdePanel) {
+    const p = ePunto(id);
+    if (!p) return;
+    S.sel = { tipo: "elec", id };
+    S.ed.panel = null;
+    if (S.ed.modo?.tipo !== "circuito") S.ed.modo = null;
+    if (S.nivel !== p.nivel) { S.nivel = p.nivel; store.set("nivel", S.nivel); history.replaceState(null, "", `#plano/${S.nivel}`); renderNiveles(); }
+    const rect = $("#plano").getBoundingClientRect();
+    const ratio = rect.height / rect.width || 1;
+    const vw = Math.min(S.view.w, 700), vh = vw * ratio;
+    S.view = { x: p.pos[0] - vw / 2, y: p.pos[1] - vh * 0.3, w: vw, h: vh };
+    refrescarElec();
+    if (desdePanel && (rect.top < 0 || rect.bottom > innerHeight)) $(".canvas-wrap").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function avisar(msg) {
+    S.ed.aviso = msg;
+    renderBanner();
+    clearTimeout(S.ed.timerAviso);
+    S.ed.timerAviso = setTimeout(() => { S.ed.aviso = null; renderBanner(); }, 4000);
+  }
+
+  function refrescarElec() {
+    renderPlano(false);
+    renderDetalle();
+    renderLeyenda();
+    renderElecUI();
+  }
+
+  // --- interfaz sobre el plano (barra, aviso, ficha) ---
+  /** Re-renderiza sin perder qué <details> estaban abiertos ni el scroll. */
+  function conservar(box, html) {
+    const abiertos = new Set([...box.querySelectorAll("details[data-k]")].filter((d) => d.open).map((d) => d.dataset.k));
+    const top = box.scrollTop;
+    box.innerHTML = html;
+    box.querySelectorAll("details[data-k]").forEach((d) => { if (abiertos.has(d.dataset.k)) d.open = true; });
+    box.scrollTop = top;
+  }
+  const segHTML = (attr, ops, val) => `<div class="el-seg" role="group">${ops.map(([v, t]) =>
+    `<button type="button" ${attr} data-v='${JSON.stringify(v)}' aria-pressed="${v === val || (v === null && val == null)}">${esc(t)}</button>`).join("")}</div>`;
+  const campo = (titulo, html) => `<div class="el-campo"><span class="el-k">${titulo}</span>${html}</div>`;
+  /** Botones de la cabecera de la ficha: achicar (para seguir tocando el plano) y cerrar. */
+  const botonesCab = () => `<button type="button" class="el-x" data-el-acc="min" aria-label="${S.ed.hojaMin ? "Agrandar" : "Achicar"} la ficha" title="${S.ed.hojaMin ? "Agrandar" : "Achicar"} la ficha">${S.ed.hojaMin ? "▴" : "▾"}</button>
+      <button type="button" class="el-x" data-el-acc="cerrar" aria-label="Cerrar la ficha">×</button>`;
+
+  function renderElecUI() {
+    if (!S.elec) return;
+    const on = !!S.capas.electrica && S.nivel !== "techos";
+    $("#el-ui").hidden = !on;
+    $(".canvas-wrap").classList.toggle("con-el", on);
+    $("#plano").classList.toggle("poniendo", on && !!(S.ed.herramienta || S.ed.modo));
+    renderPanelElec();
+    if (!on) return;
+    $("#el-barra").innerHTML = ["luz", "enchufe", "tecla", "otro"].map((k) =>
+      `<button type="button" data-el-herr="${k}" aria-pressed="${S.ed.herramienta === k}">${ICONOS[k]}<span>${EL_TIPOS[k].nombre}</span></button>`).join("")
+      + `<button type="button" data-el-acc="circuitos" aria-pressed="${S.ed.panel === "circuitos"}">${ICONOS.circuito}<span>Circuitos</span></button>`
+      + `<button type="button" data-el-acc="deshacer" ${S.ed.deshacer.length ? "" : "disabled"}>${ICONOS.deshacer}<span>Deshacer</span></button>`;
+    renderBanner();
+    renderHoja();
+  }
+
+  function renderBanner() {
+    const b = $("#el-banner");
+    if (!b) return;
+    const m = S.ed.modo, listo = `<button type="button" class="btn primario" data-el-acc="listo">Listo</button>`;
+    let h = "";
+    if (S.ed.estado === "error") h = `<span>⚠ No se pudo guardar (${esc(S.ed.error)}). Los cambios siguen en esta pantalla y se reintenta con el próximo.</span>`;
+    else if (S.ed.aviso) h = `<span>${esc(S.ed.aviso)}</span>`;
+    else if (m?.tipo === "vincular") h = `<span>Prendé el <b>punto ${m.punto + 1}</b> de <b>${esc(m.tecla)}</b> y tocá lo que se prendió. Si es una luz que no está en el plano, tocá donde está y se agrega.</span>${listo}`;
+    else if (m?.tipo === "circuito") { const c = eCirc(m.id); h = `<span>Con la térmica <b>${esc(m.id)}${c?.nombre ? " · " + esc(c.nombre) : ""}</b> bajada, tocá todo lo que se apagó. Tocá de nuevo para sacarlo.</span>${listo}`; }
+    else if (m?.tipo === "mover") h = `<span>Tocá el lugar nuevo de <b>${esc(m.id)}</b>.</span><button type="button" class="btn" data-el-acc="listo">Cancelar</button>`;
+    else if (S.ed.herramienta) h = `<span>Tocá el plano en ${EL_TIPOS[S.ed.herramienta].cada}. Para terminar, tocá el botón de nuevo.</span>`;
+    b.hidden = !h;
+    b.innerHTML = h;
+  }
+
+  function hojaPunto(p) {
+    const color = eCirc(circuitoDe(p))?.color;
+    const set = (k) => `data-el-set="${k}"`;
+    let h = `<div class="el-cab"><span class="el-chip" ${color ? `style="--c:${color}"` : ""}>${esc(p.id)}</span>
+      <div><strong>${esc(tipoNombre(p))}</strong> <span class="muted">· ${esc(lugarNombre(p.ambiente))} · ${esc(nivelCorto(p.nivel))}</span>
+      ${S.ed.hojaMin ? `<br><span class="muted el-resumen">${esc(describirPunto(p))}</span>` : ""}</div>
+      ${botonesCab()}</div>`;
+    if (S.ed.hojaMin) return h;
+    if (p.tipo === "luz") h += campo("Tipo", segHTML(set("montaje"), MONTAJES, p.montaje));
+    if (p.tipo === "enchufe") {
+      h += campo("Bocas", segHTML(set("bocas"), [[1, "1"], [2, "2"], [3, "3"], [4, "4"]], p.bocas));
+      h += campo("Tierra", segHTML(set("tierra"), SI_NO_SE, p.tierra));
+      h += campo("Altura", segHTML(set("altura"), ALTURAS, p.altura));
+    }
+    if (p.tipo === "otro") h += campo("Qué es", `<select ${set("subtipo")}>${SUBTIPOS.map(([k, t]) => `<option value="${k}" ${k === p.subtipo ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`);
+    if (p.tipo === "tecla") {
+      const vm = S.ed.modo?.tipo === "vincular" && S.ed.modo.tecla === p.id ? S.ed.modo.punto : -1;
+      h += `<div class="el-mods">${p.modulos.map((m, i) => `<div class="el-mod${vm === i ? " on" : ""}">
+          <span class="el-k">Punto ${i + 1}</span>
+          <span class="el-prende">${m.controla.length ? m.controla.map((id) => `<button type="button" class="el-ref" data-el-ir="${esc(id)}">${esc(id)}</button>`).join("") : `<span class="muted">no prende nada todavía</span>`}</span>
+          <button type="button" class="btn${vm === i ? " primario" : ""}" data-el-acc="vincular" data-i="${i}">${vm === i ? "Listo" : "Vincular"}</button>
+          ${p.modulos.length > 1 ? `<button type="button" class="el-x" data-el-acc="quitar-mod" data-i="${i}" aria-label="Quitar el punto ${i + 1}">×</button>` : ""}
+        </div>`).join("")}
+        <button type="button" class="btn" data-el-acc="agregar-mod">+ Otro punto en la misma placa</button></div>`;
+    } else {
+      const ts = teclasDe(p.id);
+      h += campo("Se prende con", ts.length ? `<span class="el-prende">${ts.map((x) => `<button type="button" class="el-ref" data-el-ir="${esc(x.t.id)}">${esc(refTecla(x))}</button>`).join("")}</span>`
+        : `<span class="muted">${p.tipo === "luz" ? "ninguna tecla vinculada" : "directo, sin tecla"}</span>`);
+    }
+    h += campo("Funciona", segHTML(set("funciona"), SI_NO, p.funciona));
+    h += campo("Circuito", `<select ${set("circuito")}><option value="">${p.tipo === "tecla" && circuitoDe(p) ? `El de lo que prende (${esc(circuitoDe(p))})` : "Sin identificar"}</option>${S.elec.circuitos.map((c) =>
+      `<option value="${esc(c.id)}" ${c.id === p.circuito ? "selected" : ""}>${esc(c.id)}${c.nombre ? " · " + esc(c.nombre) : ""}</option>`).join("")}</select>`);
+    h += campo("Nombre", `<input type="text" ${set("nombre")} value="${esc(p.nombre || "")}" placeholder="${PLACEHOLDER[p.tipo] || ""}">`);
+    h += campo("Nota", `<textarea ${set("nota")} rows="2" placeholder="Ej.: chispea, está flojo, calienta, cable de tela…">${esc(p.nota || "")}</textarea>`);
+    h += `<div class="el-acciones"><button type="button" class="btn" data-el-acc="mover">Mover</button><button type="button" class="btn peligro" data-el-acc="borrar">Borrar</button></div>`;
+    return h;
+  }
+
+  function hojaCircuitos() {
+    const C = S.elec.circuitos, P = S.elec.puntos;
+    const marcando = S.ed.modo?.tipo === "circuito" ? S.ed.modo.id : null;
+    const sinCirc = P.filter((p) => !circuitoDe(p) && p.tipo !== "tecla" && !(p.tipo === "otro" && SIN_CONSUMO.includes(p.subtipo))).length;
+    let h = `<div class="el-cab"><span class="el-chip">${ICONOS.circuito}</span>
+      <div><strong>Circuitos del tablero</strong><br><span class="muted">${C.length} ${C.length === 1 ? "cargado" : "cargados"} · ${sinCirc} ${sinCirc === 1 ? "punto" : "puntos"} sin identificar</span></div>
+      ${botonesCab()}</div>
+      <p class="el-ayuda">Una fila por cada térmica. Bajá <b>una sola</b>, tocá <b>Marcar</b> y tocá en el plano todo lo que se apagó (dejá las luces prendidas antes; los enchufes, con un cargador o un buscapolo).</p>`;
+    h += `<ul class="el-circs">${C.map((c) => {
+      const n = P.filter((p) => p.circuito === c.id).length, on = marcando === c.id;
+      const cs = (k) => `data-circ-set="${k}" data-id="${esc(c.id)}"`;
+      return `<li class="${on ? "on" : ""}" style="--c:${c.color}">
+        <div class="el-circ-fila"><span class="el-dot"></span><strong>${esc(c.id)}</strong>
+          <input type="text" data-circ="${esc(c.id)}" data-campo="nombre" value="${esc(c.nombre || "")}" placeholder="Rótulo (ej.: luces PB)" aria-label="Rótulo de ${esc(c.id)}">
+          <span class="muted el-n" title="Puntos marcados">${n}</span>
+          <button type="button" class="btn${on ? " primario" : ""}" data-el-acc="marcar-circ" data-id="${esc(c.id)}">${on ? "Listo" : "Marcar"}</button></div>
+        <details data-k="circ-${esc(c.id)}"><summary>Más datos</summary>
+          ${campo("Protección", `<input type="text" data-circ="${esc(c.id)}" data-campo="proteccion" value="${esc(c.proteccion || "")}" placeholder="Ej.: térmica 2 × 16 A">`)}
+          ${campo("Pasa por el disyuntor", segHTML(cs("diferencial"), [[true, "Sí"], [false, "No"], [null, "No sé"]], c.diferencial))}
+          ${campo("Nota", `<input type="text" data-circ="${esc(c.id)}" data-campo="nota" value="${esc(c.nota || "")}" placeholder="Ej.: también corta el portón">`)}
+          <button type="button" class="btn peligro" data-el-acc="borrar-circ" data-id="${esc(c.id)}">Borrar ${esc(c.id)}</button>
+        </details></li>`;
+    }).join("")}</ul>
+      <button type="button" class="btn" data-el-acc="agregar-circ">+ Agregar circuito (una térmica)</button>`;
+    return S.ed.hojaMin ? h.slice(0, h.indexOf('<p class="el-ayuda">')) : h;
+  }
+
+  function renderHoja() {
+    const box = $("#el-hoja");
+    const vinc = S.ed.modo?.tipo === "vincular" ? ePunto(S.ed.modo.tecla) : null;
+    const p = vinc || (S.sel?.tipo === "elec" ? ePunto(S.sel.id) : null);
+    const html = p ? hojaPunto(p) : S.ed.panel === "circuitos" ? hojaCircuitos() : "";
+    box.hidden = !html;
+    conservar(box, html);
+  }
+
+  // --- panel lateral: progreso, datos generales, resumen, exportar ---
+  function describirPunto(p) {
+    const partes = [];
+    if (p.nombre) partes.push(p.nombre);
+    if (p.tipo === "luz") {
+      partes.push(MONTAJES.find((m) => m[0] === p.montaje)?.[1] || "Luz");
+      const ts = teclasDe(p.id);
+      partes.push(ts.length ? "prende con " + ts.map(refTecla).join(" y ") : "sin tecla");
+    } else if (p.tipo === "enchufe") {
+      partes.push(`${p.bocas || 1} ${p.bocas > 1 ? "bocas" : "boca"}`);
+      if (p.tierra) partes.push(p.tierra === "si" ? "con tierra" : "sin tierra");
+      if (p.altura) partes.push(ALTURAS.find((a) => a[0] === p.altura)?.[1].toLowerCase());
+      const ts = teclasDe(p.id);
+      if (ts.length) partes.push("comandado por " + ts.map(refTecla).join(" y "));
+    } else if (p.tipo === "tecla") {
+      partes.push(p.modulos.map((m, i) => `${p.modulos.length > 1 ? `${i + 1}` : "prende"} → ${m.controla.join(", ") || "?"}`).join(" · "));
+    } else partes.push(subtipo(p.subtipo)[1]);
+    const c = circuitoDe(p);
+    if (c) partes.push(c);
+    if (p.funciona === false) partes.push("no funciona");
+    if (p.nota) partes.push(p.nota);
+    return partes.join(" · ");
+  }
+
+  function renderEstadoElec() {
+    const box = $("#el-estado");
+    if (!box) return;
+    const e = S.ed.estado;
+    box.className = `el-estado ${e || ""}`;
+    box.textContent = S.ed.api
+      ? { ok: "✓ Guardado en data/electrica.json", guardando: "Guardando…", error: "⚠ No se pudo guardar" }[e] || ""
+      : S.ed.borrador ? "Borrador en este dispositivo, sin publicar" : "Sin cambios";
+  }
+
+  function renderPanelElec() {
+    const box = $("#el-panel");
+    box.hidden = !S.capas.electrica || !S.elec;
+    if (box.hidden) return;
+    const E = S.elec, P = E.puntos, G = E.general || {};
+    const cuenta = (t) => P.filter((p) => p.tipo === t).length;
+    const faltan = [
+      [P.filter((p) => p.tipo === "luz" && !teclasDe(p.id).length).length, "luces sin tecla vinculada", "luz sin tecla vinculada"],
+      [P.filter((p) => p.tipo === "tecla" && p.modulos.some((m) => !m.controla.length)).length, "teclas con algún punto sin vincular", "tecla con algún punto sin vincular"],
+      [P.filter((p) => !circuitoDe(p) && p.tipo !== "tecla" && !(p.tipo === "otro" && SIN_CONSUMO.includes(p.subtipo))).length, "puntos sin circuito", "punto sin circuito"],
+      [P.filter((p) => p.tipo === "enchufe" && p.funciona == null).length, "enchufes sin probar", "enchufe sin probar"],
+    ].filter(([n]) => n);
+    const fallas = P.filter((p) => p.funciona === false);
+    const gen = (k) => `data-gen="${k}"`;
+    // agrupado por ambiente, en el orden de la casa
+    const orden = [...S.casa.ambientes.map((a) => a.id), ...S.casa.zonas.map((z) => z.id)];
+    const grupos = [...new Set(P.map((p) => p.ambiente ?? null))].sort((a, b) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999));
+    const item = (p) => `<li><button type="button" class="el-ref" data-el-ir="${esc(p.id)}">${esc(p.id)}</button> ${esc(describirPunto(p))}</li>`;
+    const ordenTipo = (a, b) => Object.keys(EL_TIPOS).indexOf(a.tipo) - Object.keys(EL_TIPOS).indexOf(b.tipo) || a.id.localeCompare(b.id, "es", { numeric: true });
+    let h = `<h2 class="label">Relevamiento eléctrico</h2><p id="el-estado"></p>
+      <p class="el-stats">${Object.keys(EL_TIPOS).map((t) => `<span><b>${cuenta(t)}</b> ${cuenta(t) === 1 ? EL_TIPOS[t].uno : EL_TIPOS[t].varios}</span>`).join("")}<span><b>${E.circuitos.length}</b> ${E.circuitos.length === 1 ? "circuito" : "circuitos"}</span></p>`;
+    if (P.length && (faltan.length || fallas.length)) {
+      h += `<ul class="el-faltan">${faltan.map(([n, pl, sg]) => `<li>${n} ${n === 1 ? sg : pl}</li>`).join("")}
+        ${fallas.length ? `<li class="mal">No funcionan: ${fallas.map((p) => `<button type="button" class="el-ref" data-el-ir="${esc(p.id)}">${esc(p.id)}</button>`).join(" ")}</li>` : ""}</ul>`;
+    }
+    h += `<details data-k="guia" ${P.length ? "" : "open"}><summary>Cómo relevar, paso a paso</summary><ol class="el-guia">
+        <li><b>Tablero.</b> Sacale una foto. Tocá <b>Circuitos</b> y cargá una fila por cada térmica, con el rótulo que tenga. Poné el tablero en el plano con <b>Otro</b>.</li>
+        <li><b>Ambiente por ambiente.</b> Elegí <b>Luz</b>, <b>Enchufe</b> o <b>Tecla</b> y tocá el plano donde está cada uno. Incluí el frente, el patio y la galería. Conviene apagar la capa de desagües.</li>
+        <li><b>Qué prende cada tecla.</b> Tocá la tecla, <b>Vincular</b>, prendé ese punto y tocá la luz que se prendió. Si una luz se prende desde dos lugares (escalera), vinculala desde las dos teclas.</li>
+        <li><b>Circuitos.</b> Prendé todas las luces, bajá <b>una</b> térmica, tocá <b>Marcar</b> y tocá todo lo que se apagó. Los enchufes, con un cargador de celular o un buscapolo. Subila y seguí con la próxima.</li>
+        <li><b>Enchufes.</b> Con un probador de enchufes marcá si tienen tierra y si funcionan.</li>
+        <li><b>Problemas.</b> En la nota: chispea, calienta, está flojo, sin tapa, cable de tela. Si no anda, marcá <b>Funciona: No</b>.</li>
+      </ol><p class="el-ayuda">No hace falta abrir cajas ni tocar cables: alcanza con mirar, prender y apagar. Si algo calienta o huele a quemado, bajá esa térmica y anotalo.</p></details>
+      <details data-k="general"><summary>Suministro y tablero</summary>
+        ${campo("Suministro", segHTML(gen("suministro"), [["monofasico", "Monofásico"], ["trifasico", "Trifásico"], [null, "No sé"]], G.suministro))}
+        ${campo("Disyuntor", segHTML(gen("disyuntor"), SI_NO_SE, G.disyuntor))}
+        ${campo("Puesta a tierra", segHTML(gen("puesta_a_tierra"), SI_NO_SE, G.puesta_a_tierra))}
+        ${campo("Potencia contratada", `<input type="text" ${gen("potencia_contratada")} value="${esc(G.potencia_contratada || "")}" placeholder="Ej.: 6 kW (está en la factura)">`)}
+        ${campo("Nota", `<textarea ${gen("nota")} rows="2" placeholder="Ej.: tablero viejo, con fusibles; la jabalina está en el patio">${esc(G.nota || "")}</textarea>`)}
+      </details>`;
+    if (P.length) {
+      h += `<details data-k="ambientes"><summary>Por ambiente</summary>${grupos.map((a) => {
+        const lista = P.filter((p) => (p.ambiente ?? null) === a).sort(ordenTipo);
+        const niveles = [...new Set(lista.map((p) => nivelCorto(p.nivel)))].join(", ");
+        return `<p class="t-grupo">${esc(lugarNombre(a))} <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· ${esc(niveles)} · ${resumenTipos(lista)}</span></p><ul class="el-lista">${lista.map(item).join("")}</ul>`;
+      }).join("")}</details>`;
+    }
+    if ((E.pendiente_relevar || []).length) h += `<details data-k="pendiente"><summary>Falta averiguar (${E.pendiente_relevar.length})</summary><ul class="mini">${E.pendiente_relevar.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+    const base = S.ed.publicado?.actualizado;
+    h += `<div class="el-export">
+      ${S.ed.api ? `<p class="el-ayuda">Cada cambio se guarda en <code>data/electrica.json</code>. Al terminar, hacé commit.</p>`
+        : `<p class="el-ayuda">${S.ed.borrador ? "Lo que cargaste está guardado en este dispositivo. Al terminar, descargalo o compartilo y pasámelo para sumarlo a la casa." : "Lo que cargues se guarda en este dispositivo."}</p>
+        ${S.ed.borrador && base && S.ed.baseBorrador !== base ? `<p class="aviso" style="margin:6px 0">El archivo publicado cambió (${esc(base.replace("T", " "))}) después de que empezaste este borrador. Pasame el borrador y los combino.</p>` : ""}`}
+      <div class="rev-acciones">
+        <button type="button" class="btn" data-el-acc="descargar">Descargar</button>
+        ${navigator.share ? `<button type="button" class="btn" data-el-acc="compartir">Compartir</button>` : ""}
+        <button type="button" class="btn" data-el-acc="copiar">Copiar</button>
+        <button type="button" class="btn" data-el-acc="importar">Importar…</button>
+        ${S.ed.borrador ? `<button type="button" class="btn peligro" data-el-acc="descartar">Descartar borrador</button>` : ""}
+      </div></div>`;
+    conservar(box, h);
+    renderEstadoElec();
+  }
+
+  // --- exportar / importar ---
+  const textoElectrica = () => JSON.stringify(S.elec, null, 2) + "\n";
+  function descargarElectrica() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([textoElectrica()], { type: "application/json" }));
+    a.download = "electrica.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  async function compartirElectrica() {
+    const f = new File([textoElectrica()], "electrica.json", { type: "application/json" });
+    try {
+      if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], title: "Relevamiento eléctrico" });
+      else await navigator.share({ title: "Relevamiento eléctrico", text: textoElectrica() });
+    } catch (err) { if (err.name !== "AbortError") descargarElectrica(); }
+  }
+  async function copiarElectrica() {
+    const txt = textoElectrica();
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch {
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch { /* sin portapapeles */ }
+      ta.remove();
+    }
+    avisar(ok ? "Copiado: pegalo en el chat o en data/electrica.json." : "No se pudo copiar. Probá con Descargar.");
+  }
+  async function importarElectrica(file) {
+    try {
+      const d = JSON.parse(await file.text());
+      if (!Array.isArray(d.puntos) || !Array.isArray(d.circuitos)) throw new Error("no parece un relevamiento eléctrico (faltan puntos o circuitos)");
+      if (S.elec.puntos.length && !confirm(`¿Reemplazar lo cargado (${S.elec.puntos.length} puntos) por el archivo (${d.puntos.length} puntos)?`)) return;
+      cambiar(() => { S.elec = normalizarElec(d); });
+      S.sel = null; S.ed.modo = null;
+      refrescarElec();
+      avisar(`Importado: ${d.puntos.length} puntos y ${d.circuitos.length} circuitos.`);
+    } catch (err) { alert("No se pudo importar: " + err.message); }
+  }
+
+  // --- eventos ---
+  function setPunto(k, v, nodo) {
+    const p = S.sel?.tipo === "elec" && ePunto(S.sel.id);
+    if (!p) return;
+    if (k === "circuito") v = v || null;
+    const texto = k === "nombre" || k === "nota";
+    if (texto) v = String(v).trim();
+    if ((p[k] ?? (texto ? "" : null)) === v) return;
+    cambiar(() => { if (texto && !v) delete p[k]; else p[k] = v; });
+    if (k === "subtipo") S.ed.ultimoSubtipo = v;
+    marcarSeg(nodo);
+    renderPlano(false); renderDetalle(); renderLeyenda(); renderPanelElec();
+    if (k === "circuito" || k === "subtipo") renderHoja();
+  }
+  function setCircuito(id, k, v, nodo) {
+    const c = eCirc(id);
+    if (!c) return;
+    if (typeof v === "string") v = v.trim();
+    if ((c[k] ?? null) === v) return;
+    cambiar(() => { c[k] = v; });
+    marcarSeg(nodo);
+    renderLeyenda(); renderPanelElec(); renderBanner();
+  }
+  function setGeneral(k, v, nodo) {
+    const G = S.elec.general;
+    if (typeof v === "string") v = v.trim() || null;
+    if ((G[k] ?? null) === v) return;
+    cambiar(() => { G[k] = v; });
+    marcarSeg(nodo);
+  }
+  function marcarSeg(nodo) {
+    if (nodo?.matches?.(".el-seg button")) nodo.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === nodo)));
+  }
+
+  function accionElec(b) {
+    const acc = b.dataset.elAcc, p = S.sel?.tipo === "elec" ? ePunto(S.sel.id) : null, i = +b.dataset.i;
+    const m = S.ed.modo;
+    switch (acc) {
+      case "cerrar": S.sel = null; S.ed.panel = null; S.ed.modo = null; break;
+      case "min": S.ed.hojaMin = !S.ed.hojaMin; store.set("hoja-min", S.ed.hojaMin); renderHoja(); return;
+      case "listo": S.ed.modo = null; break;
+      case "deshacer": deshacer(); return;
+      case "circuitos":
+        S.ed.panel = S.ed.panel === "circuitos" ? null : "circuitos";
+        S.ed.herramienta = null;
+        if (S.sel?.tipo === "elec") S.sel = null;
+        if (m && m.tipo !== "circuito" || !S.ed.panel) S.ed.modo = null;
+        break;
+      case "vincular":
+        S.ed.modo = m?.tipo === "vincular" && m.punto === i && m.tecla === p?.id ? null : { tipo: "vincular", tecla: p.id, punto: i };
+        S.ed.herramienta = null;
+        break;
+      case "agregar-mod": cambiar(() => p.modulos.push({ controla: [] })); break;
+      case "quitar-mod":
+        cambiar(() => p.modulos.splice(i, 1));
+        if (m?.tipo === "vincular") S.ed.modo = null;
+        break;
+      case "mover": S.ed.modo = { tipo: "mover", id: p.id }; S.ed.herramienta = null; break;
+      case "borrar": borrarPunto(p.id); break;
+      case "agregar-circ": {
+        const c = agregarCircuito();
+        refrescarElec();
+        $(`#el-hoja [data-circ="${c.id}"][data-campo="nombre"]`)?.focus();
+        return;
+      }
+      case "marcar-circ":
+        S.ed.modo = m?.tipo === "circuito" && m.id === b.dataset.id ? null : { tipo: "circuito", id: b.dataset.id };
+        S.ed.herramienta = null; S.sel = null;
+        break;
+      case "borrar-circ": borrarCircuito(b.dataset.id); break;
+      case "descargar": descargarElectrica(); return;
+      case "compartir": compartirElectrica(); return;
+      case "copiar": copiarElectrica(); return;
+      case "importar": $("#el-archivo").click(); return;
+      case "descartar":
+        if (!confirm("¿Descartar todo lo cargado en este dispositivo y volver a lo publicado?")) return;
+        localStorage.removeItem("cds:electrica-borrador");
+        S.elec = structuredClone(S.ed.publicado);
+        Object.assign(S.ed, { borrador: false, deshacer: [], modo: null, estado: "" });
+        S.sel = null;
+        break;
+      default: return;
+    }
+    refrescarElec();
+  }
+
+  function armarElectrica() {
+    S.ed.hojaMin = store.get("hoja-min", false);
+    const clicks = (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      if (b.dataset.elHerr) {
+        const k = b.dataset.elHerr;
+        S.ed.herramienta = S.ed.herramienta === k ? null : k;
+        S.ed.modo = null;
+        if (S.ed.herramienta) S.ed.panel = null;
+        refrescarElec();
+      } else if (b.dataset.elIr) irAPunto(b.dataset.elIr, e.currentTarget.id === "el-panel");
+      else if (b.dataset.elSet) setPunto(b.dataset.elSet, JSON.parse(b.dataset.v), b);
+      else if (b.dataset.circSet) setCircuito(b.dataset.id, b.dataset.circSet, JSON.parse(b.dataset.v), b);
+      else if (b.dataset.gen) setGeneral(b.dataset.gen, JSON.parse(b.dataset.v), b);
+      else if (b.dataset.elAcc) accionElec(b);
+    };
+    const cambios = (e) => {
+      const t = e.target;
+      if (t.dataset.elSet) setPunto(t.dataset.elSet, t.value, t);
+      else if (t.dataset.circ) setCircuito(t.dataset.circ, t.dataset.campo, t.value, t);
+      else if (t.dataset.gen) setGeneral(t.dataset.gen, t.value, t);
+    };
+    for (const box of [$("#el-ui"), $("#el-panel")]) {
+      box.addEventListener("click", clicks);
+      box.addEventListener("change", cambios);
+    }
+    $("#el-archivo").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importarElectrica(f); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !S.capas.electrica || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (S.ed.modo || S.ed.herramienta) { S.ed.modo = null; S.ed.herramienta = null; }
+      else if (S.sel?.tipo === "elec" || S.ed.panel) { S.sel = null; S.ed.panel = null; }
+      else return;
+      refrescarElec();
+    });
+    // avisar antes de cerrar si hay un guardado pendiente en el servidor
+    window.addEventListener("beforeunload", (e) => { if (S.ed.api && S.ed.estado === "guardando") e.preventDefault(); });
   }
 
   // ---------- fases ----------
@@ -1123,6 +1870,7 @@
       <p>${esc(p.descripcion || "")}</p>
       ${p.aviso ? `<p class="aviso" style="margin:0">${esc(p.aviso)}</p>` : ""}
       ${(p.ambientes || []).length ? `<div class="chips">${p.ambientes.map((id) => `<a href="#plano?amb=${id}">${esc(ambiente(id)?.nombre || id)}</a>`).join("")}</div>` : ""}
+      ${p.abrir ? `<div class="ver-plano"><a href="${esc(p.abrir.href)}">${esc(p.abrir.texto)}</a></div>` : ""}
       ${niveles.length ? `<div class="ver-plano">Ver el cambio en el plano: ${niveles.map((n) => `<a href="#plano/${n}">${esc(nivelNombre(n))}</a>`).join(" · ")}</div>` : ""}
       ${t.total ? `<div><div class="bar" title="${t.hechas} de ${t.total} tareas"><span style="width:${(100 * t.hechas / t.total).toFixed(0)}%"></span></div>
         <span class="muted" style="font-size:12px">${t.hechas} de ${t.total} tareas</span></div>` : ""}

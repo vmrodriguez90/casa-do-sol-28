@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'alternativas' (opcional): variantes del proyecto {nombre, descripcion, medidas, presupuesto, materiales, notas}; se muestran aparte en la tarjeta y no suman al total. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
+  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'alternativas' (opcional): variantes del proyecto {nombre, descripcion, medidas, presupuesto, materiales, notas}; se muestran aparte en la tarjeta y no suman al total. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'abrir' (opcional): {texto, href} agrega un link, por ejemplo a una capa del plano. 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
   "proyectos": [
     {
       "id": "relevamiento-sanitario",
@@ -52,6 +52,92 @@
         }
       ],
       "presupuesto": [],
+      "overlay": []
+    },
+    {
+      "id": "relevamiento-electrico",
+      "nombre": "Relevamiento eléctrico",
+      "estado": "planificado",
+      "prioridad": "alta",
+      "fase": null,
+      "descripcion": "Antes del cambio grande de la instalación hay que saber qué hay: dónde están las luces, los enchufes y las teclas, qué prende cada tecla y qué corta cada térmica del tablero. Se carga en el plano (capa Electricidad) y queda en data/electrica.json.",
+      "abrir": {
+        "texto": "Abrir el relevamiento en el plano →",
+        "href": "#plano/pb?capa=electrica"
+      },
+      "ambientes": [],
+      "tareas": [
+        {
+          "id": "t1",
+          "titulo": "Tablero: foto, una fila por térmica en Circuitos y ver si hay disyuntor",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t2",
+          "titulo": "Medidor y factura: monofásico o trifásico y potencia contratada",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t3",
+          "titulo": "Planta baja: luces, enchufes y teclas de cada ambiente, con el frente, la galería y el patio",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t4",
+          "titulo": "Entrepiso y planta alta: luces, enchufes y teclas",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t5",
+          "titulo": "Vincular cada tecla con lo que prende, incluidas las combinadas de la escalera",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t6",
+          "titulo": "Bajar de a una térmica y marcar en el plano todo lo que se apaga",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t7",
+          "titulo": "Probar los enchufes: si tienen tierra y si funcionan",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t8",
+          "titulo": "Anotar problemas (chispea, calienta, cables de tela) y sacar fotos",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "t9",
+          "titulo": "Pasar el relevamiento al repositorio (data/electrica.json)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        }
+      ],
+      "presupuesto": [],
+      "notas": [
+        "Para relevar conviene tener un probador de enchufes con indicador de tierra, un buscapolo o detector de tensión sin contacto, un cargador de celular para probar enchufes, cinta de papel y marcador para rotular las térmicas, y una linterna.",
+        "No hace falta abrir cajas ni tocar cables: alcanza con mirar, prender y apagar.",
+        "Desde el celular: abrí la página, prendé la capa Electricidad y cargá. Sin el servidor local, lo cargado queda guardado en el teléfono; al terminar tocá Descargar o Compartir y pasame el archivo.",
+        "Con el relevamiento terminado se arma el proyecto de la instalación nueva: circuitos separados (iluminación, enchufes, cocina, aires), puesta a tierra y tablero con disyuntor, según la reglamentación de la AEA."
+      ],
       "overlay": []
     },
     {

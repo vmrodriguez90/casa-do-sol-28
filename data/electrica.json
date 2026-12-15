@@ -1,0 +1,28 @@
+{
+  "_ayuda": "Relevamiento eléctrico. Se carga desde el plano (capa Electricidad): con tools/servidor.py se guarda directo en este archivo; en GitHub Pages queda como borrador en el dispositivo y se descarga desde el panel. Coordenadas en cm (mismo sistema que casa.json). puntos: {id (L = luz, E = enchufe, T = tecla, X = otro), tipo: 'luz' | 'enchufe' | 'tecla' | 'otro', nivel, ambiente (id de casa.json o zona exterior), pos: [x, y], nombre, circuito (id de circuitos; en una tecla sin circuito se toma el de lo que prende), funciona: true | false | null, nota}. luz: montaje 'techo' | 'pared' | 'embutido' | 'exterior' | 'tira'. enchufe: bocas (número), tierra 'si' | 'no' | null, altura 'zocalo' | 'media' | 'mesada' | 'alta'. tecla: modulos: [{controla: [ids de luces, enchufes u otros]}], uno por cada punto (tecla) de la placa; una luz combinada aparece en dos teclas. otro: subtipo 'tablero' | 'medidor' | 'aire' | 'termotanque' | 'horno' | 'extractor' | 'ventilador' | 'bomba' | 'porton' | 'timbre' | 'tv' | 'datos' | 'telefono' | 'alarma' | 'caja' | 'otro'. circuitos: {id, nombre (rótulo en el tablero), proteccion (ej. 'térmica 2 × 16 A'), diferencial: true | false | null, nota, color (lo asigna la página)}. general: suministro 'monofasico' | 'trifasico' | null, potencia_contratada, disyuntor y puesta_a_tierra 'si' | 'no' | null, nota.",
+  "actualizado": null,
+  "general": {
+    "suministro": null,
+    "potencia_contratada": null,
+    "disyuntor": null,
+    "puesta_a_tierra": null,
+    "nota": null
+  },
+  "circuitos": [],
+  "puntos": [],
+  "pendiente_relevar": [
+    "Tablero: dónde está, foto de las térmicas y del disyuntor, y qué dice cada rótulo",
+    "Medidor: dónde está (pilar del frente?) y si es monofásico o trifásico",
+    "Factura de luz: potencia contratada y tarifa",
+    "Puesta a tierra: ¿hay jabalina? ¿los enchufes tienen la pata de tierra conectada?",
+    "¿Hay cables con forro de tela o sin cañería (instalación vieja)?",
+    "Lavarropas (lavadero): enchufe y circuito",
+    "Termotanque (lavadero): ¿es a gas o eléctrico?",
+    "Anafe (cocina): ¿es a gas o eléctrico? Si es eléctrico, en qué circuito está",
+    "Heladera: enchufe actual y lugar del enchufe nuevo (proyecto de la cocina)",
+    "Comedor: luces actuales (el proyecto del pasillo las reubica)",
+    "Exterior: luces del frente, del patio y de la galería, y desde dónde se prenden",
+    "Escalera: ¿la luz se prende desde abajo y desde arriba (combinada)?",
+    "Timbre, portero, antena, TV, internet y teléfono: dónde entran y por dónde van"
+  ]
+}
