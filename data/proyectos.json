@@ -1042,7 +1042,7 @@
       ],
       "notas": [
         "Se eligió la línea MDF de Kappesberg (frentes pintados): aguanta mejor la humedad bajo la pileta que el MDP. Blanco y las combinaciones con azul, verde o nogal cuestan lo mismo.",
-        "¿Por qué no 2 bajo mesadas de 160? Kappesberg no los fabrica: hay de 20, 40, 60, 80, 120 y 200 cm, más el esquinero de 98. La «Cocina Compacta 160» es un juego de bajo mesada, alacena y despensero de 2,05 m, no un bajo mesada de 160. El de 200 no entra (las mesadas miden 164 y 167).",
+        "¿Por qué no 2 bajo mesadas de 160? Kappesberg no los fabrica (tiene de 20, 40, 60, 80, 120 y 200, y el esquinero de 98), pero otras marcas sí: Mosconi, Centro Estant, Orlandi, Ricchezze. Entra uno solo, en la mesada del anafe: ver «Alternativa: económica».",
         "Aunque existieran, en L no entran dos de 160: el rincón es de las dos mesadas, y el mueble de un lado taparía la puerta del otro. Por eso el rincón lleva el esquinero y debajo de la mesada de la bacha quedan ~105 cm útiles.",
         "En la medianera van las piezas más grandes posibles: esquinero de 98 + 120. En el 120 las 2 puertas quedan del lado del rincón y los 3 cajones del lado del horno, así el anafe cae sobre las puertas.",
         "Alternativa más barata: línea Elara (MDP canela y negro), con la misma distribución. Su presupuesto está abajo, en «Alternativa: línea Elara»; no suma al total.",
@@ -1592,6 +1592,226 @@
             "A favor: los muebles salen $ 290.000 menos ($ 696.000 contra $ 986.000).",
             "En contra: el MDP (aglomerado) se hincha si la pileta pierde. Conviene una bandeja o un protector bajo la pileta.",
             "Si también se cambia el mueble del horno, el Elara de 70 cm sale $ 209.000, contra $ 499.000 el de MDF. Los dos miden 70 cm de ancho."
+          ]
+        },
+        {
+          "nombre": "económica: bajo mesada de 160 (otras marcas) e isla hecha",
+          "descripcion": "Usa un bajo mesada de 160 entero en la mesada del anafe. Para eso, el esquinero pasa abajo de la mesada de la bacha, con un 60 al lado para la pileta. La isla se compra hecha, de madera y con ruedas. Los precios de MercadoLibre, Sodimac, Frávega y Garbarino salen de búsquedas del 15/12/2026: no se pudieron abrir las publicaciones, así que hay que confirmarlos.",
+          "medidas": [
+            [
+              "Mesada del anafe (medianera)",
+              "Bajo mesada de 160 con la cajonera del lado del horno + relleno de 7. El anafe queda a 43–101 cm del comienzo del 160: ahí tiene que haber puertas y ningún tabique"
+            ],
+            [
+              "Mesada de la bacha (fondo)",
+              "Heladera + 60 bajo pileta + relleno de 6 + esquinero de 98 en el rincón (su parte ciega queda detrás del 160)"
+            ],
+            [
+              "Bacha",
+              "Solo sirve si mide hasta ~52 cm de ancho y su centro queda entre 28 y 38 cm de la punta de la mesada (lado barra)"
+            ],
+            [
+              "Alturas",
+              "Los de 160 miden 80–83 cm y los Kappesberg 88: hay que suplementar los más bajos para que las dos piezas de granito queden a nivel"
+            ],
+            [
+              "Fondo",
+              "Los de 160 tienen 47–52 cm. Con el granito de 59, si queda mucho vuelo atrás, va un listón de apoyo contra la pared"
+            ],
+            [
+              "Isla",
+              "Hecha, de madera con ruedas: 120 × 60–80 cm, 90–100 cm de alto"
+            ]
+          ],
+          "presupuesto": [
+            {
+              "concepto": "Bajo mesada de 160 sin mesada, 3 puertas + 3 cajones (Mosconi Express, Centro Estant, Ricchezze Arco u Orlandi)",
+              "proveedor": "MercadoLibre / Garbarino / Frávega",
+              "monto": 130000,
+              "monto_max": 230000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Kappesberg MDF: esquinero 98 + bajo mesada 60 de 1 puerta (bajo la pileta)",
+              "proveedor": "Kappesberg (web)",
+              "monto": 298000,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-15"
+            },
+            {
+              "concepto": "Isla de madera con ruedas, 120 cm, ya armada (con envío)",
+              "proveedor": "MercadoLibre / Kimai / NMD",
+              "monto": 283000,
+              "monto_max": 450000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos y nivelarlos entre sí",
+              "proveedor": null,
+              "monto": 250000,
+              "monto_max": 450000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Marmolero: levantar el granito, volver a asentarlo sobre los muebles nuevos y sellar la unión y la bacha",
+              "proveedor": null,
+              "monto": 100000,
+              "monto_max": 200000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Gasista matriculado: desconectar y reconectar el anafe (si es eléctrico, lo hace el electricista)",
+              "proveedor": null,
+              "monto": 80000,
+              "monto_max": 150000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Sacar barra, mesa empotrada y mueble de la heladera; reparar piso y pared",
+              "proveedor": null,
+              "monto": 150000,
+              "monto_max": 350000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Rellenos de 7 cm (junto al horno) y 6 cm (junto a la pileta), en melamina a medida",
+              "proveedor": null,
+              "monto": 50000,
+              "monto_max": 100000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Plomero: desconectar y reconectar la pileta (sifón y flexibles nuevos)",
+              "proveedor": null,
+              "monto": 60000,
+              "monto_max": 120000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Electricista: tomacorriente para la heladera",
+              "proveedor": null,
+              "monto": 50000,
+              "monto_max": 100000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Imprevistos 10 %",
+              "proveedor": null,
+              "monto": 145000,
+              "monto_max": 245000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            }
+          ],
+          "materiales": [
+            {
+              "rubro": "Opción 160 (elegir 1)",
+              "producto": "Mosconi Express 160 sin bacha · $150.000–202.000",
+              "para": "158–160 × 82 × 50–51, melamina sobre MDP 15 mm, 3 puertas + 3 cajones, cajonera a izquierda o derecha",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre / Garbarino",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-1324730799-bajo-mesada-express-160-x-50-x-82-cm-sin-bacha-mosconi-mym-_JM"
+            },
+            {
+              "rubro": "Opción 160 (elegir 1)",
+              "producto": "Centro Estant BM161BL · $156.000–230.000",
+              "para": "160 × 83 × 50,7, melamina, 3 puertas + 3 cajones, 2 años de garantía",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-1138490489-bajomesada-bm161bl-blanca-3-cajones-3-puertas-centro-estant-_JM"
+            },
+            {
+              "rubro": "Opción 160 (elegir 1)",
+              "producto": "Ricchezze Arco 160 · $129.000–141.000",
+              "para": "160 × 83 × 50, 50 % MDF, correderas metálicas, 3 puertas + 3 cajones a izquierda o derecha",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-1147196032-bajo-mesada-3-puertas-3-cajones-correderas-metalicas-160mts-_JM"
+            },
+            {
+              "rubro": "Opción 160 (elegir 1)",
+              "producto": "Orlandi 160 · $112.000–190.000",
+              "para": "160 × 80 × 47, melamina 15 mm, correderas plásticas; hay reseñas con piezas faltantes",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre / Frávega",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-721683936-bajo-mesada-melamina-3ptas-3-cajones-160-orlandi-sin-bacha-envio-sin-cargo-capital-federal-_JM"
+            },
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada Esquinero 98 cm MDF (Kappesberg, 88 × 98 × 59)",
+              "para": "Rincón, contra la pared del fondo: la parte ciega queda detrás del 160",
+              "cantidad": "1 u",
+              "unitario": 159000,
+              "subtotal": 159000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-esquinero-98cm-mdf-kappesberg-blanco"
+            },
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 60 cm MDF 1 puerta (Kappesberg, 88 × 60 × 52)",
+              "para": "Bajo la pileta (bacha de hasta ~52 cm)",
+              "cantidad": "1 u",
+              "unitario": 139000,
+              "subtotal": 139000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-60cm-mdf-1-puerta-kappesberg-blanco"
+            },
+            {
+              "rubro": "Opción isla (elegir 1)",
+              "producto": "Isla de madera estilo campo 120, con ruedas (NMD Muebles) · $391.399 + envío ~$45.000–55.000",
+              "para": "120 × 90 (+7 de ruedas) × 80, viene armada",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-1131959037-isla-madera-cocina-quincho-parrilla-estilo-campo-accesor-120-_JM"
+            },
+            {
+              "rubro": "Opción isla (elegir 1)",
+              "producto": "Isla de cocina con ruedas con freno (Kimai Muebles) · $320.000",
+              "para": "120 × 100 × 60, madera nativa / pino, con guardado",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "Kimai Muebles",
+              "url": "https://www.kimaimuebles.com.ar/madera-nativa/islas-de-cocina/"
+            },
+            {
+              "rubro": "Opción isla (elegir 1)",
+              "producto": "Barra isla con ruedas 120, hierro y madera · $283.126",
+              "para": "120 × 90 × 60",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://listado.mercadolibre.com.ar/barras-moviles-de-cocina"
+            }
+          ],
+          "notas": [
+            "A cambio de ser más barata: melamina o MDP de 15 mm en vez de MDF, frentes de dos marcas distintas, y una bacha que tiene que ser chica.",
+            "Precios sin confirmar: salen de resultados de búsqueda del 15/12/2026 y algunas capturas pueden ser viejas. Abrir cada publicación antes de comprar.",
+            "En el 160, confirmar con el vendedor que la cajonera se pueda armar del lado del horno, y que entre 43 y 101 cm desde el rincón haya puertas sin tabique (ahí va el anafe).",
+            "Madesa (madesa.ar) no tiene bajo mesadas de 160: llega a 150 ($320.000–336.000 sin mesada, 81 cm de alto). En su web sale más caro que Kappesberg (esquinero de 94 $243.000, 120 con 3 cajones $426.000) y sus islas ($615.000 en adelante) no tienen ruedas.",
+            "El esquinero más barato que apareció es el de Kappesberg (98, $159.000). Otros: Leplac 100 ($177.000–208.000), Ricchezze Potenza 98 ($180.000–227.000) y Madesa Reims 90 en MercadoLibre (~$180.000).",
+            "Islas a medida en melamina: $250.000–600.000 por metro lineal en AMBA (Servidos.ar, 2026). No conviene frente a las que se venden hechas."
           ]
         }
       ]
