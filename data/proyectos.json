@@ -691,23 +691,23 @@
       "prioridad": "media",
       "fase": null,
       "version": "Anteproyecto v1, 15/12/2026 (precios de kappesberg.ar del 15/12/2026)",
-      "descripcion": "Cambiar los muebles bajo mesada de la L por módulos estándar Kappesberg (línea MDF), dejando las mesadas de granito y el mueble del horno. La barra y la mesa empotrada se reemplazan por una isla de 120 × 80 cm con ruedas, que se usa como mesa y se acerca a las mesadas para trabajar. La heladera pasa a la pared del fondo, donde hoy toca la barra.",
-      "aviso": "Confirmado el 15/12/2026: la mesada de la bacha (164 cm) cubre el rincón y la del anafe (167 cm) arranca en su frente. Antes de comprar falta medir la altura del piso a la cara de abajo del granito (MDF 88 cm, Elara 89), el borde del anafe (101 a 119 cm de la pared del fondo) y el centro de la bacha (30 a 70 cm de la punta, lado barra).",
+      "descripcion": "Cambiar los muebles bajo mesada de la L por módulos estándar Kappesberg (línea MDF) y volver a poner arriba el mismo granito. En la medianera van 2 piezas grandes: el esquinero de 98 y un bajo mesada de 120; en el fondo, uno de 80 bajo la pileta. La barra y la mesa empotrada se reemplazan por una isla de 120 × 80 cm con ruedas, que se usa como mesa y se acerca a las mesadas para trabajar. La heladera pasa a la pared del fondo, donde hoy toca la barra. El mueble del horno se mantiene.",
+      "aviso": "Confirmado el 15/12/2026: la mesada de la bacha (164 cm) cubre el rincón y la del anafe (167 cm) arranca en su frente. Antes de comprar falta medir el borde del anafe (101 a 119 cm de la pared del fondo) y el centro de la bacha (30 a 70 cm de la punta, lado barra).",
       "ambientes": [
         "cocina"
       ],
       "medidas": [
         [
           "Mesada de la bacha (fondo)",
-          "164 × 59 cm, cubre el rincón. Abajo: 80 bajo pileta + relleno de 20 + rincón ciego (~64)"
+          "164 × 59 cm, cubre el rincón. Abajo: heladera al costado, 80 bajo pileta + relleno de 25 hasta el esquinero"
         ],
         [
           "Mesada del anafe (medianera)",
-          "167 × 59 cm. Abajo: 40 de 3 cajones + 80 bajo anafe + 40 de 1 puerta + relleno de 7"
+          "167 × 59 cm. Abajo, desde la pared del fondo: esquinero de 98 (cubre el rincón y 39 cm de esta mesada) + 120 de 2 puertas y 3 cajones + relleno de 8 hasta el horno"
         ],
         [
           "Anafe 58 × 52",
-          "A 43 cm del comienzo de su mesada: de 102 a 160 cm de la pared del fondo. El módulo de 80 va de 99 a 179"
+          "De 102 a 160 cm de la pared del fondo: cae sobre las 2 puertas del 120 (va de 98 a 218; los cajones quedan del lado del horno)"
         ],
         [
           "Bacha",
@@ -715,7 +715,7 @@
         ],
         [
           "Módulos Kappesberg MDF",
-          "88 cm de alto × 52 de fondo, sin tapa, con zócalo. Con el granito quedan en ~90–91 cm"
+          "88 cm de alto × 52 de fondo (el esquinero, 59), sin tapa, con zócalo. Con el granito arriba quedan en ~90–91 cm"
         ],
         [
           "Heladera",
@@ -744,14 +744,6 @@
           "fecha": "2026-12-15"
         },
         {
-          "id": "c-v2",
-          "grupo": "Verificar antes de comprar",
-          "titulo": "Medir del piso a la cara de abajo del granito: los módulos miden 88 cm (si da más se suplementa, si da menos no entran)",
-          "estado": "pendiente",
-          "responsable": null,
-          "fecha": null
-        },
-        {
           "id": "c-v3",
           "grupo": "Verificar antes de comprar",
           "titulo": "Medir de la pared del fondo al borde más cercano del anafe: tiene que dar entre 101 y 119 cm",
@@ -778,7 +770,15 @@
         {
           "id": "c-v6",
           "grupo": "Verificar antes de comprar",
-          "titulo": "Ver cómo apoya el granito (¿sobre los muebles viejos, en mampostería o en ménsulas?) y si el anafe es a gas",
+          "titulo": "Confirmar si el anafe es a gas (para el gasista) y cómo está pegada la bacha al granito (para el marmolero)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-v8",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Revisar que atrás del rincón no haya caños ni zócalo: el esquinero mide 59 de fondo, igual que el granito",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -794,7 +794,7 @@
         {
           "id": "c-c1",
           "grupo": "Compra",
-          "titulo": "Elegir el color (en MDF todas las combinaciones cuestan igual) y comprar los 5 módulos en kappesberg.ar",
+          "titulo": "Elegir el color y comprar en kappesberg.ar: esquinero 98, bajo mesada 120 y 80 para la L, y el 120 de la isla",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -834,7 +834,7 @@
         {
           "id": "c-o3",
           "grupo": "Obra",
-          "titulo": "Sacar los bajo mesada viejos apuntalando el granito, y desconectar la pileta",
+          "titulo": "Desconectar pileta y anafe, levantar el granito y sacar los bajo mesada viejos",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -842,7 +842,7 @@
         {
           "id": "c-o4",
           "grupo": "Obra",
-          "titulo": "Armar e instalar los módulos, nivelar y cerrar el rincón y las puntas con rellenos",
+          "titulo": "Armar e instalar los módulos, nivelarlos y poner los rellenos",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -850,7 +850,7 @@
         {
           "id": "c-o5",
           "grupo": "Obra",
-          "titulo": "Reconectar la pileta (y el anafe con gasista matriculado, si hubo que moverlo)",
+          "titulo": "Volver a asentar el granito, sellar, y reconectar la pileta y el anafe (gasista matriculado)",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -874,15 +874,15 @@
       ],
       "presupuesto": [
         {
-          "concepto": "Kappesberg: 4 bajo mesadas MDF para la L (2 × 80 cm 2 puertas, 40 cm 3 cajones, 40 cm 1 puerta)",
+          "concepto": "Kappesberg MDF para la L: esquinero 98, bajo mesada 120 (2 puertas y 3 cajones) y 80 bajo pileta",
           "proveedor": "Kappesberg (web)",
-          "monto": 646000,
+          "monto": 657000,
           "moneda": "ARS",
           "estado": "cotizado",
           "fecha": "2026-12-15"
         },
         {
-          "concepto": "Kappesberg: bajo mesada 120 cm MDF 3 cajones (base de la isla)",
+          "concepto": "Kappesberg MDF: bajo mesada 120 cm con 3 cajones (base de la isla)",
           "proveedor": "Kappesberg (web)",
           "monto": 329000,
           "moneda": "ARS",
@@ -898,10 +898,26 @@
           "estado": "estimado"
         },
         {
-          "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos bajo el granito y armar la isla",
+          "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos y armar la isla",
           "proveedor": null,
           "monto": 250000,
           "monto_max": 450000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Marmolero: levantar el granito, volver a asentarlo sobre los muebles nuevos y sellar la unión y la bacha",
+          "proveedor": null,
+          "monto": 100000,
+          "monto_max": 200000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Gasista matriculado: desconectar y reconectar el anafe (si es eléctrico, lo hace el electricista)",
+          "proveedor": null,
+          "monto": 80000,
+          "monto_max": 150000,
           "moneda": "ARS",
           "estado": "estimado"
         },
@@ -914,7 +930,7 @@
           "estado": "estimado"
         },
         {
-          "concepto": "Rellenos y cierre del rincón (melamina a medida, del color de los módulos)",
+          "concepto": "Rellenos de 25 cm (junto a la pileta) y 8 cm (junto al horno), en melamina a medida",
           "proveedor": null,
           "monto": 50000,
           "monto_max": 100000,
@@ -940,28 +956,10 @@
         {
           "concepto": "Imprevistos 10 %",
           "proveedor": null,
-          "monto": 178000,
-          "monto_max": 252000,
+          "monto": 197000,
+          "monto_max": 288000,
           "moneda": "ARS",
           "estado": "estimado"
-        },
-        {
-          "concepto": "Gasista matriculado: desconectar y reconectar el anafe (solo si hay que levantar el granito)",
-          "proveedor": null,
-          "monto": 80000,
-          "monto_max": 150000,
-          "moneda": "ARS",
-          "estado": "estimado",
-          "condicional": true
-        },
-        {
-          "concepto": "Marmolero: levantar y volver a asentar el granito (solo si está pegado a los muebles viejos)",
-          "proveedor": null,
-          "monto": 100000,
-          "monto_max": 200000,
-          "moneda": "ARS",
-          "estado": "estimado",
-          "condicional": true
         },
         {
           "concepto": "Kappesberg: Kit Horno 70 cm MDF (solo si también se cambia el mueble del horno)",
@@ -976,6 +974,26 @@
       "materiales": [
         {
           "rubro": "Bajo mesada",
+          "producto": "Bajo Mesada Esquinero 98 cm MDF (Kappesberg, 88 × 98 × 59)",
+          "para": "Rincón, contra la medianera: la puerta da al frente y la parte ciega queda detrás del mueble de la pileta",
+          "cantidad": "1 u",
+          "unitario": 159000,
+          "subtotal": 159000,
+          "proveedor": "Kappesberg",
+          "url": "https://www.kappesberg.ar/products/bajo-mesada-esquinero-98cm-mdf-kappesberg-blanco"
+        },
+        {
+          "rubro": "Bajo mesada",
+          "producto": "Bajo Mesada 120 cm MDF 2 puertas y 3 cajones (Kappesberg, 88 × 120 × 52)",
+          "para": "Mesada del anafe: las puertas bajo el anafe y los cajones del lado del horno",
+          "cantidad": "1 u",
+          "unitario": 329000,
+          "subtotal": 329000,
+          "proveedor": "Kappesberg",
+          "url": "https://www.kappesberg.ar/products/bajo-mesada-120cm-mdf-3-cajones-kappesberg-blanco"
+        },
+        {
+          "rubro": "Bajo mesada",
           "producto": "Bajo Mesada 80 cm MDF 2 puertas (Kappesberg, 88 × 80 × 52)",
           "para": "Bajo la pileta, mesada del fondo (sacar el estante y recortar el fondo para el sifón)",
           "cantidad": "1 u",
@@ -985,39 +1003,9 @@
           "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdf-2-puertas-kappesberg-blanco"
         },
         {
-          "rubro": "Bajo mesada",
-          "producto": "Bajo Mesada 80 cm MDF 2 puertas (Kappesberg, 88 × 80 × 52)",
-          "para": "Bajo el anafe, mesada de la medianera",
-          "cantidad": "1 u",
-          "unitario": 169000,
-          "subtotal": 169000,
-          "proveedor": "Kappesberg",
-          "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdf-2-puertas-kappesberg-blanco"
-        },
-        {
-          "rubro": "Bajo mesada",
-          "producto": "Bajo Mesada 40 cm MDF 3 cajones (Kappesberg, 88 × 40 × 52)",
-          "para": "Mesada del anafe, junto al rincón: cubiertos y utensilios",
-          "cantidad": "1 u",
-          "unitario": 189000,
-          "subtotal": 189000,
-          "proveedor": "Kappesberg",
-          "url": "https://www.kappesberg.ar/products/bajo-mesada-40cm-mdf-3-cajones-kappesberg-blanco"
-        },
-        {
-          "rubro": "Bajo mesada",
-          "producto": "Bajo Mesada 40 cm MDF 1 puerta (Kappesberg, 88 × 40 × 52)",
-          "para": "Mesada del anafe, junto al horno: fuentes y bandejas",
-          "cantidad": "1 u",
-          "unitario": 119000,
-          "subtotal": 119000,
-          "proveedor": "Kappesberg",
-          "url": "https://www.kappesberg.ar/products/bajo-mesada-40cm-mdf-1-puerta-kappesberg-blanco"
-        },
-        {
           "rubro": "Isla",
-          "producto": "Bajo Mesada 120 cm MDF 3 cajones (Kappesberg, 88 × 120 × 52)",
-          "para": "Base de la isla: 2 puertas y 3 cajones",
+          "producto": "Bajo Mesada 120 cm MDF 2 puertas y 3 cajones (Kappesberg, 88 × 120 × 52)",
+          "para": "Base de la isla",
           "cantidad": "1 u",
           "unitario": 329000,
           "subtotal": 329000,
@@ -1053,15 +1041,19 @@
         }
       ],
       "notas": [
-        "Se eligió la línea MDF de Kappesberg (frentes pintados): tiene módulos de 40, 60, 80 y 120 cm, cajonero de 40 y aguanta mejor la humedad bajo la pileta. Blanco, marrón y las combinaciones con azul o verde cuestan lo mismo.",
-        "Alternativa más barata: línea Elara (MDP canela y negro), con esquinero para el rincón. Su presupuesto está abajo, en «Alternativa: línea Elara»; no suma al total.",
-        "Con la línea MDF el rincón queda ciego (no hay módulo esquinero) y se cierra con un relleno. No se pierde mucho: ~60 × 60 cm de fondo.",
+        "Se eligió la línea MDF de Kappesberg (frentes pintados): aguanta mejor la humedad bajo la pileta que el MDP. Blanco y las combinaciones con azul, verde o nogal cuestan lo mismo.",
+        "¿Por qué no 2 bajo mesadas de 160? Kappesberg no los fabrica: hay de 20, 40, 60, 80, 120 y 200 cm, más el esquinero de 98. La «Cocina Compacta 160» es un juego de bajo mesada, alacena y despensero de 2,05 m, no un bajo mesada de 160. El de 200 no entra (las mesadas miden 164 y 167).",
+        "Aunque existieran, en L no entran dos de 160: el rincón es de las dos mesadas, y el mueble de un lado taparía la puerta del otro. Por eso el rincón lleva el esquinero y debajo de la mesada de la bacha quedan ~105 cm útiles.",
+        "En la medianera van las piezas más grandes posibles: esquinero de 98 + 120. En el 120 las 2 puertas quedan del lado del rincón y los 3 cajones del lado del horno, así el anafe cae sobre las puertas.",
+        "Alternativa más barata: línea Elara (MDP canela y negro), con la misma distribución. Su presupuesto está abajo, en «Alternativa: línea Elara»; no suma al total.",
+        "El especiero extraíble de 20 cm y el cajonero de 60 solo vienen en Nogal. Si se elige ese color, el relleno de 25 junto a la pileta puede ser el especiero ($ 109.000).",
         "Kappesberg no vende islas ni muebles con ruedas: la isla se arma con el bajo mesada de 120 sobre una base de fenólico con 4 ruedas con freno, y una tapa más grande que el mueble para poder sentarse de un lado.",
         "Con ruedas la isla queda en ~1,00 m (88 del módulo + base + ruedas + tapa): altura de barra, con banquetas de asiento a 70–75 cm. Para dejarla a ~91 cm como la mesada, ruedas de 50 mm y que el carpintero recorte el zócalo, o usar el módulo Elara, que viene con patas.",
+        "El granito se levanta y se vuelve a poner arriba de los muebles nuevos: la altura la da el mueble (88 cm + granito). Por eso entran el marmolero y el gasista.",
         "El plano se corrigió con las medidas del 15/12/2026: mesadas, anafe, mueble del horno, barra y mesa. La posición de la bacha es aproximada.",
         "En el plano la barra cae delante de una parte de la ventana. Si es así, la heladera taparía ese pedazo: medir el tramo de pared antes de decidir.",
         "Precios de kappesberg.ar del 15/12/2026, ya con el descuento de la web (~55 % sobre el precio de lista), que cambia seguido. Envío gratis a CABA y Provincia de Buenos Aires. El armado no está incluido.",
-        "La mano de obra es estimada: pedir 2 o 3 presupuestos. Si el granito apoya en mampostería o ménsulas, los muebles se cambian sin levantarlo y no hacen falta marmolero ni gasista.",
+        "La mano de obra es estimada: pedir 2 o 3 presupuestos.",
         "El hueco que deja la heladera vieja (contra el lavadero) queda libre: sirve para estacionar la isla o, más adelante, para una despensa alta."
       ],
       "overlay": [
@@ -1220,22 +1212,45 @@
               700
             ],
             [
+              1026,
+              700
+            ],
+            [
+              1026,
+              752
+            ],
+            [
+              1001,
+              752
+            ]
+          ]
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              1026,
+              700
+            ],
+            [
               1085,
               700
             ],
             [
               1085,
-              759
+              798
             ],
             [
-              1001,
-              759
+              1026,
+              798
             ]
           ],
-          "etiqueta": "rincón",
+          "etiqueta": "esquinero",
           "etiqueta_en": [
-            1053,
-            735
+            1055,
+            778
           ],
           "etiqueta_tam": 11
         },
@@ -1246,25 +1261,25 @@
           "puntos": [
             [
               1033,
-              759
+              798
             ],
             [
               1085,
-              759
+              798
             ],
             [
               1085,
-              799
+              878
             ],
             [
               1033,
-              799
+              878
             ]
           ],
-          "etiqueta": "40 cajones",
+          "etiqueta": "120: puertas",
           "etiqueta_en": [
-            994,
-            796
+            993,
+            845
           ],
           "etiqueta_tam": 12
         },
@@ -1275,56 +1290,50 @@
           "puntos": [
             [
               1033,
-              799
+              878
             ],
             [
               1085,
-              799
+              878
             ],
             [
               1085,
-              879
+              918
             ],
             [
               1033,
-              879
+              918
             ]
           ],
-          "etiqueta": "80 bajo anafe",
+          "etiqueta": "y cajones",
           "etiqueta_en": [
-            990,
-            843
-          ],
-          "etiqueta_tam": 12
-        },
-        {
-          "nivel": "pb",
-          "tipo": "poligono",
-          "estilo": "nuevo",
-          "puntos": [
-            [
-              1033,
-              879
-            ],
-            [
-              1085,
-              879
-            ],
-            [
-              1085,
-              919
-            ],
-            [
-              1033,
-              919
-            ]
-          ],
-          "etiqueta": "40 puerta",
-          "etiqueta_en": [
-            996,
+            1000,
             903
           ],
           "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "proyeccion",
+          "puntos": [
+            [
+              1033,
+              918
+            ],
+            [
+              1085,
+              918
+            ],
+            [
+              1085,
+              926
+            ],
+            [
+              1033,
+              926
+            ]
+          ]
         },
         {
           "nivel": "pb",
@@ -1388,19 +1397,19 @@
       "alternativas": [
         {
           "nombre": "línea Elara (MDP canela y negro)",
-          "descripcion": "La misma idea con la línea Elara de Kappesberg, más barata. Aprovecha el rincón con un mueble esquinero, pero no tiene módulo de 60 ni cajonero de 40, así que cambia la distribución.",
+          "descripcion": "La misma distribución con la línea Elara de Kappesberg, más barata. El esquinero, el 120 y el 80 tienen las mismas medidas, y el 120 también tiene las puertas a la izquierda y los cajones a la derecha.",
           "medidas": [
             [
               "Mesada del anafe (medianera)",
-              "Desde la pared del fondo: esquinero de 98 (cubre el rincón y 39 cm de esta mesada) + 80 bajo anafe + 40 de 1 puerta + relleno de 8"
+              "Desde la pared del fondo: esquinero de 98 + 120 de 2 puertas y 3 cajones + relleno de 8 hasta el horno"
             ],
             [
               "Mesada de la bacha (fondo)",
-              "Heladera + 80 bajo pileta + relleno de 25 hasta el esquinero (el relleno puede ir de cualquier lado de la pileta)"
+              "Heladera + 80 bajo pileta + relleno de 25 hasta el esquinero"
             ],
             [
               "Anafe",
-              "De 102 a 160 cm de la pared del fondo. El módulo de 80 va de 98 a 178"
+              "De 102 a 160 cm de la pared del fondo: cae sobre las 2 puertas del 120"
             ],
             [
               "Módulos Elara",
@@ -1413,9 +1422,9 @@
           ],
           "presupuesto": [
             {
-              "concepto": "Kappesberg Elara: 4 bajo mesadas para la L (esquinero 98, 2 × 80 cm, 40 cm)",
+              "concepto": "Kappesberg Elara para la L: esquinero 98, bajo mesada 120 (2 puertas y 3 cajones) y 80 bajo pileta",
               "proveedor": "Kappesberg (web)",
-              "monto": 503990,
+              "monto": 487000,
               "moneda": "ARS",
               "estado": "cotizado",
               "fecha": "2026-12-15"
@@ -1437,10 +1446,26 @@
               "estado": "estimado"
             },
             {
-              "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos bajo el granito y armar la isla",
+              "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos y armar la isla",
               "proveedor": null,
               "monto": 250000,
               "monto_max": 450000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Marmolero: levantar el granito, volver a asentarlo sobre los muebles nuevos y sellar la unión y la bacha",
+              "proveedor": null,
+              "monto": 100000,
+              "monto_max": 200000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Gasista matriculado: desconectar y reconectar el anafe (si es eléctrico, lo hace el electricista)",
+              "proveedor": null,
+              "monto": 80000,
+              "monto_max": 150000,
               "moneda": "ARS",
               "estado": "estimado"
             },
@@ -1479,28 +1504,10 @@
             {
               "concepto": "Imprevistos 10 %",
               "proveedor": null,
-              "monto": 151000,
-              "monto_max": 225000,
+              "monto": 168000,
+              "monto_max": 259000,
               "moneda": "ARS",
               "estado": "estimado"
-            },
-            {
-              "concepto": "Gasista matriculado: desconectar y reconectar el anafe (solo si hay que levantar el granito)",
-              "proveedor": null,
-              "monto": 80000,
-              "monto_max": 150000,
-              "moneda": "ARS",
-              "estado": "estimado",
-              "condicional": true
-            },
-            {
-              "concepto": "Marmolero: levantar y volver a asentar el granito (solo si está pegado a los muebles viejos)",
-              "proveedor": null,
-              "monto": 100000,
-              "monto_max": 200000,
-              "moneda": "ARS",
-              "estado": "estimado",
-              "condicional": true
             },
             {
               "concepto": "Kappesberg: Mueble Horno 70 cm Elara, 205 cm de alto (solo si también se cambia el mueble del horno)",
@@ -1525,6 +1532,16 @@
             },
             {
               "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 120 cm Elara 2 puertas y 3 cajones (Kappesberg, 89 × 120 × 52)",
+              "para": "Mesada del anafe: las puertas bajo el anafe y los cajones del lado del horno",
+              "cantidad": "1 u",
+              "unitario": 209000,
+              "subtotal": 209000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-120cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Bajo mesada",
               "producto": "Bajo Mesada 80 cm Elara 2 puertas (Kappesberg, 89 × 80 × 52)",
               "para": "Bajo la pileta, mesada del fondo (sacar el estante y recortar el fondo para el sifón)",
               "cantidad": "1 u",
@@ -1532,26 +1549,6 @@
               "subtotal": 129000,
               "proveedor": "Kappesberg",
               "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdp-kappesberg-canela-y-negro"
-            },
-            {
-              "rubro": "Bajo mesada",
-              "producto": "Bajo Mesada 80 cm Elara 2 puertas (Kappesberg, 89 × 80 × 52)",
-              "para": "Bajo el anafe, mesada de la medianera",
-              "cantidad": "1 u",
-              "unitario": 129000,
-              "subtotal": 129000,
-              "proveedor": "Kappesberg",
-              "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdp-kappesberg-canela-y-negro"
-            },
-            {
-              "rubro": "Bajo mesada",
-              "producto": "Bajo Mesada 40 cm Elara 1 puerta (Kappesberg, 89 × 40 × 52)",
-              "para": "Mesada del anafe, junto al horno",
-              "cantidad": "1 u",
-              "unitario": 96990,
-              "subtotal": 96990,
-              "proveedor": "Kappesberg",
-              "url": "https://www.kappesberg.ar/products/bajo-mesada-40cm-mdp-elara-kappesberg-canela-y-negro"
             },
             {
               "rubro": "Isla",
@@ -1592,10 +1589,9 @@
             }
           ],
           "notas": [
-            "A favor: usa el rincón con el esquinero y los muebles salen $ 262.010 menos ($ 712.990 contra $ 975.000).",
-            "En contra: no hay cajones en la L (los únicos son los de la isla), el relleno de 25 cm junto a la pileta queda sin uso, y el MDP (aglomerado) se hincha si la pileta pierde. Conviene una bandeja o un protector bajo la pileta.",
-            "El esquinero mide 59 de fondo, igual que el granito: queda al ras del borde. Revisar que atrás no haya caños o zócalo que lo empujen hacia adelante.",
-            "Si también se cambia el mueble del horno, el Elara de 70 cm sale $ 209.000, contra $ 499.000 el de MDF. Mide 70 cm de ancho, igual que el de MDF."
+            "A favor: los muebles salen $ 290.000 menos ($ 696.000 contra $ 986.000).",
+            "En contra: el MDP (aglomerado) se hincha si la pileta pierde. Conviene una bandeja o un protector bajo la pileta.",
+            "Si también se cambia el mueble del horno, el Elara de 70 cm sale $ 209.000, contra $ 499.000 el de MDF. Los dos miden 70 cm de ancho."
           ]
         }
       ]
