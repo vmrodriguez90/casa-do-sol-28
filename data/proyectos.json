@@ -1596,7 +1596,7 @@
         },
         {
           "nombre": "económica: bajo mesada de 160 (otras marcas) e isla hecha",
-          "descripcion": "Usa un bajo mesada de 160 entero en la mesada del anafe. Para eso, el esquinero pasa abajo de la mesada de la bacha, con un 60 al lado para la pileta. La isla se compra hecha, de madera y con ruedas. Los precios de MercadoLibre, Sodimac, Frávega y Garbarino salen de búsquedas del 15/12/2026: no se pudieron abrir las publicaciones, así que hay que confirmarlos.",
+          "descripcion": "Usa un bajo mesada de 160 entero en la mesada del anafe. Para eso, el esquinero pasa abajo de la mesada de la bacha, con un 60 al lado para la pileta. La isla se compra hecha, de madera y con ruedas. Precios confirmados el 15/12/2026: el Mosconi 160 en Megatone y los Kappesberg en su web. Las islas y las otras marcas de 160 solo están en MercadoLibre, que pide iniciar sesión, y siguen sin confirmar.",
           "medidas": [
             [
               "Mesada del anafe (medianera)",
@@ -1612,11 +1612,11 @@
             ],
             [
               "Alturas",
-              "Los de 160 miden 80–83 cm y los Kappesberg 88: hay que suplementar los más bajos para que las dos piezas de granito queden a nivel"
+              "El Mosconi mide 82 cm (los otros 160, 80–83) y los Kappesberg 88: hay que suplementarlo 6 cm para que las dos piezas de granito queden a nivel"
             ],
             [
               "Fondo",
-              "Los de 160 tienen 47–52 cm. Con el granito de 59, si queda mucho vuelo atrás, va un listón de apoyo contra la pared"
+              "El Mosconi tiene 50 cm (los otros 160, 47–52). Con el granito de 59 quedan 9 cm de vuelo atrás: va un listón de apoyo contra la pared"
             ],
             [
               "Isla",
@@ -1625,12 +1625,12 @@
           ],
           "presupuesto": [
             {
-              "concepto": "Bajo mesada de 160 sin mesada, 3 puertas + 3 cajones (Mosconi Express, Centro Estant, Ricchezze Arco u Orlandi)",
-              "proveedor": "MercadoLibre / Garbarino / Frávega",
-              "monto": 130000,
-              "monto_max": 230000,
+              "concepto": "Bajo mesada Mosconi 160 sin bacha (melamina sobre MDP 15 mm, correderas metálicas, cajonera a izquierda o derecha)",
+              "proveedor": "Megatone (lo vende Mosconi)",
+              "monto": 299420,
               "moneda": "ARS",
-              "estado": "estimado"
+              "estado": "cotizado",
+              "fecha": "2026-12-15"
             },
             {
               "concepto": "Kappesberg MDF: esquinero 98 + bajo mesada 60 de 1 puerta (bajo la pileta)",
@@ -1642,7 +1642,7 @@
             },
             {
               "concepto": "Isla de madera con ruedas, 120 cm, ya armada (con envío)",
-              "proveedor": "MercadoLibre / Kimai / NMD",
+              "proveedor": "MercadoLibre (NMD u otra), sin confirmar",
               "monto": 283000,
               "monto_max": 450000,
               "moneda": "ARS",
@@ -1707,52 +1707,22 @@
             {
               "concepto": "Imprevistos 10 %",
               "proveedor": null,
-              "monto": 145000,
-              "monto_max": 245000,
+              "monto": 162000,
+              "monto_max": 252000,
               "moneda": "ARS",
               "estado": "estimado"
             }
           ],
           "materiales": [
             {
-              "rubro": "Opción 160 (elegir 1)",
-              "producto": "Mosconi Express 160 sin bacha · $150.000–202.000",
-              "para": "158–160 × 82 × 50–51, melamina sobre MDP 15 mm, 3 puertas + 3 cajones, cajonera a izquierda o derecha",
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 160 sin bacha, melamina blanco/malta o blanco/avellana (Mosconi) · lista $404.220",
+              "para": "Mesada del anafe: 160 × 82 × 50, MDP 15 mm, correderas metálicas, cajonera a izquierda o derecha. En stock el 15/12/2026",
               "cantidad": "1 u",
-              "unitario": null,
-              "subtotal": null,
-              "proveedor": "MercadoLibre / Garbarino",
-              "url": "https://articulo.mercadolibre.com.ar/MLA-1324730799-bajo-mesada-express-160-x-50-x-82-cm-sin-bacha-mosconi-mym-_JM"
-            },
-            {
-              "rubro": "Opción 160 (elegir 1)",
-              "producto": "Centro Estant BM161BL · $156.000–230.000",
-              "para": "160 × 83 × 50,7, melamina, 3 puertas + 3 cajones, 2 años de garantía",
-              "cantidad": "1 u",
-              "unitario": null,
-              "subtotal": null,
-              "proveedor": "MercadoLibre",
-              "url": "https://articulo.mercadolibre.com.ar/MLA-1138490489-bajomesada-bm161bl-blanca-3-cajones-3-puertas-centro-estant-_JM"
-            },
-            {
-              "rubro": "Opción 160 (elegir 1)",
-              "producto": "Ricchezze Arco 160 · $129.000–141.000",
-              "para": "160 × 83 × 50, 50 % MDF, correderas metálicas, 3 puertas + 3 cajones a izquierda o derecha",
-              "cantidad": "1 u",
-              "unitario": null,
-              "subtotal": null,
-              "proveedor": "MercadoLibre",
-              "url": "https://articulo.mercadolibre.com.ar/MLA-1147196032-bajo-mesada-3-puertas-3-cajones-correderas-metalicas-160mts-_JM"
-            },
-            {
-              "rubro": "Opción 160 (elegir 1)",
-              "producto": "Orlandi 160 · $112.000–190.000",
-              "para": "160 × 80 × 47, melamina 15 mm, correderas plásticas; hay reseñas con piezas faltantes",
-              "cantidad": "1 u",
-              "unitario": null,
-              "subtotal": null,
-              "proveedor": "MercadoLibre / Frávega",
-              "url": "https://articulo.mercadolibre.com.ar/MLA-721683936-bajo-mesada-melamina-3ptas-3-cajones-160-orlandi-sin-bacha-envio-sin-cargo-capital-federal-_JM"
+              "unitario": 299420,
+              "subtotal": 299420,
+              "proveedor": "Megatone",
+              "url": "https://www.megatone.net/producto/bajo-mesada-160-mel-blanco-avellana-sin-bacha_MKT0596MOS/"
             },
             {
               "rubro": "Bajo mesada",
@@ -1775,8 +1745,38 @@
               "url": "https://www.kappesberg.ar/products/bajo-mesada-60cm-mdf-1-puerta-kappesberg-blanco"
             },
             {
+              "rubro": "Otras opciones de 160",
+              "producto": "Centro Estant BM161BL · $156.000–230.000 (sin confirmar)",
+              "para": "160 × 83 × 50,7, melamina, 3 puertas + 3 cajones, 2 años de garantía. Solo está en MercadoLibre",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-1138490489-bajomesada-bm161bl-blanca-3-cajones-3-puertas-centro-estant-_JM"
+            },
+            {
+              "rubro": "Otras opciones de 160",
+              "producto": "Ricchezze Arco 160 · $129.000–141.000 (sin confirmar)",
+              "para": "160 × 83 × 50, 50 % MDF, correderas metálicas, 3 puertas + 3 cajones a izquierda o derecha. Solo está en MercadoLibre: Easy vende Ricchezze pero no el 160",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "MercadoLibre",
+              "url": "https://articulo.mercadolibre.com.ar/MLA-1147196032-bajo-mesada-3-puertas-3-cajones-correderas-metalicas-160mts-_JM"
+            },
+            {
+              "rubro": "Otras opciones de 160",
+              "producto": "Orlandi 160 (4000 a 4003 y 610) · agotado",
+              "para": "160 × 80 × 47, melamina 15 mm, correderas plásticas. Agotado en Megatone el 15/12/2026 (salía $184.999–254.999); Frávega dio de baja las publicaciones",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "Megatone",
+              "url": "https://www.megatone.net/producto/bajo-mesada-160cm-4000-bl-muebles-orlandi_BME4000ORL/"
+            },
+            {
               "rubro": "Opción isla (elegir 1)",
-              "producto": "Isla de madera estilo campo 120, con ruedas (NMD Muebles) · $391.399 + envío ~$45.000–55.000",
+              "producto": "Isla de madera estilo campo 120, con ruedas (NMD Muebles) · $391.399 + envío ~$45.000–55.000 (sin confirmar)",
               "para": "120 × 90 (+7 de ruedas) × 80, viene armada",
               "cantidad": "1 u",
               "unitario": null,
@@ -1786,17 +1786,7 @@
             },
             {
               "rubro": "Opción isla (elegir 1)",
-              "producto": "Isla de cocina con ruedas con freno (Kimai Muebles) · $320.000",
-              "para": "120 × 100 × 60, madera nativa / pino, con guardado",
-              "cantidad": "1 u",
-              "unitario": null,
-              "subtotal": null,
-              "proveedor": "Kimai Muebles",
-              "url": "https://www.kimaimuebles.com.ar/madera-nativa/islas-de-cocina/"
-            },
-            {
-              "rubro": "Opción isla (elegir 1)",
-              "producto": "Barra isla con ruedas 120, hierro y madera · $283.126",
+              "producto": "Barra isla con ruedas 120, hierro y madera · $283.126 (sin confirmar)",
               "para": "120 × 90 × 60",
               "cantidad": "1 u",
               "unitario": null,
@@ -1807,10 +1797,13 @@
           ],
           "notas": [
             "A cambio de ser más barata: melamina o MDP de 15 mm en vez de MDF, frentes de dos marcas distintas, y una bacha que tiene que ser chica.",
-            "Precios sin confirmar: salen de resultados de búsqueda del 15/12/2026 y algunas capturas pueden ser viejas. Abrir cada publicación antes de comprar.",
-            "En el 160, confirmar con el vendedor que la cajonera se pueda armar del lado del horno, y que entre 43 y 101 cm desde el rincón haya puertas sin tabique (ahí va el anafe).",
+            "Precios confirmados el 15/12/2026: Mosconi 160 en Megatone ($299.420, 26 % menos que la lista de $404.220; en stock y lo vende Mosconi) y los Kappesberg en su web. El Mosconi sale más caro que lo que mostraban las búsquedas de MercadoLibre ($150.000–202.000).",
+            "Sin confirmar: Centro Estant, Ricchezze Arco y las dos islas. Solo están en MercadoLibre, que no las muestra sin iniciar sesión desde el servidor donde se armó este presupuesto: abrirlas antes de comprar. Kimai Muebles tiene la tienda suspendida.",
+            "Con estos precios, la L de esta opción ($597.420) sale $59.580 menos que la de MDF ($657.000) pero $110.420 más que la de Elara ($487.000). Lo que más baja el total es la isla hecha: la L de Elara con una isla hecha queda en ~$1.661.000–2.648.000, la más barata de todas, y sin la restricción de la bacha.",
+            "En el 160, confirmar que la cajonera quede del lado del horno, y que entre 43 y 101 cm desde el rincón haya puertas sin tabique (ahí va el anafe).",
+            "En Easy (vende Ricchezze) no hay de 160: la línea Potenza es modular (30–100 cm, 57,7 de fondo, 81,9 de alto) y sale más cara que Kappesberg (esquinero 98 $193.000, 80 de 2 puertas $200.320). Easy cobra $114.990 por armar un bajo mesada de hasta 1,40 m en AMBA.",
             "Madesa (madesa.ar) no tiene bajo mesadas de 160: llega a 150 ($320.000–336.000 sin mesada, 81 cm de alto). En su web sale más caro que Kappesberg (esquinero de 94 $243.000, 120 con 3 cajones $426.000) y sus islas ($615.000 en adelante) no tienen ruedas.",
-            "El esquinero más barato que apareció es el de Kappesberg (98, $159.000). Otros: Leplac 100 ($177.000–208.000), Ricchezze Potenza 98 ($180.000–227.000) y Madesa Reims 90 en MercadoLibre (~$180.000).",
+            "El esquinero más barato que apareció es el de Kappesberg (98, $159.000; el Elara, $149.000). Otros: Leplac 100 ($177.000–208.000), Ricchezze Potenza 98 ($180.000–227.000) y Madesa Reims 90 en MercadoLibre (~$180.000).",
             "Islas a medida en melamina: $250.000–600.000 por metro lineal en AMBA (Servidos.ar, 2026). No conviene frente a las que se venden hechas."
           ]
         }
