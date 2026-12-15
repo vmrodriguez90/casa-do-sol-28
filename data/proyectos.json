@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras. 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta}.",
+  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
   "proyectos": [
     {
       "id": "relevamiento-sanitario",
@@ -681,6 +681,708 @@
               1201
             ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "cocina-muebles",
+      "nombre": "Cocina: bajo mesadas nuevos, heladera al fondo e isla móvil",
+      "estado": "idea",
+      "prioridad": "media",
+      "fase": null,
+      "version": "Anteproyecto v1, 15/12/2026 (precios de kappesberg.ar del 15/12/2026)",
+      "descripcion": "Cambiar los muebles bajo mesada de la L por módulos estándar Kappesberg (línea MDF), dejando las mesadas de granito y el mueble del horno. La barra y la mesa empotrada se reemplazan por una isla de 120 × 80 cm con ruedas, que se usa como mesa y se acerca a las mesadas para trabajar. La heladera pasa a la pared del fondo, donde hoy toca la barra.",
+      "aviso": "Supuesto a confirmar: la mesada de la bacha (164 cm) es la que cubre el rincón y la del anafe (167 cm) arranca en su frente. Es lo único que cierra con el fondo de 3,00 m (59 + 167 + 68 = 294 cm). Si es al revés, cambia la distribución.",
+      "ambientes": [
+        "cocina"
+      ],
+      "medidas": [
+        [
+          "Mesada de la bacha (fondo)",
+          "164 × 59 cm, cubre el rincón. Abajo: 80 bajo pileta + relleno de 20 + rincón ciego (~64)"
+        ],
+        [
+          "Mesada del anafe (medianera)",
+          "167 × 59 cm. Abajo: 40 de 3 cajones + 80 bajo anafe + 40 de 1 puerta + relleno de 7"
+        ],
+        [
+          "Anafe 58 × 52",
+          "A 43 cm del comienzo de su mesada: de 102 a 160 cm de la pared del fondo. El módulo de 80 va de 99 a 179"
+        ],
+        [
+          "Bacha",
+          "Su centro tiene que quedar entre 30 y 70 cm de la punta de la mesada (lado barra), con hasta 75 cm de ancho"
+        ],
+        [
+          "Módulos Kappesberg MDF",
+          "88 cm de alto × 52 de fondo, sin tapa, con zócalo. Con el granito quedan en ~90–91 cm"
+        ],
+        [
+          "Heladera",
+          "Contra la pared del fondo, donde hoy toca la barra (~70 × 70 cm + 5 cm de aire a los costados)"
+        ],
+        [
+          "Isla",
+          "120 × 80 cm: módulo de 120 × 52 + 28 cm de voladizo para 2 banquetas. Con ruedas, ~1,00 m de alto"
+        ],
+        [
+          "Circulación",
+          "~90 cm entre la isla y las mesadas cuando se acerca a trabajar; 70 cm de paso hacia el lavadero"
+        ],
+        [
+          "Mueble del horno",
+          "Se mantiene (68 cm). El de Kappesberg mide 70: entra solo si hay 71 cm o más hasta la pared del lavadero"
+        ]
+      ],
+      "tareas": [
+        {
+          "id": "c-v1",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Confirmar que la mesada de la bacha (164) cubre el rincón y que la del anafe (167) arranca en su frente",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-v2",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Medir del piso a la cara de abajo del granito: los módulos miden 88 cm (si da más se suplementa, si da menos no entran)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-v3",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Medir de la pared del fondo al borde más cercano del anafe: tiene que dar entre 101 y 119 cm",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-v4",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Medir el ancho de la bacha y de su centro a la punta de la mesada del lado de la barra: entre 30 y 70 cm",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-v5",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Medir el tramo de pared donde toca la barra: la heladera necesita su ancho + 5 cm sin tapar la ventana ni la puerta-ventana",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-v6",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Ver cómo apoya el granito (¿sobre los muebles viejos, en mampostería o en ménsulas?) y si el anafe es a gas",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-v7",
+          "grupo": "Verificar antes de comprar",
+          "titulo": "Solo si se cambia el mueble del horno: medir del final de la mesada del anafe a la pared del lavadero (≥ 71 cm)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-c1",
+          "grupo": "Compra",
+          "titulo": "Elegir el color (en MDF todas las combinaciones cuestan igual) y comprar los 5 módulos en kappesberg.ar",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-c2",
+          "grupo": "Compra",
+          "titulo": "Comprar 4 ruedas giratorias con freno (75 mm, 50 kg o más cada una) y la placa de fenólico para la base de la isla",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-c3",
+          "grupo": "Compra",
+          "titulo": "Decidir la tapa de la isla: reusar la de la mesa (120 × 80) si sale entera, o hacer una nueva",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-o1",
+          "grupo": "Obra",
+          "titulo": "Electricista: tomacorriente para la heladera en el lugar nuevo",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-o2",
+          "grupo": "Obra",
+          "titulo": "Sacar la barra, la mesa empotrada y el mueble de la heladera; reparar piso y pared",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-o3",
+          "grupo": "Obra",
+          "titulo": "Sacar los bajo mesada viejos apuntalando el granito, y desconectar la pileta",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-o4",
+          "grupo": "Obra",
+          "titulo": "Armar e instalar los módulos, nivelar y cerrar el rincón y las puntas con rellenos",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-o5",
+          "grupo": "Obra",
+          "titulo": "Reconectar la pileta (y el anafe con gasista matriculado, si hubo que moverlo)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-o6",
+          "grupo": "Obra",
+          "titulo": "Armar la isla sobre la base con ruedas y poner la tapa",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "c-o7",
+          "grupo": "Obra",
+          "titulo": "Mover la heladera a su lugar nuevo",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        }
+      ],
+      "presupuesto": [
+        {
+          "concepto": "Kappesberg: 4 bajo mesadas MDF para la L (2 × 80 cm 2 puertas, 40 cm 3 cajones, 40 cm 1 puerta)",
+          "proveedor": "Kappesberg (web)",
+          "monto": 646000,
+          "moneda": "ARS",
+          "estado": "cotizado",
+          "fecha": "2026-12-15"
+        },
+        {
+          "concepto": "Kappesberg: bajo mesada 120 cm MDF 3 cajones (base de la isla)",
+          "proveedor": "Kappesberg (web)",
+          "monto": 329000,
+          "moneda": "ARS",
+          "estado": "cotizado",
+          "fecha": "2026-12-15"
+        },
+        {
+          "concepto": "Isla: base de fenólico, 4 ruedas con freno y tapa nueva de 120 × 80",
+          "proveedor": "Easy / carpintero",
+          "monto": 240000,
+          "monto_max": 420000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos bajo el granito y armar la isla",
+          "proveedor": null,
+          "monto": 250000,
+          "monto_max": 450000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Sacar barra, mesa empotrada y mueble de la heladera; reparar piso y pared",
+          "proveedor": null,
+          "monto": 150000,
+          "monto_max": 350000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Rellenos y cierre del rincón (melamina a medida, del color de los módulos)",
+          "proveedor": null,
+          "monto": 50000,
+          "monto_max": 100000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Plomero: desconectar y reconectar la pileta (sifón y flexibles nuevos)",
+          "proveedor": null,
+          "monto": 60000,
+          "monto_max": 120000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Electricista: tomacorriente para la heladera",
+          "proveedor": null,
+          "monto": 50000,
+          "monto_max": 100000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Imprevistos 10 %",
+          "proveedor": null,
+          "monto": 178000,
+          "monto_max": 252000,
+          "moneda": "ARS",
+          "estado": "estimado"
+        },
+        {
+          "concepto": "Gasista matriculado: desconectar y reconectar el anafe (solo si hay que levantar el granito)",
+          "proveedor": null,
+          "monto": 80000,
+          "monto_max": 150000,
+          "moneda": "ARS",
+          "estado": "estimado",
+          "condicional": true
+        },
+        {
+          "concepto": "Marmolero: levantar y volver a asentar el granito (solo si está pegado a los muebles viejos)",
+          "proveedor": null,
+          "monto": 100000,
+          "monto_max": 200000,
+          "moneda": "ARS",
+          "estado": "estimado",
+          "condicional": true
+        },
+        {
+          "concepto": "Kappesberg: Kit Horno 70 cm MDF (solo si también se cambia el mueble del horno)",
+          "proveedor": "Kappesberg (web)",
+          "monto": 499000,
+          "moneda": "ARS",
+          "estado": "cotizado",
+          "fecha": "2026-12-15",
+          "condicional": true
+        }
+      ],
+      "materiales": [
+        {
+          "rubro": "Bajo mesada",
+          "producto": "Bajo Mesada 80 cm MDF 2 puertas (Kappesberg, 88 × 80 × 52)",
+          "para": "Bajo la pileta, mesada del fondo (sacar el estante y recortar el fondo para el sifón)",
+          "cantidad": "1 u",
+          "unitario": 169000,
+          "subtotal": 169000,
+          "proveedor": "Kappesberg",
+          "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdf-2-puertas-kappesberg-blanco"
+        },
+        {
+          "rubro": "Bajo mesada",
+          "producto": "Bajo Mesada 80 cm MDF 2 puertas (Kappesberg, 88 × 80 × 52)",
+          "para": "Bajo el anafe, mesada de la medianera",
+          "cantidad": "1 u",
+          "unitario": 169000,
+          "subtotal": 169000,
+          "proveedor": "Kappesberg",
+          "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdf-2-puertas-kappesberg-blanco"
+        },
+        {
+          "rubro": "Bajo mesada",
+          "producto": "Bajo Mesada 40 cm MDF 3 cajones (Kappesberg, 88 × 40 × 52)",
+          "para": "Mesada del anafe, junto al rincón: cubiertos y utensilios",
+          "cantidad": "1 u",
+          "unitario": 189000,
+          "subtotal": 189000,
+          "proveedor": "Kappesberg",
+          "url": "https://www.kappesberg.ar/products/bajo-mesada-40cm-mdf-3-cajones-kappesberg-blanco"
+        },
+        {
+          "rubro": "Bajo mesada",
+          "producto": "Bajo Mesada 40 cm MDF 1 puerta (Kappesberg, 88 × 40 × 52)",
+          "para": "Mesada del anafe, junto al horno: fuentes y bandejas",
+          "cantidad": "1 u",
+          "unitario": 119000,
+          "subtotal": 119000,
+          "proveedor": "Kappesberg",
+          "url": "https://www.kappesberg.ar/products/bajo-mesada-40cm-mdf-1-puerta-kappesberg-blanco"
+        },
+        {
+          "rubro": "Isla",
+          "producto": "Bajo Mesada 120 cm MDF 3 cajones (Kappesberg, 88 × 120 × 52)",
+          "para": "Base de la isla: 2 puertas y 3 cajones",
+          "cantidad": "1 u",
+          "unitario": 329000,
+          "subtotal": 329000,
+          "proveedor": "Kappesberg",
+          "url": "https://www.kappesberg.ar/products/bajo-mesada-120cm-mdf-3-cajones-kappesberg-blanco"
+        },
+        {
+          "rubro": "Isla",
+          "producto": "Placa fenólica 18 mm 1,22 × 2,44 m",
+          "para": "Base de 120 × 52 donde van las ruedas (precio del 15/11/2026)",
+          "cantidad": "1 placa",
+          "unitario": 58490,
+          "subtotal": 58490,
+          "proveedor": "Easy"
+        },
+        {
+          "rubro": "Isla",
+          "producto": "Rueda giratoria con freno 75 mm (50 kg o más)",
+          "para": "Debajo de la base de la isla",
+          "cantidad": "4 u",
+          "unitario": null,
+          "subtotal": null,
+          "proveedor": "Easy / ferretería"
+        },
+        {
+          "rubro": "Isla",
+          "producto": "Tapa 120 × 80 cm (melamina 36 mm con canto, o madera)",
+          "para": "Superficie de la isla con voladizo de 28 cm para sentarse",
+          "cantidad": "1 u",
+          "unitario": null,
+          "subtotal": null,
+          "proveedor": "Carpintero (o reusar la tapa de la mesa)"
+        }
+      ],
+      "notas": [
+        "Se eligió la línea MDF de Kappesberg (frentes pintados): tiene módulos de 40, 60, 80 y 120 cm, cajonero de 40 y aguanta mejor la humedad bajo la pileta. Blanco, marrón y las combinaciones con azul o verde cuestan lo mismo.",
+        "Alternativa más barata: línea Elara (MDP canela y negro), que aprovecha el rincón con un esquinero de 98 cm. En la medianera: esquinero + 80 bajo anafe + 40; en el fondo: 80 bajo pileta + relleno de 25; isla con el 120 Elara. Sale $ 713.000 en vez de $ 975.000, pero no tiene cajonero en la L y el MDP sufre más si la pileta pierde.",
+        "Con la línea MDF el rincón queda ciego (no hay módulo esquinero) y se cierra con un relleno. No se pierde mucho: ~60 × 60 cm de fondo.",
+        "Kappesberg no vende islas ni muebles con ruedas: la isla se arma con el bajo mesada de 120 sobre una base de fenólico con 4 ruedas con freno, y una tapa más grande que el mueble para poder sentarse de un lado.",
+        "Con ruedas la isla queda en ~1,00 m (88 del módulo + base + ruedas + tapa): altura de barra, con banquetas de asiento a 70–75 cm. Para dejarla a ~91 cm como la mesada, ruedas de 50 mm y que el carpintero recorte el zócalo, o usar el módulo Elara, que viene con patas.",
+        "El plano se corrigió con las medidas del 15/12/2026: mesadas, anafe, mueble del horno, barra y mesa. La posición de la bacha es aproximada.",
+        "En el plano la barra cae delante de una parte de la ventana. Si es así, la heladera taparía ese pedazo: medir el tramo de pared antes de decidir.",
+        "Precios de kappesberg.ar del 15/12/2026, ya con el descuento de la web (~55 % sobre el precio de lista), que cambia seguido. Envío gratis a CABA y Provincia de Buenos Aires. El armado no está incluido.",
+        "La mano de obra es estimada: pedir 2 o 3 presupuestos. Si el granito apoya en mampostería o ménsulas, los muebles se cambian sin levantarlo y no hacen falta marmolero ni gasista.",
+        "El hueco que deja la heladera vieja (contra el lavadero) queda libre: sirve para estacionar la isla o, más adelante, para una despensa alta."
+      ],
+      "overlay": [
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "demoler",
+          "puntos": [
+            [
+              861,
+              700
+            ],
+            [
+              921,
+              700
+            ],
+            [
+              921,
+              855
+            ],
+            [
+              861,
+              855
+            ]
+          ],
+          "etiqueta": "sale",
+          "etiqueta_en": [
+            891,
+            830
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "demoler",
+          "puntos": [
+            [
+              723,
+              775
+            ],
+            [
+              843,
+              775
+            ],
+            [
+              843,
+              855
+            ],
+            [
+              723,
+              855
+            ]
+          ],
+          "etiqueta": "sale",
+          "etiqueta_en": [
+            819,
+            797
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "demoler",
+          "puntos": [
+            [
+              912,
+              935
+            ],
+            [
+              985,
+              935
+            ],
+            [
+              985,
+              1000
+            ],
+            [
+              912,
+              1000
+            ]
+          ],
+          "etiqueta": "sale",
+          "etiqueta_en": [
+            948,
+            952
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              849,
+              700
+            ],
+            [
+              919,
+              700
+            ],
+            [
+              919,
+              770
+            ],
+            [
+              849,
+              770
+            ]
+          ],
+          "etiqueta": "Heladera",
+          "etiqueta_en": [
+            884,
+            744
+          ],
+          "etiqueta_tam": 13
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              921,
+              700
+            ],
+            [
+              1001,
+              700
+            ],
+            [
+              1001,
+              752
+            ],
+            [
+              921,
+              752
+            ]
+          ],
+          "etiqueta": "80 bajo pileta",
+          "etiqueta_en": [
+            961,
+            771
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "proyeccion",
+          "puntos": [
+            [
+              1001,
+              700
+            ],
+            [
+              1085,
+              700
+            ],
+            [
+              1085,
+              759
+            ],
+            [
+              1001,
+              759
+            ]
+          ],
+          "etiqueta": "rincón",
+          "etiqueta_en": [
+            1053,
+            735
+          ],
+          "etiqueta_tam": 11
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              1033,
+              759
+            ],
+            [
+              1085,
+              759
+            ],
+            [
+              1085,
+              799
+            ],
+            [
+              1033,
+              799
+            ]
+          ],
+          "etiqueta": "40 cajones",
+          "etiqueta_en": [
+            994,
+            796
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              1033,
+              799
+            ],
+            [
+              1085,
+              799
+            ],
+            [
+              1085,
+              879
+            ],
+            [
+              1033,
+              879
+            ]
+          ],
+          "etiqueta": "80 bajo anafe",
+          "etiqueta_en": [
+            990,
+            843
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              1033,
+              879
+            ],
+            [
+              1085,
+              879
+            ],
+            [
+              1085,
+              919
+            ],
+            [
+              1033,
+              919
+            ]
+          ],
+          "etiqueta": "40 puerta",
+          "etiqueta_en": [
+            996,
+            903
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              675,
+              822
+            ],
+            [
+              795,
+              822
+            ],
+            [
+              795,
+              902
+            ],
+            [
+              675,
+              902
+            ]
+          ],
+          "etiqueta": "Isla 120 × 80",
+          "etiqueta_en": [
+            735,
+            867
+          ],
+          "etiqueta_tam": 15
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "proyeccion",
+          "puntos": [
+            [
+              826,
+              850
+            ],
+            [
+              946,
+              850
+            ],
+            [
+              946,
+              930
+            ],
+            [
+              826,
+              930
+            ]
+          ],
+          "etiqueta": "isla para trabajar",
+          "etiqueta_en": [
+            886,
+            924
+          ],
+          "etiqueta_tam": 12
         }
       ]
     }

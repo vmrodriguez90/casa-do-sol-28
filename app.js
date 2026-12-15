@@ -384,7 +384,9 @@
         else if (o.tipo === "punto") el("rect", { x: o.puntos[0][0] - 10, y: o.puntos[0][1] - 10, width: 20, height: 20, class: cls }, g);
         if (o.etiqueta) {
           const b = bbox(o.puntos);
-          const t = o.tipo === "punto"
+          const t = o.etiqueta_en
+            ? el("text", { x: o.etiqueta_en[0], y: o.etiqueta_en[1], class: `ov-etq ov-${o.estilo || "nuevo"}-t`, style: o.etiqueta_tam ? `font-size:${o.etiqueta_tam}px;stroke-width:${Math.max(2, o.etiqueta_tam / 4)}px` : undefined }, g, o.etiqueta)
+            : o.tipo === "punto"
             ? el("text", { x: b.cx + 18, y: b.cy + 6, class: `ov-etq ov-${o.estilo || "nuevo"}-t`, style: "text-anchor:start" }, g, o.etiqueta)
             : o.tipo === "linea"
               ? el("text", { x: b.x0 + 10, y: b.y0 - 8, class: `ov-etq ov-${o.estilo || "nuevo"}-t`, style: "text-anchor:start" }, g, o.etiqueta)
@@ -1110,7 +1112,7 @@
       ${(p.presupuesto || []).length ? `<details><summary>Presupuesto por partida</summary><table class="mini-tabla">${p.presupuesto.map((i) => `<tr class="${i.condicional ? "cond" : ""}"><td>${esc(i.concepto)}</td><td class="num">${rango(i.monto, i.monto_max ?? i.monto, i.moneda)}</td></tr>`).join("")}</table></details>` : ""}
       ${mat.length ? `<details><summary>Materiales (${mat.length} ítems · ${fmtMoney(totMat, "ARS")})</summary><div class="tabla-wrap"><table class="mini-tabla">
           <thead><tr><th>Producto</th><th>Para qué</th><th>Cant.</th><th class="num">Subtotal</th></tr></thead>
-          ${mat.map((m) => `<tr><td>${esc(m.producto)}<br><span class="muted">${esc(m.rubro)} · ${esc(m.proveedor || "")}</span></td><td>${esc(m.para)}</td><td>${esc(m.cantidad)}</td><td class="num">${m.subtotal ? fmtMoney(m.subtotal, "ARS") : "–"}</td></tr>`).join("")}
+          ${mat.map((m) => `<tr><td>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.producto)}</a>` : esc(m.producto)}<br><span class="muted">${esc(m.rubro)} · ${esc(m.proveedor || "")}</span></td><td>${esc(m.para)}</td><td>${esc(m.cantidad)}</td><td class="num">${m.subtotal ? fmtMoney(m.subtotal, "ARS") : "–"}</td></tr>`).join("")}
         </table></div></details>` : ""}
       ${(p.notas || []).length ? `<details><summary>Notas y decisiones</summary><ul class="mini">${p.notas.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
       <div class="subtotal"><span class="muted">Presupuesto</span><span>${(p.presupuesto || []).length ? `${rango(st.ars, st.arsMax, "ARS")}<br><span class="muted">${rango(st.usd, st.usdMax, "USD")}</span>` : "sin cargar"}</span></div>

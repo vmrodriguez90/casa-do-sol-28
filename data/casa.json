@@ -1035,10 +1035,10 @@
       "tipo": "mesada",
       "nombre": "Mesada",
       "rect": [
-        876,
+        921,
         700,
-        209,
-        62
+        164,
+        59
       ],
       "revision": 12,
       "fijo": true
@@ -1049,10 +1049,10 @@
       "tipo": "mesada",
       "nombre": "Mesada / muebles",
       "rect": [
-        1023,
-        762,
-        62,
-        238
+        1026,
+        759,
+        59,
+        167
       ],
       "revision": 13,
       "fijo": true
@@ -1063,7 +1063,7 @@
       "tipo": "bacha",
       "nombre": "Pileta de cocina",
       "rect": [
-        915,
+        925,
         712,
         75,
         40
@@ -1078,9 +1078,9 @@
       "nombre": "Anafe",
       "rect": [
         1030,
-        787,
-        48,
-        50
+        802,
+        52,
+        58
       ],
       "revision": 15,
       "fijo": true
@@ -1089,12 +1089,12 @@
       "id": "horno",
       "nivel": "pb",
       "tipo": "horno",
-      "nombre": "Horno empotrado",
+      "nombre": "Horno empotrado (mueble de 68 cm)",
       "rect": [
-        1028,
-        940,
-        52,
-        55
+        1026,
+        926,
+        59,
+        68
       ],
       "revision": 28,
       "fijo": true
@@ -1105,10 +1105,10 @@
       "tipo": "barra",
       "nombre": "Barra",
       "rect": [
-        836,
+        861,
         700,
-        40,
-        178
+        60,
+        155
       ],
       "revision": 16,
       "fijo": true
@@ -1119,10 +1119,10 @@
       "tipo": "mesa",
       "nombre": "Mesa empotrada",
       "rect": [
-        735,
-        790,
-        95,
-        50
+        723,
+        775,
+        120,
+        80
       ],
       "revision": 17,
       "fijo": true
