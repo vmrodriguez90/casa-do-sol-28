@@ -1089,6 +1089,25 @@
       <ul class="tareas">${g.items.map((x) => `<li class="${x.estado}"><span class="chk"></span><span>${esc(x.titulo)}${x.responsable ? ` <span class="muted">· ${esc(x.responsable)}</span>` : ""}${x.fecha ? ` <span class="muted">· ${esc(x.fecha)}</span>` : ""}</span></li>`).join("")}</ul>`).join("");
   }
 
+  const partidasHTML = (items) => `<table class="mini-tabla">${items.map((i) => `<tr class="${i.condicional ? "cond" : ""}"><td>${esc(i.concepto)}</td><td class="num">${rango(i.monto, i.monto_max ?? i.monto, i.moneda)}</td></tr>`).join("")}</table>`;
+  const materialesHTML = (mat) => `<div class="tabla-wrap"><table class="mini-tabla">
+          <thead><tr><th>Producto</th><th>Para qué</th><th>Cant.</th><th class="num">Subtotal</th></tr></thead>
+          ${mat.map((m) => `<tr><td>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.producto)}</a>` : esc(m.producto)}<br><span class="muted">${esc(m.rubro)} · ${esc(m.proveedor || "")}</span></td><td>${esc(m.para)}</td><td>${esc(m.cantidad)}</td><td class="num">${m.subtotal ? fmtMoney(m.subtotal, "ARS") : "–"}</td></tr>`).join("")}
+        </table></div>`;
+  /** Variante del proyecto con su propio presupuesto: se muestra aparte y no suma al total. */
+  function alternativaHTML(a) {
+    const st = sumar(a.presupuesto || []);
+    const mat = a.materiales || [];
+    return `<details class="alternativa"><summary>Alternativa: ${esc(a.nombre)} · ${rango(st.ars, st.arsMax, "ARS")}</summary>
+      ${a.descripcion ? `<p>${esc(a.descripcion)}</p>` : ""}
+      ${(a.medidas || []).length ? `<dl class="kv">${a.medidas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+      ${(a.presupuesto || []).length ? `<p class="t-grupo">Presupuesto por partida</p>${partidasHTML(a.presupuesto)}
+        <div class="subtotal"><span class="muted">Total de la alternativa</span><span>${rango(st.ars, st.arsMax, "ARS")}<br><span class="muted">${rango(st.usd, st.usdMax, "USD")}</span></span></div>` : ""}
+      ${mat.length ? `<p class="t-grupo">Materiales (${fmtMoney(mat.reduce((x, m) => x + (m.subtotal || 0), 0), "ARS")})</p>${materialesHTML(mat)}` : ""}
+      ${(a.notas || []).length ? `<ul class="mini">${a.notas.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+    </details>`;
+  }
+
   function tarjetaProyecto(p) {
     const t = tareasDe(p);
     const st = subtotales(p);
@@ -1109,12 +1128,10 @@
         <span class="muted" style="font-size:12px">${t.hechas} de ${t.total} tareas</span></div>` : ""}
       ${(p.medidas || []).length ? `<details><summary>Medidas clave</summary><dl class="kv">${p.medidas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>` : ""}
       ${t.total ? (t.total > 6 ? `<details><summary>Tareas (${t.total})</summary>${tareasHTML(p)}</details>` : tareasHTML(p)) : ""}
-      ${(p.presupuesto || []).length ? `<details><summary>Presupuesto por partida</summary><table class="mini-tabla">${p.presupuesto.map((i) => `<tr class="${i.condicional ? "cond" : ""}"><td>${esc(i.concepto)}</td><td class="num">${rango(i.monto, i.monto_max ?? i.monto, i.moneda)}</td></tr>`).join("")}</table></details>` : ""}
-      ${mat.length ? `<details><summary>Materiales (${mat.length} ítems · ${fmtMoney(totMat, "ARS")})</summary><div class="tabla-wrap"><table class="mini-tabla">
-          <thead><tr><th>Producto</th><th>Para qué</th><th>Cant.</th><th class="num">Subtotal</th></tr></thead>
-          ${mat.map((m) => `<tr><td>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.producto)}</a>` : esc(m.producto)}<br><span class="muted">${esc(m.rubro)} · ${esc(m.proveedor || "")}</span></td><td>${esc(m.para)}</td><td>${esc(m.cantidad)}</td><td class="num">${m.subtotal ? fmtMoney(m.subtotal, "ARS") : "–"}</td></tr>`).join("")}
-        </table></div></details>` : ""}
+      ${(p.presupuesto || []).length ? `<details><summary>Presupuesto por partida</summary>${partidasHTML(p.presupuesto)}</details>` : ""}
+      ${mat.length ? `<details><summary>Materiales (${mat.length} ítems · ${fmtMoney(totMat, "ARS")})</summary>${materialesHTML(mat)}</details>` : ""}
       ${(p.notas || []).length ? `<details><summary>Notas y decisiones</summary><ul class="mini">${p.notas.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
+      ${(p.alternativas || []).map(alternativaHTML).join("")}
       <div class="subtotal"><span class="muted">Presupuesto</span><span>${(p.presupuesto || []).length ? `${rango(st.ars, st.arsMax, "ARS")}<br><span class="muted">${rango(st.usd, st.usdMax, "USD")}</span>` : "sin cargar"}</span></div>
       ${cond.length ? `<div class="muted" style="font-size:12px">Más ${cond.map((i) => `${rango(i.monto, i.monto_max ?? i.monto, i.moneda)} si hace falta: ${esc(i.concepto.toLowerCase())}`).join("; ")}.</div>` : ""}
     </article>`;

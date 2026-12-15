@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
+  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'alternativas' (opcional): variantes del proyecto {nombre, descripcion, medidas, presupuesto, materiales, notas}; se muestran aparte en la tarjeta y no suman al total. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
   "proyectos": [
     {
       "id": "relevamiento-sanitario",
@@ -1054,7 +1054,7 @@
       ],
       "notas": [
         "Se eligió la línea MDF de Kappesberg (frentes pintados): tiene módulos de 40, 60, 80 y 120 cm, cajonero de 40 y aguanta mejor la humedad bajo la pileta. Blanco, marrón y las combinaciones con azul o verde cuestan lo mismo.",
-        "Alternativa más barata: línea Elara (MDP canela y negro), que aprovecha el rincón con un esquinero de 98 cm. En la medianera: esquinero + 80 bajo anafe + 40; en el fondo: 80 bajo pileta + relleno de 25; isla con el 120 Elara. Sale $ 713.000 en vez de $ 975.000, pero no tiene cajonero en la L y el MDP sufre más si la pileta pierde.",
+        "Alternativa más barata: línea Elara (MDP canela y negro), con esquinero para el rincón. Su presupuesto está abajo, en «Alternativa: línea Elara»; no suma al total.",
         "Con la línea MDF el rincón queda ciego (no hay módulo esquinero) y se cierra con un relleno. No se pierde mucho: ~60 × 60 cm de fondo.",
         "Kappesberg no vende islas ni muebles con ruedas: la isla se arma con el bajo mesada de 120 sobre una base de fenólico con 4 ruedas con freno, y una tapa más grande que el mueble para poder sentarse de un lado.",
         "Con ruedas la isla queda en ~1,00 m (88 del módulo + base + ruedas + tapa): altura de barra, con banquetas de asiento a 70–75 cm. Para dejarla a ~91 cm como la mesada, ruedas de 50 mm y que el carpintero recorte el zócalo, o usar el módulo Elara, que viene con patas.",
@@ -1383,6 +1383,220 @@
             924
           ],
           "etiqueta_tam": 12
+        }
+      ],
+      "alternativas": [
+        {
+          "nombre": "línea Elara (MDP canela y negro)",
+          "descripcion": "La misma idea con la línea Elara de Kappesberg, más barata. Aprovecha el rincón con un mueble esquinero, pero no tiene módulo de 60 ni cajonero de 40, así que cambia la distribución.",
+          "medidas": [
+            [
+              "Mesada del anafe (medianera)",
+              "Desde la pared del fondo: esquinero de 98 (cubre el rincón y 39 cm de esta mesada) + 80 bajo anafe + 40 de 1 puerta + relleno de 8"
+            ],
+            [
+              "Mesada de la bacha (fondo)",
+              "Heladera + 80 bajo pileta + relleno de 25 hasta el esquinero (el relleno puede ir de cualquier lado de la pileta)"
+            ],
+            [
+              "Anafe",
+              "De 102 a 160 cm de la pared del fondo. El módulo de 80 va de 98 a 178"
+            ],
+            [
+              "Módulos Elara",
+              "89 cm de alto con patas y 52 de fondo (el esquinero, 59). MDP de 15 mm, estructura canela y frentes negros"
+            ],
+            [
+              "Isla",
+              "Con el 120 Elara las ruedas reemplazan a las patas: queda más baja que con el módulo MDF, más cerca de la altura de la mesada"
+            ]
+          ],
+          "presupuesto": [
+            {
+              "concepto": "Kappesberg Elara: 4 bajo mesadas para la L (esquinero 98, 2 × 80 cm, 40 cm)",
+              "proveedor": "Kappesberg (web)",
+              "monto": 503990,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-15"
+            },
+            {
+              "concepto": "Kappesberg Elara: bajo mesada 120 cm con 3 cajones (base de la isla)",
+              "proveedor": "Kappesberg (web)",
+              "monto": 209000,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-15"
+            },
+            {
+              "concepto": "Isla: base de fenólico, 4 ruedas con freno y tapa nueva de 120 × 80",
+              "proveedor": "Easy / carpintero",
+              "monto": 240000,
+              "monto_max": 420000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Carpintero / armador: sacar los muebles viejos, armar e instalar los módulos bajo el granito y armar la isla",
+              "proveedor": null,
+              "monto": 250000,
+              "monto_max": 450000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Sacar barra, mesa empotrada y mueble de la heladera; reparar piso y pared",
+              "proveedor": null,
+              "monto": 150000,
+              "monto_max": 350000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Rellenos de 25 cm (junto a la pileta) y 8 cm (junto al horno), en melamina a medida",
+              "proveedor": null,
+              "monto": 50000,
+              "monto_max": 100000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Plomero: desconectar y reconectar la pileta (sifón y flexibles nuevos)",
+              "proveedor": null,
+              "monto": 60000,
+              "monto_max": 120000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Electricista: tomacorriente para la heladera",
+              "proveedor": null,
+              "monto": 50000,
+              "monto_max": 100000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Imprevistos 10 %",
+              "proveedor": null,
+              "monto": 151000,
+              "monto_max": 225000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Gasista matriculado: desconectar y reconectar el anafe (solo si hay que levantar el granito)",
+              "proveedor": null,
+              "monto": 80000,
+              "monto_max": 150000,
+              "moneda": "ARS",
+              "estado": "estimado",
+              "condicional": true
+            },
+            {
+              "concepto": "Marmolero: levantar y volver a asentar el granito (solo si está pegado a los muebles viejos)",
+              "proveedor": null,
+              "monto": 100000,
+              "monto_max": 200000,
+              "moneda": "ARS",
+              "estado": "estimado",
+              "condicional": true
+            },
+            {
+              "concepto": "Kappesberg: Mueble Horno 70 cm Elara, 205 cm de alto (solo si también se cambia el mueble del horno)",
+              "proveedor": "Kappesberg (web)",
+              "monto": 209000,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-15",
+              "condicional": true
+            }
+          ],
+          "materiales": [
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada Esquinero 98 cm Elara (Kappesberg, 89 × 98 × 59)",
+              "para": "Rincón, contra la medianera: la puerta da al frente y la parte ciega queda detrás del mueble de la pileta",
+              "cantidad": "1 u",
+              "unitario": 149000,
+              "subtotal": 149000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-esquinero-98cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 80 cm Elara 2 puertas (Kappesberg, 89 × 80 × 52)",
+              "para": "Bajo la pileta, mesada del fondo (sacar el estante y recortar el fondo para el sifón)",
+              "cantidad": "1 u",
+              "unitario": 129000,
+              "subtotal": 129000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 80 cm Elara 2 puertas (Kappesberg, 89 × 80 × 52)",
+              "para": "Bajo el anafe, mesada de la medianera",
+              "cantidad": "1 u",
+              "unitario": 129000,
+              "subtotal": 129000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-80cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Bajo mesada",
+              "producto": "Bajo Mesada 40 cm Elara 1 puerta (Kappesberg, 89 × 40 × 52)",
+              "para": "Mesada del anafe, junto al horno",
+              "cantidad": "1 u",
+              "unitario": 96990,
+              "subtotal": 96990,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-40cm-mdp-elara-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Isla",
+              "producto": "Bajo Mesada 120 cm Elara 2 puertas y 3 cajones (Kappesberg, 89 × 120 × 52)",
+              "para": "Base de la isla: se sacan las patas y van las ruedas",
+              "cantidad": "1 u",
+              "unitario": 209000,
+              "subtotal": 209000,
+              "proveedor": "Kappesberg",
+              "url": "https://www.kappesberg.ar/products/bajo-mesada-120cm-mdp-kappesberg-canela-y-negro"
+            },
+            {
+              "rubro": "Isla",
+              "producto": "Placa fenólica 18 mm 1,22 × 2,44 m",
+              "para": "Base de 120 × 52 donde van las ruedas (precio del 15/11/2026)",
+              "cantidad": "1 placa",
+              "unitario": 58490,
+              "subtotal": 58490,
+              "proveedor": "Easy"
+            },
+            {
+              "rubro": "Isla",
+              "producto": "Rueda giratoria con freno 75 mm (50 kg o más)",
+              "para": "Debajo de la base de la isla",
+              "cantidad": "4 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "Easy / ferretería"
+            },
+            {
+              "rubro": "Isla",
+              "producto": "Tapa 120 × 80 cm (melamina 36 mm con canto, o madera)",
+              "para": "Superficie de la isla con voladizo de 28 cm para sentarse",
+              "cantidad": "1 u",
+              "unitario": null,
+              "subtotal": null,
+              "proveedor": "Carpintero (o reusar la tapa de la mesa)"
+            }
+          ],
+          "notas": [
+            "A favor: usa el rincón con el esquinero y los muebles salen $ 262.010 menos ($ 712.990 contra $ 975.000).",
+            "En contra: no hay cajones en la L (los únicos son los de la isla), el relleno de 25 cm junto a la pileta queda sin uso, y el MDP (aglomerado) se hincha si la pileta pierde. Conviene una bandeja o un protector bajo la pileta.",
+            "El esquinero mide 59 de fondo, igual que el granito: queda al ras del borde. Revisar que atrás no haya caños o zócalo que lo empujen hacia adelante.",
+            "Si también se cambia el mueble del horno, el Elara de 70 cm sale $ 209.000, contra $ 499.000 el de MDF. Mide 70 cm de ancho, igual que el de MDF."
+          ]
         }
       ]
     }
