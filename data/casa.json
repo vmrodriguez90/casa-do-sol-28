@@ -1634,7 +1634,7 @@
         202,
         17
       ],
-      "motivo": "Ventana de cocina corrida 25 cm a la derecha (dato del 22/12/2026): se oculta el dibujo viejo"
+      "motivo": "Ventana de cocina corrida 35 cm a la derecha (dato del 22/12/2026): se oculta el dibujo viejo"
     },
     {
       "nivel": "pb",
@@ -1642,7 +1642,7 @@
       "rect": [
         847.5,
         685,
-        62.5,
+        72.5,
         15
       ],
       "motivo": "Pared entre la puerta-ventana y la ventana de la cocina, con las dos aberturas corridas (dato del 22/12/2026)"
@@ -1653,10 +1653,10 @@
       "rect": [
         1025,
         684,
-        25,
+        35,
         17
       ],
-      "motivo": "Ventana de cocina corrida 25 cm a la derecha (dato del 22/12/2026): vano nuevo de la ventana"
+      "motivo": "Ventana de cocina corrida 35 cm a la derecha (dato del 22/12/2026): vano nuevo de la ventana"
     },
     {
       "nivel": "pb",
@@ -1811,11 +1811,11 @@
       "subtipo": "corrediza",
       "nombre": "Ventana cocina",
       "p1": [
-        910,
+        920,
         692
       ],
       "p2": [
-        1050,
+        1060,
         692
       ],
       "espesor": 15
