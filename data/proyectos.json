@@ -1985,6 +1985,250 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dormitorio-tarima",
+      "nombre": "Dormitorio del fondo: cama en tarima con sillón",
+      "estado": "idea",
+      "prioridad": null,
+      "fase": null,
+      "version": "Idea v1, 19/12/2026 (a partir de una foto de referencia)",
+      "descripcion": "Cama de 2 plazas arriba de una tarima de madera contra la medianera, con 2 escalones con cajones del lado de la ventana y un sillón de ~1,50 con el respaldo apoyado contra la tarima. Debajo de la tarima y en los escalones se gana guardado, y queda un paso de 1,10 m frente al placard.",
+      "aviso": "La altura de la tarima depende de la altura del techo, que todavía no está medida. El techo de la planta alta baja hacia la medianera (pendiente 15 %), justo donde va la cama. Con 2,50–2,60 m la tarima va en ~0,60; la de la foto (~0,80) pide 2,70 m o más.",
+      "ambientes": [
+        "dormitorio-fondo"
+      ],
+      "medidas": [
+        [
+          "Dormitorio libre",
+          "3,70 × 3,00 m (sin el placard de 0,50)"
+        ],
+        [
+          "Tarima",
+          "1,70 × 3,00 m, de pared a pared contra la medianera"
+        ],
+        [
+          "Altura de la tarima",
+          "Altura del techo menos 1,90 m, para poder pararse arriba: 0,40–0,45 con 2,40 · ~0,60 con 2,50–2,60 · 0,80 (como la foto) con 2,70 o más"
+        ],
+        [
+          "Cama",
+          "1,60 × 2,00, con la cabecera contra la pared del baño. Del lado de la ventana queda 1,00 m para llegar y poner una mesa de luz"
+        ],
+        [
+          "Escalones",
+          "2 de 90 × 45 cm, del lado de la ventana, con alzadas de 20 cm (tarima de 0,60). Cajones adentro"
+        ],
+        [
+          "Sillón",
+          "~1,50 × 0,85, con el respaldo contra la tarima. Termina a ~55 cm de la pared de la puerta, porque la hoja barre esa esquina"
+        ],
+        [
+          "Paso frente al placard",
+          "1,10 m"
+        ],
+        [
+          "Guardado",
+          "~2 m³ debajo de la tarima (con 0,60 de alto), con tapas que se levantan debajo del colchón, más los cajones de los escalones"
+        ]
+      ],
+      "tareas": [
+        {
+          "id": "d-v1",
+          "grupo": "Medir antes de decidir",
+          "titulo": "Medir la altura del piso al techo pegado a la medianera (es el punto más bajo del dormitorio)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "d-v2",
+          "grupo": "Medir antes de decidir",
+          "titulo": "Medir la altura del borde de abajo de la ventana: los escalones y una punta de la tarima quedan debajo",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "d-v3",
+          "grupo": "Decidir",
+          "titulo": "Elegir entre la versión con sillón y una tarima simple de 0,45 con cajones al frente, sin sillón",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "d-v4",
+          "grupo": "Decidir",
+          "titulo": "Pedir presupuesto a un carpintero: tarima, escalones con cajones y baranda baja",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        }
+      ],
+      "presupuesto": [],
+      "notas": [
+        "Es la única distribución que entra: con la cama contra la ventana, la tarima y el sillón ocupan casi los 3,00 m de fondo del dormitorio.",
+        "Con el sillón adelante, la tarima no puede tener cajones al frente: se guarda con tapas debajo del colchón y en los escalones.",
+        "La ventana queda arriba de los escalones: se abre desde ahí o desde la tarima.",
+        "El marco de madera con panel corredizo de la foto pide techo alto. Con techo bajo conviene una baranda baja con estante y luz en el borde de la tarima, detrás del sillón.",
+        "Si lo que se busca es sobre todo guardado, una tarima de 0,45 con cajones al frente y sin sillón da casi lo mismo con mucho menos trabajo.",
+        "En el dormitorio del frente (3,70 × 2,70) entra igual, dado vuelta: cabecera contra la pared del baño, 0,70 m de llegada del lado de la ventana y un sillón de ~1,30."
+      ],
+      "overlay": [
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              915,
+              700
+            ],
+            [
+              1085,
+              700
+            ],
+            [
+              1085,
+              1000
+            ],
+            [
+              915,
+              1000
+            ]
+          ],
+          "etiqueta": "Tarima ~0,60",
+          "etiqueta_en": [
+            1000,
+            752
+          ],
+          "etiqueta_tam": 14
+        },
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "proyeccion",
+          "puntos": [
+            [
+              920,
+              798
+            ],
+            [
+              1080,
+              798
+            ],
+            [
+              1080,
+              998
+            ],
+            [
+              920,
+              998
+            ]
+          ],
+          "etiqueta": "Cama 1,60 × 2,00",
+          "etiqueta_en": [
+            1000,
+            905
+          ],
+          "etiqueta_tam": 14
+        },
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              825,
+              700
+            ],
+            [
+              915,
+              700
+            ],
+            [
+              915,
+              790
+            ],
+            [
+              825,
+              790
+            ]
+          ],
+          "etiqueta": "2 escalones",
+          "etiqueta_en": [
+            870,
+            750
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pa",
+          "tipo": "linea",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              870,
+              700
+            ],
+            [
+              870,
+              790
+            ]
+          ]
+        },
+        {
+          "nivel": "pa",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              830,
+              795
+            ],
+            [
+              915,
+              795
+            ],
+            [
+              915,
+              945
+            ],
+            [
+              830,
+              945
+            ]
+          ],
+          "etiqueta": "Sillón 1,50",
+          "etiqueta_en": [
+            872,
+            930
+          ],
+          "etiqueta_tam": 12
+        },
+        {
+          "nivel": "pa",
+          "tipo": "linea",
+          "estilo": "referencia",
+          "puntos": [
+            [
+              715,
+              770
+            ],
+            [
+              825,
+              770
+            ]
+          ],
+          "etiqueta": "paso 1,10",
+          "etiqueta_en": [
+            770,
+            760
+          ],
+          "etiqueta_tam": 13
+        }
+      ]
     }
   ]
 }
