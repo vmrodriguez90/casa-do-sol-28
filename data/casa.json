@@ -1640,12 +1640,12 @@
       "nivel": "pb",
       "tipo": "agregar-muro",
       "rect": [
-        885,
+        847.5,
         685,
-        25,
+        62.5,
         15
       ],
-      "motivo": "Ventana de cocina corrida 25 cm a la derecha (dato del 22/12/2026): pared entre la puerta-ventana y la ventana"
+      "motivo": "Pared entre la puerta-ventana y la ventana de la cocina, con las dos aberturas corridas (dato del 22/12/2026)"
     },
     {
       "nivel": "pb",
@@ -1657,6 +1657,28 @@
         17
       ],
       "motivo": "Ventana de cocina corrida 25 cm a la derecha (dato del 22/12/2026): vano nuevo de la ventana"
+    },
+    {
+      "nivel": "pb",
+      "tipo": "ocultar-detalle",
+      "rect": [
+        669,
+        684,
+        202,
+        17
+      ],
+      "motivo": "Puerta-ventana de la cocina corrida 22,5 cm a la izquierda (dato del 22/12/2026): se oculta el dibujo viejo"
+    },
+    {
+      "nivel": "pb",
+      "tipo": "quitar-muro",
+      "rect": [
+        707.5,
+        684,
+        22.5,
+        17
+      ],
+      "motivo": "Puerta-ventana de la cocina corrida 22,5 cm a la izquierda (dato del 22/12/2026): vano nuevo de la puerta-ventana"
     }
   ],
   "_ayuda_aberturas": "aberturas: puertas (bisagra → cierre = hoja cerrada; 'abre' 1 o -1 elige de qué lado barre) y ventanas (p1 → p2 sobre el eje del muro, 'espesor' del muro). escaleras: tramos con pedadas, compensados y línea de corte. Todo en cm.",
@@ -1773,11 +1795,11 @@
       "subtipo": "corrediza",
       "nombre": "Puerta-ventana corrediza cocina (acceso al patio)",
       "p1": [
-        730,
+        707.5,
         692
       ],
       "p2": [
-        870,
+        847.5,
         692
       ],
       "espesor": 15
