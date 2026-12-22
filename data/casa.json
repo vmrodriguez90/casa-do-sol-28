@@ -1624,6 +1624,39 @@
       ],
       "motivo": "El vano de la puerta de vaivén es de una persona (~0,80 m); el resto es pared",
       "revision": 42
+    },
+    {
+      "nivel": "pb",
+      "tipo": "ocultar-detalle",
+      "rect": [
+        884,
+        684,
+        202,
+        17
+      ],
+      "motivo": "Ventana de cocina corrida 25 cm a la derecha (dato del 22/12/2026): se oculta el dibujo viejo"
+    },
+    {
+      "nivel": "pb",
+      "tipo": "agregar-muro",
+      "rect": [
+        885,
+        685,
+        25,
+        15
+      ],
+      "motivo": "Ventana de cocina corrida 25 cm a la derecha (dato del 22/12/2026): pared entre la puerta-ventana y la ventana"
+    },
+    {
+      "nivel": "pb",
+      "tipo": "quitar-muro",
+      "rect": [
+        1025,
+        684,
+        25,
+        17
+      ],
+      "motivo": "Ventana de cocina corrida 25 cm a la derecha (dato del 22/12/2026): vano nuevo de la ventana"
     }
   ],
   "_ayuda_aberturas": "aberturas: puertas (bisagra → cierre = hoja cerrada; 'abre' 1 o -1 elige de qué lado barre) y ventanas (p1 → p2 sobre el eje del muro, 'espesor' del muro). escaleras: tramos con pedadas, compensados y línea de corte. Todo en cm.",
@@ -1756,11 +1789,11 @@
       "subtipo": "corrediza",
       "nombre": "Ventana cocina",
       "p1": [
-        885,
+        910,
         692
       ],
       "p2": [
-        1025,
+        1050,
         692
       ],
       "espesor": 15
