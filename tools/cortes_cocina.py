@@ -33,8 +33,14 @@ RETIRO = 50               # retiro del zócalo para la punta del pie
 LUZ = 3                   # luz entre puertas
 ANCHO_PILETA, ANCHO_ESQUINERO, ANCHO_ANAFE = 1000, 975, 1275
 CIEGO = 615               # parte ciega del esquinero, tapada por el mueble de la pileta
-HORNO_ANCHO, HORNO_FONDO, HORNO_ALTO = 680, 560, 1950
+HORNO_ANCHO, HORNO_FONDO, HORNO_ALTO = 680, 575, 1950
 NICHO_Z, NICHO_ALTO, NICHO_ANCHO = 750, 600, 564
+# Aire del horno: entra por el zócalo, sube por atrás y sale por la tapa
+RANURA_X, RANURA_Y = (90, 590), (25, 75)      # ranura del piso y de la tapa, desde la izquierda y desde atrás
+REJILLA_X, REJILLA_Z = ((30, 320), (360, 650)), (-78, -30)   # dos ventanas en la tira de adelante del zócalo
+PERNOS_H = (140, 450)     # soportes de los estantes de la columna, desde atrás
+CONDUCTO = 77             # desde acá hacia adelante empieza la placa que separa el conducto de la alacena
+CHICA = 150               # por debajo de este ancho, el pedazo no se corta con la circular de mano
 
 TOL = 1.6                 # juego máximo para considerar que dos piezas se tocan
 
@@ -49,6 +55,7 @@ class Pieza:
         self.esp = dims[self.eje]
         self.planos = [i for i in range(3) if i != self.eje]
         self.agujeros = []          # (u, v, tipo)
+        self.calados = []           # (u0, v0, u1, v1): ventanas hechas con caladora
 
     def dim(self, i):
         return self.hi[i] - self.lo[i]
@@ -57,6 +64,12 @@ class Pieza:
     def medida(self):
         a, b = (self.dim(i) for i in self.planos)
         return max(a, b), min(a, b)
+
+    def calar(self, *rangos):
+        """Ventana pasante; un rango por eje del mueble (None en el del espesor)."""
+        (a, b), (c, d) = (rangos[i] for i in self.planos)
+        i, j = self.planos
+        self.calados.append((a - self.lo[i], c - self.lo[j], b - self.lo[i], d - self.lo[j]))
 
     def agujero(self, punto, tipo, cara="adentro"):
         self.agujeros.append(tuple(round(punto[i] - self.lo[i], 1) for i in self.planos) + (tipo, cara))
@@ -158,6 +171,20 @@ class Mueble:
                     d = math.dist(h[:2], g[:2])
                     if d < (24 if "c35" in (h[2], g[2]) else 9):
                         errores.append(f"agujeros a {d:.0f} mm en «{a.nombre}»: {h} {g}")
+            L = [a.dim(k) for k in a.planos]
+            for u0, v0, u1, v1 in a.calados:
+                if min(u0, v0, L[0] - u1, L[1] - v1) < 12:
+                    errores.append(f"calado muy al borde en «{a.nombre}»")
+                for u, v, t, _ in a.agujeros:
+                    if u0 - 8 < u < u1 + 8 and v0 - 8 < v < v1 + 8:
+                        errores.append(f"agujero {t} encima de un calado en «{a.nombre}» ({u}, {v})")
+                for p, q, *_ in self.tornillos:      # tampoco puede asomar un tornillo de canto
+                    for k in range(21):
+                        x = [p[n] + (q[n] - p[n]) * k / 20 - a.lo[n] for n in range(3)]
+                        i, j = a.planos
+                        if -0.1 <= x[a.eje] <= a.esp + 0.1 and u0 - 5 < x[i] < u1 + 5 and v0 - 5 < x[j] < v1 + 5:
+                            errores.append(f"tornillo asoma en el calado de «{a.nombre}»: {p}")
+                            break
         for i, s in enumerate(self.tornillos):
             for t in self.tornillos[i + 1:]:
                 if dist_segmentos(s[0], s[1], t[0], t[1]) < 5.5:
@@ -333,16 +360,17 @@ def columna():
     m.unir(tapa, izq)
     m.unir(tapa, der)
     x = (E, W - E)
-    eh = m("Estante del horno", x, (50, D), (n0 - E, n0))
+    eh = m("Estante del horno", x, (50, D), (n0 - E, n0),
+           nota="Con el fondo a 50 mm de la pared de atrás: por ahí sube el aire")
     es = m("Techo del horno", x, (50, D), (n1, n1 + E))
     for s in (izq, der):
         m.unir(s, eh)
         m.unir(s, es)
     for s, xs in ((izq, (E, 2 * E)), (der, (W - 2 * E, W - E))):
-        a = m("Apoyo del estante", xs, (60, 540), (n0 - E - 60, n0 - E))
+        a = m("Apoyo del estante", xs, (60, D - 20), (n0 - E - 60, n0 - E))
         m.unir(a, s, largo=30, n=4, corrido=10)
     travesanio(m, "Travesaño de atrás, arriba", x, True, izq, der, D, (H - E - 100, H - E))
-    travesanio(m, "Travesaño de atrás, medio", x, True, izq, der, D, (n0 - E - 100, n0 - E))
+    travesanio(m, "Travesaño de atrás, medio", x, True, izq, der, D, (n0 - E - 150, n0 - E - 50))   # más bajo, para no angostar el paso del aire
     tf = travesanio(m, "Travesaño bajo el horno", x, False, izq, der, D, (n0 - E - 80, n0 - E), corrido=0)
     m.unir(eh, tf, borde=60)
     lado = (W - 2 * E - NICHO_ANCHO) / 2
@@ -352,8 +380,17 @@ def columna():
         c = m("Tapacanto del nicho", xt, (D, D + E), (n0, n1), clase="frente")
         m.unir(c, r, largo=30, n=4, borde=70)
     f, r = zocalo(m, W, D, (0, W / 2 - 9, W - E))
-    m.unir(piso, f, borde=120, n=4)
     m.unir(piso, r, borde=120, n=4)
+    m.unir(piso, f, n=1, corrido=-W / 2 + 25)      # los tornillos caen en la madera que queda a los lados de las rejillas
+    m.unir(piso, f, n=1, corrido=W / 2 - 25)
+    m.unir(piso, f, n=1, largo=30)
+    for x01 in REJILLA_X:
+        f.calar(x01, None, REJILLA_Z)
+    f.nota = "Dos ventanas con rejilla: es la entrada de aire del horno"
+    piso.calar(RANURA_X, RANURA_Y, None)
+    tapa.calar(RANURA_X, RANURA_Y, None)
+    piso.nota = "La ranura de atrás deja subir el aire"
+    tapa.nota = "La ranura de atrás es la salida del aire caliente; arriba va tejido metálico"
     fa = m("Fondo de abajo", (0, W), (-EF, 0), (0, n0), clase="fondo")
     fb = m("Fondo de arriba", (0, W), (-EF, 0), (n1, H), clase="fondo")
     for b in (piso, izq, der):
@@ -369,9 +406,16 @@ def columna():
             p = m(f"Puerta {que}, {n}", (xd, xd + a), y, (z0, z1), clase="frente", bisagra=b)
             m.bisagras(p, lat, b, bis)
             m.tirador(p, l, tz)
-    m.pernos((izq, der), (60, 440), (266, 330, 394, 1536, 1600, 1664))
+    m.pernos((izq, der), PERNOS_H, (266, 330, 394, 1536, 1600, 1664))
     for z in (333, 1603):
-        m("Estante", (E + 1, W - E - 1), (0, 500), (z, z + E), clase="estante")
+        m("Estante", (E + 1, W - E - 1), (CONDUCTO + E + 2, 500), (z, z + E), clase="estante")
+    fc = m("Fondo del conducto", x, (CONDUCTO, CONDUCTO + E), (n1 + E, H - E),
+           nota="Separa lo que guardás del aire caliente que sube por atrás")
+    tp = m("Tope del conducto", x, (CONDUCTO, CONDUCTO + E), (E, E + 100),
+           nota="No deja que lo guardado tape la ranura del piso")
+    for s in (izq, der):
+        m.unir(s, fc, n=4)
+        m.unir(s, tp, n=2, borde=25)
     return m
 
 
@@ -501,13 +545,15 @@ def secuencia(puestas, zona):
         for p in ps:
             p["x"] += dx
             p["y"] += dy
+        # primero se saca lo que sobra: así el pedazo que se sostiene es siempre el más grande posible
+        usado_x, usado_y = max(p["x"] + p["w"] for p in ps) - x, max(p["y"] + p["h"] for p in ps) - y
+        if h - usado_y > 0.5:
+            cortes.append(("h", y + usado_y, x, x + w, usado_y, min(w, h) < CHICA))
+            h = usado_y
+        if w - usado_x > 0.5:
+            cortes.append(("v", x + usado_x, y, y + h, usado_x, min(w, h) < CHICA))
+            w = usado_x
         if len(ps) == 1:
-            p = ps[0]
-            sobra_x, sobra_y = w - p["w"] > 0.5, h - p["h"] > 0.5
-            if sobra_y:
-                cortes.append(("h", y + p["h"], x, x + w, p["h"]))
-            if sobra_x:
-                cortes.append(("v", x + p["w"], y, y + p["h"], p["w"]))
             return
         op = []
         for eje, o, t, d in (("v", "x", "w", w), ("h", "y", "h", h)):
@@ -521,11 +567,11 @@ def secuencia(puestas, zona):
             raise SystemExit("plano de corte sin corte de lado a lado")
         _, eje, c, a, b = min(op, key=lambda o: (o[1] != "h", o[2])) if any(o[1] == "h" for o in op) else min(op, key=lambda o: o[2])
         if eje == "v":
-            cortes.append(("v", c, y, y + h, c - x))
+            cortes.append(("v", c, y, y + h, c - x, min(w, h) < CHICA))
             partir(a, (x, y, c - x, h))
             partir(b, (c + KERF, y, x + w - c - KERF, h))
         else:
-            cortes.append(("h", c, x, x + w, c - y))
+            cortes.append(("h", c, x, x + w, c - y, min(w, h) < CHICA))
             partir(a, (x, y, w, c - y))
             partir(b, (x, c + KERF, w, y + h - c - KERF))
 
@@ -546,7 +592,7 @@ def controlar_placa(pl, n):
             if min(p["x"] + p["w"], q["x"] + q["w"]) - max(p["x"], q["x"]) > .01 - KERF and \
                min(p["y"] + p["h"], q["y"] + q["h"]) - max(p["y"], q["y"]) > .01 - KERF:
                 raise SystemExit(f"placa {n}: {p['codigo']} y {q['codigo']} sin lugar para el disco")
-        for eje, c, a, b, _ in pl["cortes"]:
+        for eje, c, a, b, *_ in pl["cortes"]:
             o, t, o2, t2 = ("y", "h", "x", "w") if eje == "h" else ("x", "w", "y", "h")
             if min(c + KERF, p[o] + p[t]) - max(c, p[o]) > .01 and min(b, p[o2] + p[t2]) - max(a, p[o2]) > .01:
                 raise SystemExit(f"placa {n}: el corte a {c} pasa por encima de {p['codigo']}")
@@ -559,7 +605,7 @@ def despiece(m):
     for p in m.piezas:
         dims = tuple(round(p.dim(i), 1) for i in p.planos)
         base = p.nombre.replace(" izquierdo", "").replace(" derecho", "").replace(", izquierda", "").replace(", derecha", "").replace(" izquierda", "").replace(" derecha", "")
-        pts = tuple(sorted(p.agujeros))
+        pts = tuple(sorted(p.agujeros)) + tuple(p.calados)
         if p.nombre == "Taco de rueda":
             pts = "taco"
         if p.bisagra:                      # izquierda y derecha son la misma pieza espejada
