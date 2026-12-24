@@ -1100,6 +1100,7 @@
     const mat = a.materiales || [];
     return `<details class="alternativa"><summary>Alternativa: ${esc(a.nombre)} · ${rango(st.ars, st.arsMax, "ARS")}</summary>
       ${a.descripcion ? `<p>${esc(a.descripcion)}</p>` : ""}
+      ${a.enlace ? `<p><a href="${esc(a.enlace.url)}">${esc(a.enlace.texto)}</a></p>` : ""}
       ${(a.medidas || []).length ? `<dl class="kv">${a.medidas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
       ${(a.presupuesto || []).length ? `<p class="t-grupo">Presupuesto por partida</p>${partidasHTML(a.presupuesto)}
         <div class="subtotal"><span class="muted">Total de la alternativa</span><span>${rango(st.ars, st.arsMax, "ARS")}<br><span class="muted">${rango(st.usd, st.usdMax, "USD")}</span></span></div>` : ""}

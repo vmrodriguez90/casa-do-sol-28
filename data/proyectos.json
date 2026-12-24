@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'alternativas' (opcional): variantes del proyecto {nombre, descripcion, medidas, presupuesto, materiales, notas}; se muestran aparte en la tarjeta y no suman al total. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
+  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'alternativas' (opcional): variantes del proyecto {nombre, descripcion, enlace: {texto, url} (opcional), medidas, presupuesto, materiales, notas}; se muestran aparte en la tarjeta y no suman al total. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
   "proyectos": [
     {
       "id": "relevamiento-sanitario",
@@ -1396,6 +1396,169 @@
       ],
       "alternativas": [
         {
+          "nombre": "hecha en casa, en fenólico de Gabarain",
+          "descripcion": "Los mismos muebles hechos a medida con sierra circular, taladro, lijadora y caladora. Sin cajones por ahora: puertas y estantes, con un compartimento preparado para agregarlos. Se reusan los granitos. El despiece, los planos de corte y las perforaciones están en la página enlazada.",
+          "enlace": {
+            "texto": "Ver cortes y perforaciones",
+            "url": "cocina-cortes.html"
+          },
+          "medidas": [
+            [
+              "Bajo pileta",
+              "100 cm + tapajuntas de 6 en el rincón. Sin fondo, para llegar a los caños"
+            ],
+            [
+              "Esquinero",
+              "97,5 cm, con una viga debajo de la junta de los dos granitos"
+            ],
+            [
+              "Bajo anafe",
+              "127,5 cm, 3 puertas. El tercio del lado del horno queda preparado para 3 cajones"
+            ],
+            [
+              "Columna del horno",
+              "68 × 205 cm, nicho de 56,4 × 60 a 85 cm del piso. Es opcional y hay que verificarla con el manual del horno"
+            ],
+            [
+              "Isla",
+              "130 × 60 cm, el diseño con ruedas y lastre ya elegido"
+            ],
+            [
+              "Alturas y fondo",
+              "88 cm + granito = 90. Frentes a 57,3 cm de la pared, con el granito de 59"
+            ],
+            [
+              "Placa",
+              "Gabarain la publica de 2,20 × 1,60 m (no 2,44 × 1,22)"
+            ]
+          ],
+          "presupuesto": [
+            {
+              "concepto": "Fenólico para la L y la isla: 5 placas de 18 mm y 1 de 8 mm, pintura asfáltica y 32 ladrillos de lastre",
+              "proveedor": "Gabarain Materiales (web)",
+              "monto": 360082,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-24"
+            },
+            {
+              "concepto": "Bisagras, tornillos, soportes, cola, barniz al agua (~9 L), lijas, silicona y mecha Forstner (sin las ruedas de la isla)",
+              "proveedor": "Ferretería / pinturería",
+              "monto": 240000,
+              "monto_max": 390000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Marmolero: levantar el granito, volver a asentarlo sobre los muebles nuevos y sellar la unión y la bacha",
+              "proveedor": null,
+              "monto": 100000,
+              "monto_max": 200000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Gasista matriculado: desconectar y reconectar el anafe (si es eléctrico, lo hace el electricista)",
+              "proveedor": null,
+              "monto": 80000,
+              "monto_max": 150000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Sacar barra, mesa empotrada y mueble de la heladera; reparar piso y pared",
+              "proveedor": null,
+              "monto": 150000,
+              "monto_max": 350000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Plomero: desconectar y reconectar la pileta (sifón y flexibles nuevos)",
+              "proveedor": null,
+              "monto": 60000,
+              "monto_max": 120000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Electricista: tomacorriente para la heladera",
+              "proveedor": null,
+              "monto": 50000,
+              "monto_max": 100000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Imprevistos 10 %",
+              "proveedor": null,
+              "monto": 104000,
+              "monto_max": 167000,
+              "moneda": "ARS",
+              "estado": "estimado"
+            },
+            {
+              "concepto": "Fenólico para la columna del horno: 2 placas de 18 mm (solo si también se cambia ese mueble)",
+              "proveedor": "Gabarain Materiales (web)",
+              "monto": 121187,
+              "moneda": "ARS",
+              "estado": "cotizado",
+              "fecha": "2026-12-24",
+              "condicional": true
+            }
+          ],
+          "materiales": [
+            {
+              "rubro": "Placas",
+              "producto": "Fenólico pino industrial 18 mm C4, 2,20 × 1,60 m",
+              "para": "L (4 placas) e isla (1 más)",
+              "cantidad": "5 u",
+              "unitario": 60593,
+              "subtotal": 302967,
+              "proveedor": "Gabarain",
+              "url": "https://gabarainmateriales.com/tienda/maderas/fenolico-pino-industrial-18mm-c4/"
+            },
+            {
+              "rubro": "Placas",
+              "producto": "Fenólico pino industrial 8 mm, 2,20 × 1,60 m",
+              "para": "Fondos",
+              "cantidad": "1 u",
+              "unitario": 37951,
+              "subtotal": 37951,
+              "proveedor": "Gabarain",
+              "url": "https://gabarainmateriales.com/tienda/maderas/fenolico-pino-industrial-8mm/"
+            },
+            {
+              "rubro": "Zócalo",
+              "producto": "Pintura asfáltica 1 L",
+              "para": "Cantos que apoyan en el piso",
+              "cantidad": "1 u",
+              "unitario": 9379,
+              "subtotal": 9379,
+              "proveedor": "Gabarain",
+              "url": "https://gabarainmateriales.com/tienda/pinturas/pintura-asfaltica-1-lt/"
+            },
+            {
+              "rubro": "Isla",
+              "producto": "Ladrillo común 5 × 12 × 25",
+              "para": "Lastre",
+              "cantidad": "32 u",
+              "unitario": 306,
+              "subtotal": 9785,
+              "proveedor": "Gabarain",
+              "url": "https://gabarainmateriales.com/tienda/ladrillos/ladrillo-comun/"
+            }
+          ],
+          "notas": [
+            "Precios de lista de gabarainmateriales.com del 24/12/2026. La tienda descuenta 15 % por débito o transferencia y anuncia envío gratis desde $100.000.",
+            "Al ser a medida no hacen falta los rellenos de 25 y 8 cm ni el listón que separaba los módulos de la pared.",
+            "Gabarain no vende bisagras, tornillos, barniz ni ruedas: ese renglón es estimado. Faltan cotizar las 4 ruedas de la isla.",
+            "Es fenólico industrial, con nudos y parches: elegir las caras más limpias para las puertas y sellar bien los cantos, sobre todo bajo la pileta.",
+            "Antes de cortar: medir el espesor real de la placa, el borde del anafe (tiene que dar entre 99 y 125 cm de la pared del fondo) y el centro de la bacha (entre 38 y 63 cm de la punta).",
+            "No incluye mano de obra de carpintero. Para cambiar una medida: editar tools/cortes_cocina.py y volver a correrlo."
+          ]
+        },
+        {
           "nombre": "línea Elara (MDP canela y negro)",
           "descripcion": "La misma distribución con la línea Elara de Kappesberg, más barata. El esquinero, el 120 y el 80 tienen las mismas medidas, y el 120 también tiene las puertas a la izquierda y los cajones a la derecha.",
           "medidas": [
@@ -1595,7 +1758,7 @@
           ]
         },
         {
-          "nombre": "línea Elara con isla hecha (la más barata)",
+          "nombre": "línea Elara con isla hecha (la más barata de las compradas)",
           "descripcion": "La L de la línea Elara, igual que en «Alternativa: línea Elara», y la isla comprada hecha, de madera y con ruedas, en vez de armarla con un 120 sobre una base. Los muebles de la L están confirmados en kappesberg.ar el 15/12/2026; las islas solo están en MercadoLibre, que pide iniciar sesión, y siguen sin confirmar.",
           "medidas": [
             [
@@ -1763,7 +1926,7 @@
             }
           ],
           "notas": [
-            "Es la más barata: $1.661.000–2.648.000, contra $1.782.420–2.769.420 la económica, $1.844.000–2.845.000 Elara con la isla armada y $2.163.000–3.164.000 la de MDF.",
+            "Es la más barata de las que se compran hechas: $1.661.000–2.648.000, contra $1.782.420–2.769.420 la económica, $1.844.000–2.845.000 Elara con la isla armada y $2.163.000–3.164.000 la de MDF.",
             "Frente a la económica: entra una bacha común (el 80 bajo pileta), los tres módulos de la L son de la misma línea y la misma altura, y no hay que suplementar nada para nivelar el granito.",
             "Frente a Elara con la isla armada: la isla viene lista y sale entre $166.000 y $179.000 menos, pero no tiene cajones como el 120 y es de otra madera y otro color que la L.",
             "En contra: el MDP (aglomerado) se hincha si la pileta pierde. Conviene una bandeja o un protector bajo la pileta.",

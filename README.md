@@ -34,6 +34,7 @@ En GitHub Pages el botón no aparece.
 | `planos/*.svg` | Muros de cada planta, importados del plano en PDF (el detalle original queda como capa opcional) |
 | `planos/cotas.json` | Cotas extraídas del PDF; solo se guardan las que coinciden con el número escrito |
 | `tools/importar_pdf.py` | Script que generó los SVG a partir del PDF de ArchiCAD |
+| `cocina-cortes.html` | Muebles de cocina en fenólico: compra, planos de corte, despiece y perforaciones. No se edita a mano: lo genera `python3 tools/cortes_cocina.py`, donde están las medidas |
 
 Cada JSON tiene un campo `_ayuda` con lo que acepta. El historial de git queda como registro de cambios.
 
