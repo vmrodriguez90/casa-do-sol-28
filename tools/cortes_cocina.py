@@ -39,6 +39,7 @@ NICHO_Z, NICHO_ALTO, NICHO_ANCHO = 750, 600, 564
 RANURA_X, RANURA_Y = (90, 590), (25, 75)      # ranura del piso y de la tapa, desde la izquierda y desde atrás
 REJILLA_X, REJILLA_Z = ((30, 320), (360, 650)), (-78, -30)   # dos ventanas en la tira de adelante del zócalo
 PERNOS_H = (140, 450)     # soportes de los estantes de la columna, desde atrás
+PARED_X = (140, 540)      # tornillos de la columna a la pared, desde la izquierda, en los dos travesaños de atrás
 CONDUCTO = 77             # desde acá hacia adelante empieza la placa que separa el conducto de la alacena
 CHICA = 150               # por debajo de este ancho, el pedazo no se corta con la circular de mano
 
@@ -163,7 +164,7 @@ class Mueble:
                     errores.append(f"se superponen «{a.nombre}» y «{b.nombre}»")
             for u, v, t, _ in a.agujeros:
                 L = [a.dim(k) for k in a.planos]
-                r = {"c35": 17.5, "d35": 17.5}.get(t, 2.5)
+                r = {"c35": 17.5, "d35": 17.5, "a20": 10}.get(t, 2.5)
                 if min(u, v, L[0] - u, L[1] - v) < r + 4:
                     errores.append(f"agujero {t} muy al borde en «{a.nombre}» ({u}, {v})")
             for m, h in enumerate(a.agujeros):
@@ -410,7 +411,9 @@ def columna():
     for z in (333, 1603):
         m("Estante", (E + 1, W - E - 1), (CONDUCTO + E + 2, 500), (z, z + E), clase="estante")
     fc = m("Fondo del conducto", x, (CONDUCTO, CONDUCTO + E), (n1 + E, H - E),
-           nota="Separa lo que guardás del aire caliente que sube por atrás")
+           nota="Separa lo que guardás del aire caliente que sube por atrás. Por los dos agujeros pasan la mecha y la punta largas que fijan H7 a la pared")
+    for px in PARED_X:       # a la altura del medio del travesaño de atrás, que queda tapado por esta placa
+        fc.agujero((px, 0, H - E - 50), "a20", "pasante")
     tp = m("Tope del conducto", x, (CONDUCTO, CONDUCTO + E), (E, E + 100),
            nota="No deja que lo guardado tape la ranura del piso")
     for s in (izq, der):

@@ -18,6 +18,7 @@ TIPOS = {
     "g2": ("Ø2,5 × 10 mm de hondo (guía de bisagra)", "#6d28d9", 7),
     "c35": ("Ø35 × 12,5 mm de hondo (cazoleta de bisagra)", "#6d28d9", 17.5),
     "d35": ("Ø35 pasante (tirador)", "#1d4ed8", 17.5),
+    "a20": ("Ø20 pasante (paso para atornillar a la pared)", "#be185d", 10),
 }
 COLOR = {"P": "#7fb3d5", "Q": "#8fc9a8", "A": "#f0c36d", "H": "#d79bb0", "I": "#b9a5dd"}
 
@@ -90,8 +91,8 @@ def svg_pieza(g):
     for u0, v0, u1, v1 in p.calados:
         o.append(f'<rect x="{u0:.1f}" y="{V - v1:.1f}" width="{u1 - u0:.1f}" height="{v1 - v0:.1f}" class="cal-v" stroke-width="{2.5 * k:.1f}"/>')
     for u, v, t in pts:
-        r = TIPOS[t][2] if t in ("c35", "d35") else TIPOS[t][2] * k * .62
-        relleno = "none" if t in ("c35", "d35") else TIPOS[t][1]
+        r = TIPOS[t][2] if t in ("c35", "d35", "a20") else TIPOS[t][2] * k * .62
+        relleno = "none" if t in ("c35", "d35", "a20") else TIPOS[t][1]
         o.append(f'<circle cx="{u:.1f}" cy="{V - v:.1f}" r="{r:.1f}" fill="{relleno}" stroke="{TIPOS[t][1]}" stroke-width="{2.5 * k:.1f}"/>')
     f = 22 * k
     o.append(f'<circle cx="0" cy="{V:.1f}" r="{7 * k:.1f}" class="org"/>')
@@ -256,17 +257,18 @@ ARMADO = {
     "A": ["Zócalo con cuatro travesaños: uno cae justo debajo de la división.",
           "Piso, laterales y división. Después los travesaños largos (izquierda) y los cortos (derecha), atornillados a través de la división.",
           "Parante a un tercio del ancho, donde se juntan las puertas 1 y 2.",
+          "Poné los dos estantes ANTES de cerrar: el largo (A18) no entra después, porque el parante queda en el medio.",
           "Fondo de 8 mm con las diagonales controladas. Si el gas o la luz salen de esa pared, calá el paso antes.",
           "Tres puertas. La 2 cuelga de la división, así que lleva bisagras de media cubierta (codo 9)."],
-    "H": ["Antes de armar, calá con la caladora las ventanas del zócalo de adelante y las ranuras del piso y de la tapa. Por ahí entra y sale el aire del horno.",
-          "Zócalo, piso, laterales y tapa, con el mueble acostado. En el zócalo, los tornillos del piso caen en la madera que queda a los lados y en el medio de las dos ventanas.",
+    "H": ["Antes de armar, calá con la caladora las ventanas del zócalo de adelante y las ranuras del piso y de la tapa. Por ahí entra y sale el aire del horno. Hacé también los dos agujeros de 20 del fondo del conducto (H21).",
+          "Zócalo, con las dos rejillas atornilladas sobre sus ventanas. Aparte, piso, laterales y tapa, con el mueble acostado.",
           "Los dos apoyos y el travesaño van primero; el estante del horno se asienta encima. El peso baja por madera, no por los tornillos.",
           "Techo del horno. El estante y el techo del horno quedan 50 mm separados de la pared de atrás para que suba el aire.",
-          "Tope abajo y fondo del conducto arriba, entre laterales. Separan lo que guardás del aire caliente, así que no los saltees.",
+          "Tope abajo y fondo del conducto arriba, entre laterales. Separan lo que guardás del aire caliente, así que no los saltees. Los dos agujeros de H21 van arriba. Sobre la ranura de la tapa va el tejido metálico.",
           "Rellenos: dejan el nicho en 564 mm, y ahí se atornilla el horno. El tapacanto cubre lo que se ve a cada lado del frente.",
+          "Entre dos, paralo sobre su zócalo y atornillalo desde adentro del piso, con punta larga. Los tornillos caen en la madera que queda a los lados y en el medio de las dos ventanas. Los de atrás ponelos desde atrás.",
           "Fondos solo abajo y arriba. Detrás del horno no va nada.",
-          "Rejillas en las dos ventanas del zócalo y tejido metálico sobre la ranura de la tapa.",
-          "Paralo entre dos y fijalo a la medianera, por los travesaños de atrás y con las dos escuadras de arriba, antes de meter el horno."],
+          "Fijalo a la medianera, por los travesaños de atrás y con las dos escuadras de arriba, antes de meter el horno."],
     "I": ["El armado paso a paso es el del diseño 3D que ya tenés. Lo que cambia es el plano de corte, porque la placa de Gabarain es de otra medida.",
           "Ruedas primero, con los frenos puestos. Después los 32 ladrillos del lastre, 16 por lado, y recién al final el granito, entre dos personas.",
           "Los ladrillos no son opcionales: están pensados para que a la isla le cueste volcar con el freno puesto. No pongas el granito sin ellos.",
@@ -297,12 +299,13 @@ def escribir(salida, muebles, planos, G):
         ("Tornillos 3,5 × 25, fresados", f"{torn(25)} → comprá {math.ceil(torn(25) * 1.12 / 50) * 50}", "Fondos de 8 mm"),
         ("Bisagras cazoleta 35 mm codo 0, cierre suave, con base", f"{bis - 2}", "Todas las puertas menos una. Cubren 16 mm del lateral"),
         ("Bisagras cazoleta 35 mm codo 9 (media cubierta)", "2", "Puerta 2 del bajo anafe, la que cuelga de la división"),
-        ("Tornillos 3,5 × 16", f"{bis * 4} → comprá 100", "4 por bisagra"),
+        ("Tornillos 3,5 × 16", f"{bis * 4 + 20} → comprá 200", "4 por bisagra. El resto, para las rejillas, el tejido y las escuadras de la columna"),
         ("Soportes de estante Ø5 mm", "20", "4 por estante"),
-        ("Tornillos 5 × 80 con tarugo de 8 mm", "14", "Módulos y columna a la pared, por los travesaños de atrás"),
+        ("Tornillos 5 × 80 con tarugo de 8 mm y arandela de 15 a 18 mm", "14", "Módulos y columna a la pared, por los travesaños de atrás. La arandela hace falta porque la madera queda agujereada a 8"),
         ("Escuadras de acero de 50 × 50 × 20 mm", "2", "Columna del horno a la medianera, arriba. Cada una con un tornillo de 16 mm de largo como máximo en la tapa, y un 5 × 50 con tarugo de 8 en la pared"),
         ("Rejillas de ventilación de aluminio, que tapen una ventana de 290 × 48", "2", "Zócalo de la columna: entrada de aire del horno. De unos 310 a 330 × 65 a 80 mm, con la mayor superficie abierta que consigas"),
         ("Tejido metálico de malla abierta, 530 × 80 mm", "1", "Sobre la ranura de la tapa de la columna, con grampas o tornillos cortos. No uses mosquitero: frena el aire"),
+        ("Cinta de aluminio", "1", "Tapa los dos agujeros de 20 de H21 después de fijar la columna. No uses cinta de papel ni de plástico: por atrás pasa aire caliente"),
         ("Prensas de carpintero", "4", "Para sujetar la guía y la pieza en cada corte y cada agujero de 35"),
         ("Cola vinílica", "1 kg", "En todas las uniones entre fenólicos de 18"),
         ("Barniz poliuretánico al agua", f"{litros:.0f} L", f"{area:.0f} m² contando las dos caras: 2 manos en todo y una tercera en los frentes"),
@@ -310,7 +313,8 @@ def escribir(salida, muebles, planos, G):
         ("Silicona neutra", "2", "Granitos y bacha. La acética mancha la piedra"),
         ("Isla: ruedas de 100 mm con freno total, 100 kg o más", "4", "Con 16 tirafondos de 1/4 × 1 1/4 y arandela"),
         ("Mecha Forstner de 35 mm", "1", "Cazoletas y tiradores"),
-        ("Mechas de 2,5 · 3 · 4 · 5 mm, avellanador y mecha de 8 para pared", "1 c/u", "Si no las tenés"),
+        ("Mechas de 2,5 · 3 · 4 · 5 mm, avellanador y mecha paleta de 20", "1 c/u", "Si no las tenés. La de 20 es para las ventanas de la columna y los pasos de H21"),
+        ("Mecha de 8 para pared de 250 mm, y punta Phillips de 150 mm", "1 c/u", "Tienen que ser largas: en la columna pasan por H21 y el travesaño queda 6 cm más atrás"),
     ]
 
     def tabla_despiece(m):
@@ -449,7 +453,7 @@ summary{cursor:pointer;padding:8px 0}
 <li><b>Anotá el código</b> en cada pieza apenas la cortás.</li>
 <li><b>Prensá siempre la pieza</b> y también la guía, y tené las dos manos lejos de la línea de corte. Nunca sostengas la pieza con la mano.</li>
 <li><b>Pedazos de menos de 15 cm de ancho: con la caladora</b>, prensados a la mesa. Son los cortes de línea cortada en los planos: tiras del zócalo, travesaños, parantes, rellenos y tacos. La base de la circular no apoya bien ahí, y la sierra puede patear. Cortá un milímetro por fuera de la marca y emparejá con la lijadora.</li>
-<li><b>Ventanas de la columna.</b> Marcalas, hacé un agujero de 35 en cada punta, por dentro de la línea, y uní con la caladora. Lijá los bordes.</li>
+<li><b>Ventanas de la columna.</b> Marcalas, hacé un agujero de 20 en cada esquina, por dentro de la línea, y uní con la caladora. Lijá los bordes.</li>
 <li>La caladora también hace los pasos de caños y tomacorrientes.</li>
 <li><b>Agujeros de unión.</b> Ø4 pasante a 9 mm del borde y avellanado. Con la pieza presentada, guía de Ø2,5 en el canto de la otra. Sin guía, el canto del fenólico se abre.</li>
 <li><b>Cazoletas.</b> Mecha Forstner de 35, 12,5 mm de hondo con tope: quedan 5,5 mm de madera. Prensá la puerta a la mesa: si la mecha se traba, hace girar la pieza. No uses la sierra copa, que atraviesa la puerta. Probá primero en un recorte con una bisagra real, porque la separación de los tornillos cambia según la marca.</li>
@@ -465,15 +469,17 @@ summary{cursor:pointer;padding:8px 0}
 <ol>
 <li><b>Cortá la luz de la cocina en el tablero</b> antes de sacar un mueble o agujerear, y comprobá con un buscapolo que no haya tensión en los tomas, en el horno ni en el chispero del anafe. El electricista matriculado desconecta el horno y el anafe.</li>
 <li>El gasista cierra y desconecta el gas, el plomero la pileta, y cada uno marca en la pared por dónde pasan sus caños y cables. El marmolero levanta los granitos.</li>
+<li><b>Con la pared libre, pasá un detector de caños y cables</b> por donde van los tornillos: a 83 cm del piso para los bajo mesada; a 73, a 198 y a 208 cm para la columna. Con los muebles puestos ya no llega. Marcá lo que encuentres. Si algo coincide con un tornillo, corré el tornillo; en la columna, corré igual los agujeros de H21.</li>
 <li>Pasá dos manos de pintura asfáltica en el canto del zócalo que toca el piso y dejá secar. Hacelo afuera o con las ventanas abiertas, sin ninguna llama, piloto ni chispa cerca: los vapores suelen ser inflamables.</li>
 <li>Presentá primero el esquinero (Q), después el bajo anafe (A) y al final el bajo pileta (P). Nivelá con cuñas de fenólico debajo de los zócalos, hasta que los tres queden a 88 cm.</li>
 <li>Uní Q con A con 4 tornillos 4 × 30, de lateral a lateral.</li>
-<li>Fijá a la pared por el travesaño de atrás: 3 tornillos 5 × 80 en P, 3 en Q y 4 en A. Poné un taquito en el hueco de 13 mm para no doblar el travesaño. Antes de cada agujero pasá un detector que marque caños <b>y cables</b>, y no agujerees en la línea de un toma o de una llave de gas.</li>
+<li>Fijá a la pared por el travesaño de atrás: 3 tornillos 5 × 80 en P, 3 en Q y 4 en A. Mecha de 8 a través de la madera, tarugo, y tornillo con arandela. Poné un taquito entre la pared y el mueble para no doblar el travesaño: 13 mm en P, 5 en Q y A. No agujerees donde marcaste caños o cables, ni en la línea de un toma o de una llave de gas.</li>
 <li>Ajustá el tapajuntas entre P y Q con la lijadora y atornillalo.</li>
-<li>Columna del horno: 4 tornillos 5 × 80 a la medianera, dos en cada travesaño de atrás, <b>antes</b> de poner el horno. Sumá las dos escuadras de arriba, a 4 cm del costado izquierdo y a 6 del derecho, con tornillos de 16 mm como máximo en la tapa. Todo eso está para que no se venga hacia adelante si alguien se apoya en la puerta abierta del horno, así que verificá que los tarugos agarren firme.</li>
+<li>Columna del horno: 4 tornillos 5 × 80 a la medianera, dos en cada travesaño de atrás, <b>antes</b> de poner el horno, a 14 y a 54 cm del costado izquierdo. Los de abajo (H8) se ponen desde el compartimento de las puertas. Los de arriba (H7), por los dos agujeros de 20 de H21, con mecha y punta largas; después tapalos por adelante con cinta de aluminio. No los aprietes hasta doblar el travesaño: atrás hay 5 mm de aire. Sumá las dos escuadras de arriba, a 4 cm del costado izquierdo y a 6 del derecho, con tornillos de 16 mm como máximo en la tapa. Todo eso está para que no se venga hacia adelante si alguien se apoya en la puerta abierta del horno, así que verificá que los tarugos agarren firme.</li>
+<li>Granitos sobre cordones de silicona neutra; primero el de la pileta. La junta entre los dos cae sobre la viga de Q.</li>
+<li>Bacha y anafe en su lugar. Los conectan el plomero y el gasista matriculados.</li>
 <li>Horno: lo entra y lo conecta el electricista matriculado, con toma a tierra, disyuntor diferencial y un circuito que aguante su consumo. El enchufe o la llave tiene que quedar a mano, en el bajo mesada de al lado o en la alacena, nunca atrapado detrás del horno. Si es a gas, también interviene el gasista.</li>
 <li><b>Atornillá el horno a la columna antes de usarlo o de abrirle la puerta.</b> Va por los agujeros de su marco a los dos rellenos (H10), con los tornillos del fabricante y guía de Ø2,5 marcada con el horno en su lugar. Que no entren más de 16 mm en la madera, así no asoman por atrás. Suelto, se puede venir hacia adelante con peso en la puerta.</li>
-<li>Granitos sobre cordones de silicona neutra; primero el de la pileta. La junta entre los dos cae sobre la viga de Q.</li>
 <li>Puertas y regulación de bisagras. Los matriculados reconectan gas, agua y electricidad, y prueban antes de que uses nada.</li>
 </ol>
 <div class="ojo"><h3>Gas y calor</h3><p>El fenólico es combustible. Respetá las distancias y la ventilación que piden los manuales del anafe y del horno, y no tapes ninguna rejilla de ventilación: ni las dos del zócalo de la columna, ni la ranura de arriba. No apoyes nada encima de esa ranura. No guardes aerosoles, trapos ni productos inflamables debajo del anafe. Que el gasista vea el bajo anafe armado antes de conectar.</p></div></section>
