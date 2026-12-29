@@ -82,7 +82,7 @@
       "estado": "planificado",
       "prioridad": "media",
       "fase": "futura-pasillo",
-      "version": "Anteproyecto v4, 29/12/2026: hueco con barra, red, ventana de techo y postes corridos (precios del 15/11/2026, sin esos cambios)",
+      "version": "Anteproyecto v4, 29/12/2026: hueco con barra, red, ventana de techo y postes corridos (sin cotizar). Precios: Gabarain 29/12/2026; Easy e IPN 15/11/2026",
       "descripcion": "Pasillo de 3,65 × 1,00 m a nivel +2,48 que une el entrepiso del garage con la escalera de H°A° de la planta alta, cruzando por encima del comedor y centrado bajo la cumbrera. Estructura de hierro: 2 vigas IPN 140, viguetas de caño, fenólico + piso flotante y baranda de 1,00 m en los dos lados. Se demuele la escalera de madera y su tabique (el comedor pasa de 2,80 a 3,65 m de ancho en ese sector), se saca todo el cielorraso (el comedor queda en doble altura) y se abre un vano con dintel en el muro oeste de la planta alta. Entre el pasillo y el frente va una red acostada tipo catamarán, a la que se entra desde el pasillo. La pared del entrepiso se abre con un hueco ancho, sin marco ni vidrio, con una mesada tipo barra que mira al comedor. Sobre la red, una ventana de techo grande le da luz natural al comedor.",
       "aviso": "Anteproyecto orientativo: antes de ejecutar, lo tiene que verificar un ingeniero o arquitecto.",
       "ambientes": [
@@ -273,9 +273,17 @@
       ],
       "presupuesto": [
         {
-          "concepto": "Materiales Easy (estructura, baranda, piso, fijaciones, pintura, aislación y machimbre)",
+          "concepto": "Materiales de Gabarain (caños, baranda, dintel, fenólico, lana de vidrio y machimbre), precio de lista",
+          "proveedor": "Gabarain Materiales",
+          "monto": 2083000,
+          "moneda": "ARS",
+          "estado": "cotizado",
+          "fecha": "2026-12-29"
+        },
+        {
+          "concepto": "Lo que Gabarain no vende: piso flotante, tornillos, anclajes, epoxi y esmalte",
           "proveedor": "Easy",
-          "monto": 1850000,
+          "monto": 317000,
           "moneda": "ARS",
           "estado": "cotizado",
           "fecha": "2026-11-15"
@@ -339,8 +347,8 @@
         {
           "concepto": "Imprevistos 15 %",
           "proveedor": null,
-          "monto": 813000,
-          "monto_max": 1083000,
+          "monto": 896000,
+          "monto_max": 1166000,
           "moneda": "ARS",
           "estado": "estimado"
         },
@@ -357,30 +365,33 @@
       "materiales": [
         {
           "rubro": "Estructura",
-          "producto": "Caño estructural rectangular 40×60×1,6 mm, 3 m",
+          "producto": "Caño estructural 60×40×1,6 mm (por metro)",
           "para": "Viguetas: 10 piezas de 0,83 m",
-          "cantidad": "3 barras",
-          "unitario": 29090,
-          "subtotal": 87270,
-          "proveedor": "Easy"
+          "cantidad": "12 m (2 barras de 6)",
+          "unitario": 11013,
+          "subtotal": 132160,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/perfiles/cano-estructural-60x40-1-6x-mt-14-3-kg/"
         },
         {
           "rubro": "Estructura",
-          "producto": "Caño estructural cuadrado 100×100×1,6 mm, 3 m",
-          "para": "Postes P1 y P2 (mejor en 2 mm)",
-          "cantidad": "2 barras",
-          "unitario": 64190,
-          "subtotal": 128380,
-          "proveedor": "Easy"
+          "producto": "Caño estructural 100×100×2 mm (por metro)",
+          "para": "Postes P1 y P2",
+          "cantidad": "6 m (1 barra)",
+          "unitario": 26025,
+          "subtotal": 156153,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/perfiles/cano-estructural-100x100-2mm-x-mt/"
         },
         {
           "rubro": "Estructura",
-          "producto": "Vigueta pretensada 220×12×9 cm",
-          "para": "Dintel del vano nuevo: 2 cortadas a 1,30 m (o el que indique el ingeniero)",
-          "cantidad": "2 u",
-          "unitario": 10329,
-          "subtotal": 20658,
-          "proveedor": "Easy"
+          "producto": "Vigueta pretensada de 3,00 m",
+          "para": "Dintel del vano nuevo: se corta en 2 de 1,30 m (o el que indique el ingeniero)",
+          "cantidad": "1 u",
+          "unitario": 17949,
+          "subtotal": 17949,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/viguetas/vigueta-3-00mts/"
         },
         {
           "rubro": "Estructura",
@@ -402,39 +413,43 @@
         },
         {
           "rubro": "Baranda",
-          "producto": "Caño estructural cuadrado 40×40×1,6 mm, 3 m",
+          "producto": "Caño estructural 40×40×2 mm (por metro)",
           "para": "8 parantes de 1,10 m + 2 pasamanos de 3,65 m",
-          "cantidad": "7 barras",
-          "unitario": 23190,
-          "subtotal": 162330,
-          "proveedor": "Easy"
+          "cantidad": "18 m (3 barras de 6)",
+          "unitario": 10506,
+          "subtotal": 189112,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/perfiles/cano-estructural-40x40-2mm-x-mt/"
         },
         {
           "rubro": "Baranda",
-          "producto": "Caño estructural rectangular 20×40×1,6 mm, 3 m",
+          "producto": "Caño estructural 20×40×1,6 mm (por metro)",
           "para": "Travesaño inferior, 2 × 3,65 m",
-          "cantidad": "3 barras",
-          "unitario": 16800,
-          "subtotal": 50400,
-          "proveedor": "Easy"
+          "cantidad": "12 m (2 barras de 6)",
+          "unitario": 6777,
+          "subtotal": 81329,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/perfiles/cano-estructural-20x40-1-6mm-x-mt/"
         },
         {
           "rubro": "Baranda",
-          "producto": "Caño estructural cuadrado 20×20×1,2 mm, 3 m",
-          "para": "~64 barrotes de 0,86 m (3 por barra)",
-          "cantidad": "22 barras",
-          "unitario": 8990,
-          "subtotal": 197780,
-          "proveedor": "Easy"
+          "producto": "Caño estructural 20×20×1,6 mm (por metro)",
+          "para": "~64 barrotes de 0,86 m (6 por barra)",
+          "cantidad": "66 m (11 barras de 6)",
+          "unitario": 4366,
+          "subtotal": 288140,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/perfiles/cano-estructural-20x20-1-6x-mt-5-67-kg/"
         },
         {
           "rubro": "Piso",
-          "producto": "Placa fenólica 18 mm 1,22 × 2,44 m",
-          "para": "Tablero del pasillo (2,40 + 1,25 m)",
+          "producto": "Fenólico pino industrial 18 mm, 2,20 × 1,60 m",
+          "para": "Tablero del pasillo (2,00 + 1,65 m, con la junta sobre una vigueta)",
           "cantidad": "2 placas",
-          "unitario": 58490,
-          "subtotal": 116980,
-          "proveedor": "Easy"
+          "unitario": 60593,
+          "subtotal": 121187,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/maderas/fenolico-pino-industrial-18mm-c4/"
         },
         {
           "rubro": "Piso",
@@ -492,21 +507,23 @@
         },
         {
           "rubro": "Techo",
-          "producto": "Lana de vidrio con foil de aluminio 80 mm, 1,2 × 7 m",
+          "producto": "Lana de vidrio Isover Rolac Plata 100 mm, rollo de 7,20 m²",
           "para": "Aislar la cara inferior del techo al sacar el cielorraso (~30 m²)",
-          "cantidad": "4 rollos",
-          "unitario": 139900,
-          "subtotal": 559600,
-          "proveedor": "Easy"
+          "cantidad": "5 rollos",
+          "unitario": 151198,
+          "subtotal": 755990,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/aislantes/lana-de-vidrio-rolac-plata-100mm-7-20-m2/"
         },
         {
           "rubro": "Techo",
-          "producto": "Machimbre pino 1/2 × 4 × 3,05 m, paquete 3,10 m²",
+          "producto": "Machimbre de pino 1/2\" común (por m²)",
           "para": "Revestir la cara inferior del techo (~30 m²)",
-          "cantidad": "10 paquetes",
-          "unitario": 20731,
-          "subtotal": 207310,
-          "proveedor": "Easy"
+          "cantidad": "31 m²",
+          "unitario": 10998,
+          "subtotal": 340944,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/maderas/m2-machimbre-pino-1-2-comun/"
         },
         {
           "rubro": "Pintura",
@@ -519,17 +536,20 @@
         }
       ],
       "notas": [
-        "Se eligió sacar todo el cielorraso (opción A): el comedor queda en doble altura con la madera del techo a la vista. La opción B, abrir solo una franja de ~1,30 m, costaba ≈ $ 50.000 en materiales contra ≈ $ 767.000 de la A.",
+        "Se eligió sacar todo el cielorraso (opción A): el comedor queda en doble altura con la madera del techo a la vista. La opción B, abrir solo una franja de ~1,30 m, costaba ≈ $ 50.000 en materiales contra ≈ $ 767.000 de la A (precios de Easy del 15/11/2026). Con Gabarain, los materiales de la A salen ≈ $ 1.097.000.",
         "Probablemente el techo del comedor está armado con correas o una viga a lo largo, sin tirantes. Hay que confirmarlo abriendo el cielorraso antes de cortar nada.",
         "Las vigas del lado oeste apoyan en la pared de ladrillo del garage/entrepiso (cajeadas 12 cm sobre una placa). Del lado este van 2 postes nuevos de caño 100×100 en las puntas del hueco de la TV, unidos por una viga de apoyo de ~2,30 m, o anclaje a la escalera de H°A° si el ingeniero lo aprueba.",
         "Lo que más mueve el número es el herrero (puede ser la mitad o el doble). Conviene pedirle que cotice con y sin materiales, y pedir 2 o 3 presupuestos.",
-        "Alternativa toda de madera: vigas 2 × pino 3\" × 8\", viguetas 2\" × 4\" cada 40 cm y postes de quebracho 4\" × 4\". Deja un paquete de ~23 cm (abajo quedan ~2,15 m libres en vez de 2,20) y probablemente sale más barata.",
+        "Alternativa toda de madera: vigas 2 × pino 3\" × 8\", viguetas 2\" × 4\" cada 40 cm y postes de quebracho 4\" × 4\". Deja un paquete de ~23 cm (abajo quedan ~2,15 m libres en vez de 2,20) y probablemente sale más barata. Con precios de Gabarain del 29/12/2026, las vigas y las viguetas salen ≈ $ 194.000 en pino contra ≈ $ 529.000 en hierro (el IPN, a precio del 15/11/2026), sin contar los postes. Las medidas las tiene que calcular el ingeniero.",
         "Para confirmar qué muros son portantes: pedir el expediente completo en la municipalidad y que el ingeniero haga cateos.",
         "Los postes no pueden ir del otro lado de la escalera de H°A°: las vigas la cruzarían a +2,31, y ahí los escalones están entre +1,38 y +1,93. No se podría subir.",
         "La red tira de costado de lo que la sostiene, no solo hacia abajo. El ingeniero tiene que calcular el marco, los anclajes a la pared del frente y a la del garage, y la viga V1. Pedir red certificada para carga de personas.",
         "El hueco saca un tramo de la pared del entrepiso, que puede estar sosteniendo el techo: necesita dintel calculado. El paso de la baranda a la red conviene que tenga una puertita, sobre todo si hay chicos o perros.",
         "La ventana de techo corta correas: hay que ver por dónde pasan al sacar el cielorraso y reforzar los bordes. Conviene vidrio laminado, porque abajo hay gente acostada, y algo para taparla del sol en verano.",
-        "Falta cotizar el hueco con su barra, la red con su marco, la ventana de techo y la viga de apoyo de los postes: no están en el presupuesto."
+        "Falta cotizar el hueco con su barra, la red con su marco, la ventana de techo y la viga de apoyo de los postes: no están en el presupuesto.",
+        "Precios de gabarainmateriales.com del 29/12/2026, de lista. Con débito o transferencia hay 15 % de descuento: el pedido baja de ≈ $ 2.083.000 a ≈ $ 1.771.000.",
+        "Los mismos rubros salían ≈ $ 1.531.000 en Easy el 15/11/2026. No es todo igual: en Gabarain los barrotes son de 1,6 mm (eran de 1,2), los postes de 2 mm y la lana de 100 mm (era de 80). El machimbre, la lana y los barrotes explican tres cuartas partes de la diferencia.",
+        "Antes de comprar en Gabarain: preguntar si cortan el caño por metro o venden la barra entera (acá se contaron barras de 6 m), si entregan en la obra (la web solo lista Miramar y alrededores) y si la lana de 100 mm entra en la estructura del techo."
       ],
       "overlay": [
         {
@@ -1087,7 +1107,7 @@
         },
         {
           "concepto": "Isla: base de fenólico, 4 ruedas con freno y tapa nueva de 120 × 80",
-          "proveedor": "Easy / carpintero",
+          "proveedor": "Gabarain / carpintero",
           "monto": 240000,
           "monto_max": 420000,
           "moneda": "ARS",
@@ -1210,12 +1230,13 @@
         },
         {
           "rubro": "Isla",
-          "producto": "Placa fenólica 18 mm 1,22 × 2,44 m",
-          "para": "Base de 120 × 52 donde van las ruedas (precio del 15/11/2026)",
+          "producto": "Fenólico pino industrial 18 mm, 2,20 × 1,60 m",
+          "para": "Base de 120 × 52 donde van las ruedas (precio del 29/12/2026)",
           "cantidad": "1 placa",
-          "unitario": 58490,
-          "subtotal": 58490,
-          "proveedor": "Easy"
+          "unitario": 60593,
+          "subtotal": 60593,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/maderas/fenolico-pino-industrial-18mm-c4/"
         },
         {
           "rubro": "Isla",
@@ -1261,7 +1282,8 @@
         "Precios de kappesberg.ar del 15/12/2026, ya con el descuento de la web (~55 % sobre el precio de lista), que cambia seguido. Envío gratis a CABA y Provincia de Buenos Aires. El armado no está incluido.",
         "La mano de obra es estimada: pedir 2 o 3 presupuestos.",
         "Donde estaba la heladera vieja (contra el lavadero) va la vitrina. Ese tramo de pared mide 73 cm: un mueble más ancho sobresaldría sobre el paso. Conviene atornillarla a la pared, porque es alta y poco profunda.",
-        "Falta cotizar la vitrina y la tapa de granito de la isla: el presupuesto todavía incluye una tapa común."
+        "Falta cotizar la vitrina y la tapa de granito de la isla: el presupuesto todavía incluye una tapa común.",
+        "En Gabarain solo está el fenólico de la base de la isla ($ 60.593; en Easy, $ 58.490). No venden muebles de cocina, granito, ruedas ni vitrinas, así que el total no cambia."
       ],
       "overlay": [
         {
@@ -1675,7 +1697,7 @@
             },
             {
               "concepto": "Isla: base de fenólico, 4 ruedas con freno y tapa nueva de 120 × 80",
-              "proveedor": "Easy / carpintero",
+              "proveedor": "Gabarain / carpintero",
               "monto": 240000,
               "monto_max": 420000,
               "moneda": "ARS",
@@ -1798,12 +1820,13 @@
             },
             {
               "rubro": "Isla",
-              "producto": "Placa fenólica 18 mm 1,22 × 2,44 m",
-              "para": "Base de 120 × 52 donde van las ruedas (precio del 15/11/2026)",
+              "producto": "Fenólico pino industrial 18 mm, 2,20 × 1,60 m",
+              "para": "Base de 120 × 52 donde van las ruedas (precio del 29/12/2026)",
               "cantidad": "1 placa",
-              "unitario": 58490,
-              "subtotal": 58490,
-              "proveedor": "Easy"
+              "unitario": 60593,
+              "subtotal": 60593,
+              "proveedor": "Gabarain Materiales",
+              "url": "https://gabarainmateriales.com/tienda/maderas/fenolico-pino-industrial-18mm-c4/"
             },
             {
               "rubro": "Isla",
@@ -2319,7 +2342,8 @@
         "La ventana queda arriba de los escalones: se abre desde ahí o desde la tarima.",
         "El marco de madera con panel corredizo de la foto pide techo alto. Con techo bajo conviene una baranda baja con estante y luz en el borde de la tarima, detrás del sillón.",
         "Si lo que se busca es sobre todo guardado, una tarima de 0,45 con cajones al frente y sin sillón da casi lo mismo con mucho menos trabajo.",
-        "En el dormitorio del frente (3,70 × 2,70) entra igual, dado vuelta: cabecera contra la pared del baño, 0,70 m de llegada del lado de la ventana y un sillón de ~1,30."
+        "En el dormitorio del frente (3,70 × 2,70) entra igual, dado vuelta: cabecera contra la pared del baño, 0,70 m de llegada del lado de la ventana y un sillón de ~1,30.",
+        "Madera para la tarima y los escalones: ≈ $ 414.000 de lista en Gabarain el 29/12/2026 (≈ $ 352.000 con el 15 % por débito o transferencia). Es una cuenta orientativa para una tarima de 0,60 m. Faltan el sillón, las guías y herrajes, los tornillos, la terminación y el carpintero."
       ],
       "overlay": [
         {
@@ -2473,6 +2497,38 @@
             760
           ],
           "etiqueta_tam": 13
+        }
+      ],
+      "materiales": [
+        {
+          "rubro": "Tarima",
+          "producto": "Pino cepillado 2×4\", 3,66 m",
+          "para": "9 tirantes de 1,70 m, uno cada ~37 cm",
+          "cantidad": "5 u",
+          "unitario": 18771,
+          "subtotal": 93856,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/maderas/pino-elioti-cep-2x4x3-66/"
+        },
+        {
+          "rubro": "Tarima",
+          "producto": "Pino cepillado 2×4\", 3,05 m",
+          "para": "Largueros de 3,00 m (2 en los bordes y 1 al medio) y 12 patas",
+          "cantidad": "5 u",
+          "unitario": 15651,
+          "subtotal": 78257,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/maderas/pino-elioti-cep-2x4x3-05/"
+        },
+        {
+          "rubro": "Tarima",
+          "producto": "Fenólico pino industrial 18 mm, 2,20 × 1,60 m",
+          "para": "2 para el piso de la tarima y ~2 para el frente, los escalones y los cajones",
+          "cantidad": "4 placas",
+          "unitario": 60593,
+          "subtotal": 242374,
+          "proveedor": "Gabarain Materiales",
+          "url": "https://gabarainmateriales.com/tienda/maderas/fenolico-pino-industrial-18mm-c4/"
         }
       ]
     }
