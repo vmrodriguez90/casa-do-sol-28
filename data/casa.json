@@ -1433,6 +1433,19 @@
         96
       ],
       "fijo": false
+    },
+    {
+      "id": "sillon-comedor",
+      "nivel": "pb",
+      "tipo": "sillon",
+      "nombre": "Sillón frente a la TV (medidas estimadas)",
+      "rect": [
+        380,
+        1005,
+        90,
+        210
+      ],
+      "fijo": false
     }
   ],
   "correcciones": [
@@ -1758,20 +1771,6 @@
       "fondo": 765,
       "estado": "estimado",
       "nota": "Lo dijo el dueño el 29/12/2026: unos 2 m de rack y todo el ancho de la escalera de fondo. El borde de arriba sigue la pendiente de la escalera."
-    },
-    {
-      "id": "hueco-madera",
-      "escalera": "esc-entrepiso",
-      "nivel": "pb",
-      "nombre": "Hueco bajo la escalera de madera, sin muebles",
-      "muro": [
-        290,
-        1055,
-        70,
-        15
-      ],
-      "estado": "estimado",
-      "nota": "Dato del 29/12/2026: abajo es hueco y no tiene mueble. En la foto del comedor la pared de piedra se ve entera, así que se dibuja abierto en la punta que da al fondo. Falta confirmar de qué lado se abre."
     }
   ],
   "_ayuda_aberturas": "aberturas: puertas (bisagra → cierre = hoja cerrada; 'abre' 1 o -1 elige de qué lado barre) y ventanas (p1 → p2 sobre el eje del muro, 'espesor' del muro). escaleras: tramos con pedadas, compensados y línea de corte. Todo en cm.",

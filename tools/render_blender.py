@@ -8,7 +8,7 @@
     python3 tools/render_blender.py web                   # actualiza data/modelo3d.json, que usa 3d.html
 
 Vistas de la casa:     frente, patio, aerea, comedor, corte-pb, corte-pa
-Vistas de proyectos:   pasillo, pasillo-arriba, cocina, cocina-planta, dormitorio, dormitorio-planta
+Vistas de proyectos:   pasillo, pasillo-arriba, pasillo-red, pasillo-tv, cocina, cocina-planta, dormitorio, dormitorio-planta
 Las de proyectos toman las posiciones de los 'overlay' de data/proyectos.json.  Con --blend guarda también el .blend.
 Lo que NO está en los datos (alturas de aberturas, altura de PA, colores) son los supuestos de abajo.
 """
@@ -134,6 +134,9 @@ def crear_materiales():
         esmerilado=material("Vidrio esmerilado", (.62, .68, .62), .5),
         frente=material("Frente blanco", (.78, .78, .76), .3),
         roble=material("Roble", (.50, .33, .19), .42, placas=(1.2, .19, .5), ruido=.08, escala=5),
+        cuerda=material("Red", (.78, .74, .66), .9),
+        rollo=material("Lona roja", (.42, .05, .025), .85, ruido=.06, escala=40, bump=.2),
+        azul=material("Tela azul", (.05, .09, .25), .9, ruido=.06, escala=40, bump=.2),
         tela=material("Tapizado", (.20, .25, .24), .95, ruido=.08, escala=60, bump=.3),
         ropa=material("Ropa de cama", (.78, .75, .70), .95, bump=.4, escala=8),
         manta=material("Manta", (.45, .20, .10), .95, bump=.4, escala=30),
@@ -265,20 +268,14 @@ def muros_svg(nivel, archivo):
 QPB, QPA = [("y", 1151)], [("x", 858)]
 
 
-def sofito(escalera):
-    """Altura de la cara de abajo de una escalera en cada punto (función de x, y)."""
-    if escalera == "esc-pa":
-        e, r, bajo, tope = CASA["escaleras"][1], (PISO_PA - PISO_PB) / 15, .25, 1.90
-    else:
-        e, r, bajo, tope = CASA["escaleras"][0], (PISO_ENT - PISO_PB) / 13, .22, 2.33
-    p = (e["y_inicio"] - e["y_fin"]) / e["pedadas"]
-    return lambda x, y: max(PISO_PB, min(tope, PISO_PB + (e["y_inicio"] - y) / p * r - bajo))
+def sofito(x, y):
+    """Altura de la cara de abajo de la escalera de H°A°."""
+    e = CASA["escaleras"][1]
+    p, r = (e["y_inicio"] - e["y_fin"]) / e["pedadas"], (PISO_PA - PISO_PB) / 15
+    return max(PISO_PB, min(1.90, PISO_PB + (e["y_inicio"] - y) / p * r - .25))
 
 
-def quiebre(escalera):              # dónde la cara de abajo deja de subir y queda horizontal
-    z = sofito(escalera)
-    y = next(y for y in range(1000, 1460) if z(0, y) < z(0, 1000) - 1e-6)
-    return [("y", y - 1)]
+QESC = [("y", next(y for y in range(1000, 1460) if sofito(0, y) < 1.90 - 1e-6) - 1)]    # donde deja de subir
 
 
 def revestimiento_piedra(x, y0, y1, z0, z1):
@@ -300,17 +297,13 @@ def muros_pb():
     u = muros_svg("pb", "planta-baja.svg")
     for h in CASA.get("huecos_escalera", ()):       # la pared sigue solo por arriba de la escalera
         x, y, w, a = h["muro"]
-        tramo, z, q = box(x, y, x + w, y + a), sofito(h["escalera"]), quiebre(h["escalera"])
+        tramo = box(x, y, x + w, y + a)
         u = u.difference(tramo)
-        madera = h["escalera"] == "esc-entrepiso"
-        if madera and PROYECTO == "pasillo-pa": continue
-        arriba = 2.70 if madera else PISO_PA - LOSA
         if PROYECTO == "pasillo-pa":                # debajo del vano nuevo el muro llega hasta el pasillo
-            prisma("muro bajo vano", tramo.intersection(VANO), z, PISO_PASILLO - .02, M["muro"], q)
+            prisma("muro bajo vano", tramo.intersection(VANO), sofito, PISO_PASILLO - .02, M["muro"], QESC)
             tramo = tramo.difference(VANO)
-        prisma("muro sobre hueco", tramo, z, arriba, M["muro"], q)
-        if "fondo" in h:                            # cierre del lado donde la escalera llega al piso
-            caja("cierre hueco", x + w, y + a, h["fondo"], y + a + 8, 0, z(x, y + a), M["muro"])
+        prisma("muro sobre hueco", tramo, sofito, PISO_PA - LOSA, M["muro"], QESC)
+        caja("cierre hueco", x + w, y + a, h["fondo"], y + a + 8, 0, sofito(x, y + a), M["muro"])
     R = lambda *a: u.intersection(box(*a))
     prisma("muro quincho", R(15, 15, 330, 685), 0, lambda x, y: techo_q(x, y) - .05, M["muro"])
     prisma("medianera quincho", u.intersection(unary_union([box(-15, -15, 15, 685), box(-15, -15, 330, 15)])), 0,
@@ -332,6 +325,15 @@ def muros_ent():
     if PROYECTO == "pasillo-pa":        # se cierra la salida a la escalera de madera y se abre la del pasillo
         _, y0, _, y1 = ov("Pasillo +2,48 ·").bounds
         u = u.union(box(275, 1070, 290, 1140)).difference(box(274, y0, 291, y1))
+        _, a, _, b = ov("Hueco con barra").bounds       # sin marco ni vidrio, con mesada; arriba sigue la pendiente del techo
+        z0, z1, h = PISO_ENT + .95, lambda x, y: techo_pb(x, y) - .25, M["hierro"]
+        u = u.difference(box(274, a, 291, b))
+        caja("antepecho", 275, a, 290, b, PISO_ENT - .1, z0 - .04, M["muro"])
+        caja("barra entrepiso", 246, a + .2, 306, b - .2, z0 - .04, z0, M["roble"])
+        prisma("dintel hueco", box(275, a, 290, b), z1, lambda x, y: techo_pb(x, y) - .05, M["muro"])
+        for y in (a + 45, a + 115):                     # banquetas: ambientación
+            cilindro("banqueta", 222, y, 16, PISO_ENT + .62, PISO_ENT + .66, M["roble"])
+            cilindro("banqueta", 222, y, 2, PISO_ENT, PISO_ENT + .62, h); cilindro("banqueta", 222, y, 15, PISO_ENT, PISO_ENT + .015, h)
     prisma("medianera entrepiso", u.intersection(box(-15, 685, 15, 1480)), PISO_ENT, lambda x, y: techo_pb(x, y) + CARGA, M["muro"], QPB)
     prisma("muro entrepiso", u.intersection(box(15, 685, 290, 1480)), PISO_ENT, lambda x, y: techo_pb(x, y) - .05, M["muro"], QPB)
 
@@ -463,8 +465,6 @@ def escalera_madera(e1):            # 12 pedadas + descanso
         prisma("zanca", box(x, e1["y_fin"], x + 5, e1["y_inicio"]),
                lambda x, y: max(PISO_PB, PISO_PB + (e1["y_inicio"] - y) / p * r - .18),
                lambda x, y: PISO_PB + (e1["y_inicio"] - y) / p * r + .02, M["madera"])
-    f = sofito("esc-entrepiso")
-    prisma("sofito", box(e1["x0"], 1140, e1["x1"], 1420), f, lambda x, y: f(x, y) + .02, M["madera"], quiebre("esc-entrepiso"))
     x, y, w, h = e1["descanso"]
     caja("descanso", x, y, x + w, y + h, PISO_ENT - .1, PISO_ENT, M["madera"])
 
@@ -476,8 +476,7 @@ def escalera_hormigon(e2):          # 10 pedadas, 3 compensadas que giran al est
     for i in range(n):
         y, z = e2["y_inicio"] - i * p, PISO_PB + (i + 1) * r
         caja("escalón", e2["x0"], y, e2["x1"], y - p, max(PISO_PB, z - .24), z, M["cemento"])
-    f = sofito("esc-pa")
-    prisma("sofito", box(e2["x0"], e2["y_tope"], e2["x1"], 1318), f, lambda x, y: f(x, y) + .05, M["muro"], quiebre("esc-pa"))
+    prisma("sofito", box(e2["x0"], e2["y_tope"], e2["x1"], 1318), sofito, lambda x, y: sofito(x, y) + .05, M["muro"], QESC)
     X0, X1, Y0, Y1 = e2["x0"], e2["x1"], e2["y_tope"], e2["y_fin"]
     c = (X1, Y1)
     for i, pol in enumerate(([c, (X0, Y1), (X0, Y1 - 52)], [c, (X0, Y1 - 52), (X0, Y0), (X1 - 52, Y0)], [c, (X1 - 52, Y0), (X1, Y0)])):
@@ -588,6 +587,9 @@ def equipamiento(nivel):
             for i in range(n):
                 a, b = r[1] + (r[3] - r[1]) * i / n, r[1] + (r[3] - r[1]) * (i + 1) / n
                 caja("frente rack", r[0] - 1.6, a + .3, r[0], b - .3, piso + .08, piso + .41, M["frente"])
+        elif t == "sillon":     # sin el tabique (proyecto del pasillo) se corre hasta la pared del garage
+            d = 88 if PROYECTO == "pasillo-pa" else 0
+            sillon(r[0] - d, r[1], r[2] - d, r[3], piso, 1)
         elif t == "tv":
             caja(nom, r[0], r[1], r[2], r[3], piso + .51, piso + 1.05, M["negro"])
             for b in (r[1] + 15, r[3] - 18): caja("pie", r[0] - 8, b, r[2] + 8, b + 3, piso + .45, piso + .52, M["negro"])
@@ -612,34 +614,99 @@ VANO = box(648, _y0, 667, _y1)
 SALE_COCINA = {"barra-cocina", "mesa-cocina", "heladera", "mesada-cocina-fondo", "mesada-cocina-lateral"}
 
 
+def punto(etiqueta):
+    return next(o["puntos"][0] for o in PROYECTOS[PROYECTO]["overlay"] if o.get("etiqueta") == etiqueta)
+
+
 def blando(o, radio, seg=4):
+    if o is None: return            # exportación web: sin objetos de Blender
     b = o.modifiers.new("b", "BEVEL"); b.width = radio; b.segments = seg; b.limit_method = "ANGLE"
     o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
     return o
+
+
+def sillon(a0, b0, a1, b1, z, mira):
+    """Sillón de dos cuerpos; mira = 1 al este, -1 al oeste."""
+    X = lambda d: a1 - d if mira < 0 else a0 + d            # d: distancia desde el respaldo
+    f = abs(a1 - a0)
+    blando(caja("sillón base", X(2), b0 + 2, X(f - 4), b1 - 2, z + .12, z + .30, M["tela"]), .03)
+    blando(caja("sillón respaldo", X(2), b0 + 2, X(22), b1 - 2, z + .25, z + .80, M["tela"]), .06)
+    for u in (b0, b1 - 16): blando(caja("apoyabrazos", X(2), u, X(f - 2), u + 16, z + .12, z + .58, M["tela"]), .05)
+    w = (b1 - b0 - 32) / 2
+    for i in range(2): blando(caja("almohadón", X(20), b0 + 16 + i * w, X(f), b0 + 16 + (i + 1) * w, z + .28, z + .45, M["tela"]), .05)
+    for d in (8, f - 10):
+        for v in (b0 + 6, b1 - 9): caja("pata", X(d), v, X(d + 3), v + 3, z, z + .13, M["hierro"])
+
+
+def tubos(nombre, lineas, radio, mat, res=0):
+    """Sogas o rollos: cada línea es una lista de puntos (x, y en cm; z en m)."""
+    c = bpy.data.curves.new(nombre, "CURVE")
+    c.dimensions, c.bevel_depth, c.bevel_resolution, c.use_fill_caps = "3D", radio, res, True
+    for l in lineas:
+        t = c.splines.new("POLY"); t.points.add(len(l) - 1)
+        for k, q in zip(t.points, l): k.co = (*P(*q), 1)
+        t.use_smooth = res > 0
+    o = bpy.data.objects.new(nombre, c); bpy.context.scene.collection.objects.link(o); c.materials.append(mat)
+
+
+def red(limites):
+    """Red horizontal hasta la pared: soga estructural, malla fina, rollos acolchados en el borde y almohadones."""
+    x0, y0, x1, y1 = limites
+    zm = 2.44
+    for a in ((x0, y0, x1, y0 + 6), (x0, y1 - 6, x1, y1), (x0, y0 + 6, x0 + 6, y1 - 6), (x1 - 6, y0 + 6, x1, y1 - 6)):
+        caja("marco red", *a, zm - .06, zm, M["hierro"])
+    # rollos: van sobre el marco, partidos en tramos
+    for a, b, n in (((x0 + 19, y0 + 9), (x1 - 19, y0 + 9), 3), ((x0 + 19, y1 - 9), (x1 - 19, y1 - 9), 3),
+                    ((x0 + 9, y0), (x0 + 9, y1), 2), ((x1 - 9, y0), (x1 - 9, y1), 2)):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        q = lambda d: (a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L, zm + .07)
+        tubos("rollo", [[q(L * i / n + .7), q(L * (i + 1) / n - .7)] for i in range(n)], .085, M["rollo"], 8)
+    x0, y0, x1, y1 = x0 + 5, y0 + 5, x1 - 5, y1 - 5
+    A, B = x1 - x0, y1 - y0
+    z = lambda x, y, d=0: zm - .02 - d - .10 * 16 * (x - x0) * (x1 - x) * (y - y0) * (y1 - y) / (A * B) ** 2
+    def cuerda(x, y, u, v, d): return [(x + (u - x) * k / 14, y + (v - y) * k / 14, z(x + (u - x) * k / 14, y + (v - y) * k / 14, d)) for k in range(15)]
+    n, m = round(A / 10), round(B / 10)
+    tubos("soga", [cuerda(x0 + A * i / n, y0, x0 + A * i / n, y1, 0) for i in range(1, n)] +
+                  [cuerda(x0, y0 + B * i / m, x1, y0 + B * i / m, 0) for i in range(1, m)], .0045, M["negro"])
+    fina = []                                              # malla fina en diagonal, debajo de la soga
+    for k in range(1, int((A + B) / 5)):
+        d = k * 5
+        a, b = (x0 + max(0, d - B), y0 + min(d, B)), (x0 + min(d, A), y0 + max(0, d - A))
+        fina += [cuerda(*a, *b, .012), cuerda(x0 + x1 - a[0], a[1], x0 + x1 - b[0], b[1], .012)]
+    tubos("malla", fina, .0011, M["cuerda"])
+    for x, y, g, c in ((345, 1262, 20, "azul"), (398, 1408, 75, "azul"), (560, 1418, 100, "rollo"), (470, 1330, 40, "rollo"), (600, 1290, 140, "azul")):
+        u, v = 21 * math.cos(math.radians(g)), 21 * math.sin(math.radians(g))
+        blando(barra("almohadón red", (x - u, y - v), (x + u, y + v), 42, z(x, y) + .005, z(x, y) + .125, M[c]), .055, 6)
 
 
 def pasillo():
     x0, y0, x1, y1 = ov("Pasillo +2,48 ·").bounds
     h = M["hierro"]
     for y in (y0 + 5, y1 - 5):                          # IPN 140: alma y alas
-        caja("ipn", 278, y - .3, 655, y + .3, 2.31, 2.45, h)
-        for z in (2.31, 2.441): caja("ipn", 278, y - 3.3, 655, y + 3.3, z, z + .009, h)
+        caja("ipn", 278, y - .3, 650, y + .3, 2.31, 2.45, h)
+        for z in (2.31, 2.441): caja("ipn", 278, y - 3.3, 650, y + 3.3, z, z + .009, h)
     for i in range(10): caja("vigueta", x0 + 2 + i * 39, y0 + 5, x0 + 6 + i * 39, y1 - 5, 2.385, 2.445, h)
     caja("fenólico", 276, y0, 667, y1, 2.45, 2.468, M["machimbre"])
     caja("piso pasillo", 276, y0, 667, y1, 2.468, PISO_PASILLO, M["roble"])
-    for y in (y0 + 3, y1 - 3): caja("poste", 644.5, y - 5, 654.5, y + 5, PISO_PB, 2.31, h)
-    for y in (y0 + 2, y1 - 2):                          # barandas
-        z = PISO_PASILLO
-        caja("pasamanos", x0, y - 2, 650, y + 2, z + .96, z + 1.0, h)
-        caja("travesaño", x0, y - 1, 650, y + 1, z + .08, z + .12, h)
+    ap = [punto("P2"), punto("P1")]                     # postes en las puntas del hueco de la TV, con una viga que los une
+    for u, v in ap: caja("poste", u - 5, v - 5, u + 5, v + 5, PISO_PB, 2.312, h)
+    x, a, b = ap[0][0], ap[0][1] - 5, ap[1][1] + 5
+    caja("viga de apoyo", x - .3, a, x + .3, b, 2.312, 2.448, h)
+    for z in (2.312, 2.4392): caja("viga de apoyo", x - 3.2, a, x + 3.2, b, z, z + .0088, h)
+    red(ov("Red").bounds)
+    z = PISO_PASILLO                                    # barandas; la del frente deja un paso de 80 cm a la red
+    for y, desde in ((y0 + 2, x0), (y1 - 2, x0 + 84)):
+        caja("pasamanos", desde, y - 2, 650, y + 2, z + .96, z + 1.0, h)
+        caja("travesaño", desde, y - 1, 650, y + 1, z + .08, z + .12, h)
         for i in range(4):
-            x = x0 + 2 + i * (650 - x0 - 4) / 3
+            x = desde + 2 + i * (650 - desde - 4) / 3
             caja("parante", x - 2, y - 2, x + 2, y + 2, 2.40, z + .96, h)
-        for i in range(1, 32):
-            x = x0 + i * (650 - x0) / 32
+        n = round((650 - desde) / 11.25)
+        for i in range(1, n):
+            x = desde + i * (650 - desde) / n
             caja("barrote", x - 1, y - 1, x + 1, y + 1, z + .12, z + .96, h)
     # mesa y sillas: ambientación, no son parte del proyecto
-    X, Y, z = 455, 1010, PISO_PB
+    X, Y, z = 478, 925, PISO_PB
     caja("mesa", X - 45, Y - 80, X + 45, Y + 80, z + .72, z + .76, M["roble"])
     for a in (-38, 32):
         for b in (-73, 67): caja("pata", X + a, Y + b, X + a + 6, Y + b + 6, z, z + .72, M["roble"])
@@ -727,13 +794,7 @@ def dormitorio():
     cilindro("velador", 1060, 761, 9, t + .55, t + .75, M["ropa"], 6); cilindro("velador", 1060, 761, 1, t + .42, t + .55, M["hierro"])
     a0, b0, a1, b1 = ov("Sillón").bounds
     caja("baranda baja", x0 - 1, b0, x0 + 4, y1, t, t + .30, M["roble"])   # la que recomienda la nota, detrás del sillón
-    blando(caja("sillón base", a0 + 4, b0 + 2, a1 - 2, b1 - 2, z + .12, z + .30, M["tela"]), .03)
-    blando(caja("sillón respaldo", a1 - 22, b0 + 2, a1 - 2, b1 - 2, z + .25, z + .80, M["tela"]), .06)
-    for u in (b0, b1 - 16): blando(caja("apoyabrazos", a0 + 2, u, a1 - 2, u + 16, z + .12, z + .58, M["tela"]), .05)
-    w = (b1 - b0 - 32) / 2
-    for i in range(2): blando(caja("almohadón", a0, b0 + 16 + i * w, a1 - 20, b0 + 16 + (i + 1) * w, z + .28, z + .45, M["tela"]), .05)
-    for u in (a0 + 8, a1 - 10):
-        for v in (b0 + 6, b1 - 8): caja("pata", u, v, u + 3, v + 3, z, z + .12, M["hierro"])
+    sillon(a0, b0, a1, b1, z, -1)
 
 
 # ---------- exterior ----------
@@ -820,10 +881,14 @@ VISTAS = {  # cámara y objetivo en cm del plano + altura en m; sol: azimut desd
     "corte-pa": dict(aspecto=1, cam=(1060, 2050, 21), mira=(870, 1165, 2.7), lente=58, sol=(60, 60), exp=.35),
     "comedor":  dict(cam=(400, 900, 2.45), mira=(610, 1235, 1.0), lente=17, sol=(25, 50), exp=.7, luces=[(450, 1000, 2.6, 45), (500, 1300, 2.6, 45), (735, 1080, 1.6, 5, (1, .10, .55)), (735, 1185, .85, 3, (1, .16, .05))]),
     # proyectos: 'recorte' (m) deja fuera de cámara lo que está más cerca, por ejemplo la pared que queda delante
-    "pasillo":           dict(proyecto="pasillo-pa", cam=(472, 1800, 1.55), mira=(472, 1000), recorte=3.43, lente=31.6, shift=.13, aspecto=1.1, sol=(25, 50), exp=.7,
+    "pasillo":           dict(proyecto="pasillo-pa", cam=(472, 1800, 1.55), mira=(472, 1000), recorte=3.405, lente=31.6, shift=.13, aspecto=1.1, sol=(25, 50), exp=.7,
                               luces=[(470, 1330, 3.6, 80), (470, 960, 3.3, 60), (720, 1180, 4.9, 40)]),
     "pasillo-arriba":    dict(proyecto="pasillo-pa", cam=(268, 1172, 4.08), mira=(650, 1118, 3.05), lente=17, sol=(25, 50), exp=.7,
                               luces=[(470, 1330, 3.6, 80), (470, 960, 3.3, 60), (760, 1180, 4.9, 60), (150, 1151, 4.6, 40)]),
+    "pasillo-red":       dict(proyecto="pasillo-pa", cam=(625, 1125, 4.1), mira=(330, 1400, 2.75), lente=18, sol=(25, 50), exp=.7,
+                              luces=[(470, 1330, 3.9, 60), (470, 960, 3.3, 60), (150, 1330, 3.7, 35)]),
+    "pasillo-tv":        dict(proyecto="pasillo-pa", cam=(312, 1425, 1.65), mira=(600, 1100, 1.25), lente=19, sol=(25, 50), exp=.7,
+                              luces=[(470, 1330, 3.6, 80), (470, 960, 3.3, 60), (735, 1080, 1.6, 5, (1, .10, .55)), (735, 1185, .85, 3, (1, .16, .05))]),
     "cocina":            dict(proyecto="cocina-muebles", cam=(852, 1360, 1.5), mira=(852, 700), recorte=3.64, lente=36.8, shift=-.03, sol=(20, 42), exp=.6,
                               luces=[(800, 880, 2.6, 45), (960, 850, 2.6, 45)]),
     "cocina-planta":     dict(proyecto="cocina-muebles", cam=(876, 1030, 7.8), mira=(876, 852, .4), lente=46, sol=(300, 62), exp=.35),

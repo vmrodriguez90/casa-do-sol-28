@@ -60,7 +60,15 @@
       "imagenes": [
         {
           "archivo": "renders/pasillo.jpg",
-          "texto": "Desde el comedor, sin cielorraso ni escalera de madera. La mesa y las sillas son ambientación. Ojo: los dos postes apoyan donde hoy está el rack de la TV, en el hueco de abajo de la escalera."
+          "texto": "Desde el frente: la red hasta la pared, el hueco con barra del entrepiso a la izquierda y los postes en las puntas del hueco de la TV. La mesa y las sillas son ambientación."
+        },
+        {
+          "archivo": "renders/pasillo-red.jpg",
+          "texto": "Desde el pasillo hacia el frente: la red con rollos en el borde y el hueco ancho con barra del entrepiso."
+        },
+        {
+          "archivo": "renders/pasillo-tv.jpg",
+          "texto": "El sillón contra la pared, mirando a la TV. El rack queda libre entre los dos postes."
         },
         {
           "archivo": "renders/pasillo-arriba.jpg",
@@ -70,8 +78,8 @@
       "estado": "planificado",
       "prioridad": "media",
       "fase": "futura-pasillo",
-      "version": "Anteproyecto v3, 17/11/2026 (precios relevados el 15/11/2026)",
-      "descripcion": "Pasillo de 3,65 × 1,00 m a nivel +2,48 que une el entrepiso del garage con la escalera de H°A° de la planta alta, cruzando por encima del comedor y centrado bajo la cumbrera. Estructura de hierro: 2 vigas IPN 140, viguetas de caño, fenólico + piso flotante y baranda de 1,00 m en los dos lados. Se demuele la escalera de madera y su tabique (el comedor pasa de 2,80 a 3,65 m de ancho en ese sector), se saca todo el cielorraso (el comedor queda en doble altura) y se abre un vano con dintel en el muro oeste de la planta alta.",
+      "version": "Anteproyecto v4, 29/12/2026: hueco con barra, red y postes corridos (precios del 15/11/2026, sin esos cambios)",
+      "descripcion": "Pasillo de 3,65 × 1,00 m a nivel +2,48 que une el entrepiso del garage con la escalera de H°A° de la planta alta, cruzando por encima del comedor y centrado bajo la cumbrera. Estructura de hierro: 2 vigas IPN 140, viguetas de caño, fenólico + piso flotante y baranda de 1,00 m en los dos lados. Se demuele la escalera de madera y su tabique (el comedor pasa de 2,80 a 3,65 m de ancho en ese sector), se saca todo el cielorraso (el comedor queda en doble altura) y se abre un vano con dintel en el muro oeste de la planta alta. Entre el pasillo y el frente va una red acostada tipo catamarán, a la que se entra desde el pasillo. La pared del entrepiso se abre con un hueco ancho, sin marco ni vidrio, con una mesada tipo barra que mira al comedor.",
       "aviso": "Anteproyecto orientativo: antes de ejecutar, lo tiene que verificar un ingeniero o arquitecto.",
       "ambientes": [
         "comedor",
@@ -111,6 +119,18 @@
         [
           "Carga de diseño",
           "~1.450 kg total (300 kg/m²) · ~370 kg por apoyo"
+        ],
+        [
+          "Postes",
+          "En las dos puntas del hueco de la TV, a 2,24 m entre ejes, con una viga de apoyo que los une. El rack de 2 m queda libre"
+        ],
+        [
+          "Red",
+          "~3,60 × 2,60 m a +2,44, hasta la pared del frente: soga estructural cada 10 cm, malla fina y rollos acolchados en el borde. Altura libre arriba: ~2,30 m junto al pasillo y ~1,55 m contra el frente. Se entra por un paso de 0,80 m en la baranda del pasillo"
+        ],
+        [
+          "Hueco del entrepiso",
+          "2,25 m de ancho, sin marco ni vidrio, con mesada de madera a 0,95 m del piso. Arriba sigue el techo: ~1,15 m de alto junto al pasillo y ~0,48 m del lado del frente"
         ]
       ],
       "tareas": [
@@ -158,6 +178,14 @@
           "id": "p-v6",
           "grupo": "Verificar antes de empezar",
           "titulo": "Confirmar la pendiente real del techo (el plano dice 30 % en techos y 60 % en cortes)",
+          "estado": "pendiente",
+          "responsable": null,
+          "fecha": null
+        },
+        {
+          "id": "p-v8",
+          "grupo": "Verificar antes de empezar",
+          "titulo": "Cotizar la red con su marco, el hueco con barra y la viga de apoyo",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -485,10 +513,14 @@
       "notas": [
         "Se eligió sacar todo el cielorraso (opción A): el comedor queda en doble altura con la madera del techo a la vista. La opción B, abrir solo una franja de ~1,30 m, costaba ≈ $ 50.000 en materiales contra ≈ $ 767.000 de la A.",
         "Probablemente el techo del comedor está armado con correas o una viga a lo largo, sin tirantes. Hay que confirmarlo abriendo el cielorraso antes de cortar nada.",
-        "Las vigas del lado oeste apoyan en la pared de ladrillo del garage/entrepiso (cajeadas 12 cm sobre una placa). Del lado este van 2 postes nuevos de caño 100×100, o anclaje a la escalera de H°A° si el ingeniero lo aprueba.",
+        "Las vigas del lado oeste apoyan en la pared de ladrillo del garage/entrepiso (cajeadas 12 cm sobre una placa). Del lado este van 2 postes nuevos de caño 100×100 en las puntas del hueco de la TV, unidos por una viga de apoyo de ~2,30 m, o anclaje a la escalera de H°A° si el ingeniero lo aprueba.",
         "Lo que más mueve el número es el herrero (puede ser la mitad o el doble). Conviene pedirle que cotice con y sin materiales, y pedir 2 o 3 presupuestos.",
         "Alternativa toda de madera: vigas 2 × pino 3\" × 8\", viguetas 2\" × 4\" cada 40 cm y postes de quebracho 4\" × 4\". Deja un paquete de ~23 cm (abajo quedan ~2,15 m libres en vez de 2,20) y probablemente sale más barata.",
-        "Para confirmar qué muros son portantes: pedir el expediente completo en la municipalidad y que el ingeniero haga cateos."
+        "Para confirmar qué muros son portantes: pedir el expediente completo en la municipalidad y que el ingeniero haga cateos.",
+        "Los postes no pueden ir del otro lado de la escalera de H°A°: las vigas la cruzarían a +2,31, y ahí los escalones están entre +1,38 y +1,93. No se podría subir.",
+        "La red tira de costado de lo que la sostiene, no solo hacia abajo. El ingeniero tiene que calcular el marco, los anclajes a la pared del frente y a la del garage, y la viga V1. Pedir red certificada para carga de personas.",
+        "El hueco saca un tramo de la pared del entrepiso, que puede estar sosteniendo el techo: necesita dintel calculado. El paso de la baranda a la red conviene que tenga una puertita, sobre todo si hay chicos o perros.",
+        "Falta cotizar el hueco con su barra, la red con su marco y la viga de apoyo de los postes: no están en el presupuesto."
       ],
       "overlay": [
         {
@@ -542,30 +574,6 @@
             [
               663,
               1196
-            ]
-          ]
-        },
-        {
-          "nivel": "ent",
-          "tipo": "punto",
-          "estilo": "estructura",
-          "etiqueta": "P2",
-          "puntos": [
-            [
-              660,
-              1104
-            ]
-          ]
-        },
-        {
-          "nivel": "ent",
-          "tipo": "punto",
-          "estilo": "estructura",
-          "etiqueta": "P1",
-          "puntos": [
-            [
-              660,
-              1198
             ]
           ]
         },
@@ -634,18 +642,6 @@
           ]
         },
         {
-          "nivel": "pb",
-          "tipo": "punto",
-          "estilo": "estructura",
-          "etiqueta": "P1/P2",
-          "puntos": [
-            [
-              660,
-              1151
-            ]
-          ]
-        },
-        {
           "nivel": "pa",
           "tipo": "poligono",
           "estilo": "nuevo",
@@ -689,6 +685,145 @@
             [
               290,
               1201
+            ]
+          ]
+        },
+        {
+          "nivel": "ent",
+          "tipo": "punto",
+          "estilo": "estructura",
+          "etiqueta": "P2",
+          "puntos": [
+            [
+              652,
+              1025
+            ]
+          ]
+        },
+        {
+          "nivel": "ent",
+          "tipo": "punto",
+          "estilo": "estructura",
+          "etiqueta": "P1",
+          "puntos": [
+            [
+              650,
+              1249
+            ]
+          ]
+        },
+        {
+          "nivel": "pb",
+          "tipo": "punto",
+          "estilo": "estructura",
+          "etiqueta": "P2",
+          "puntos": [
+            [
+              652,
+              1025
+            ]
+          ]
+        },
+        {
+          "nivel": "pb",
+          "tipo": "punto",
+          "estilo": "estructura",
+          "etiqueta": "P1",
+          "puntos": [
+            [
+              650,
+              1249
+            ]
+          ]
+        },
+        {
+          "nivel": "ent",
+          "tipo": "linea",
+          "estilo": "estructura",
+          "puntos": [
+            [
+              650,
+              1022
+            ],
+            [
+              650,
+              1254
+            ]
+          ]
+        },
+        {
+          "nivel": "ent",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "etiqueta": "Red horizontal",
+          "puntos": [
+            [
+              290,
+              1201
+            ],
+            [
+              650,
+              1201
+            ],
+            [
+              650,
+              1460
+            ],
+            [
+              290,
+              1460
+            ]
+          ]
+        },
+        {
+          "nivel": "ent",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "etiqueta": "Hueco con barra, 2,25 m",
+          "puntos": [
+            [
+              275,
+              1216
+            ],
+            [
+              290,
+              1216
+            ],
+            [
+              290,
+              1441
+            ],
+            [
+              275,
+              1441
+            ]
+          ],
+          "etiqueta_en": [
+            145,
+            1425
+          ]
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "proyeccion",
+          "etiqueta": "Red arriba (+2,44)",
+          "puntos": [
+            [
+              290,
+              1201
+            ],
+            [
+              650,
+              1201
+            ],
+            [
+              650,
+              1460
+            ],
+            [
+              290,
+              1460
             ]
           ]
         }
