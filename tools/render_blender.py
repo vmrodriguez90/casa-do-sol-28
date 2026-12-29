@@ -8,7 +8,7 @@
     python3 tools/render_blender.py web                   # actualiza data/modelo3d.json, que usa 3d.html
 
 Vistas de la casa:     frente, patio, aerea, comedor, corte-pb, corte-pa
-Vistas de proyectos:   pasillo, pasillo-arriba, pasillo-red, pasillo-tv, cocina, cocina-planta, dormitorio, dormitorio-planta
+Vistas de proyectos:   pasillo, pasillo-arriba, pasillo-red, pasillo-tv, altillo, cocina, cocina-planta, dormitorio, dormitorio-planta
 Las de proyectos toman las posiciones de los 'overlay' de data/proyectos.json.  Con --blend guarda también el .blend.
 Lo que NO está en los datos (alturas de aberturas, altura de PA, colores) son los supuestos de abajo.
 """
@@ -228,7 +228,7 @@ def cilindro(nombre, x, y, r, z0, z1, mat, r2=None, n=20):
     return malla(nombre, V, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + [list(range(n, 2 * n))], mat)
 
 
-def chapa(nombre, u0, u1, vs, z, eje):
+def chapa(nombre, u0, u1, vs, z, eje, huecos=()):
     """Chapa trapezoidal: nervios cada 25 cm a lo largo de la pendiente (v)."""
     perfil, u = [], u0
     while u < u1:
@@ -236,6 +236,13 @@ def chapa(nombre, u0, u1, vs, z, eje):
             if u + d < u1: perfil.append((u + d, h))
         u += 25
     perfil.append((u1, 0))
+    for a, b, c, d in huecos:                              # cortes en los bordes de las ventanas de techo (solo eje 'y')
+        for w in (a, c):
+            i = next(i for i, q in enumerate(perfil) if q[0] > w)
+            (ua, ha), (ub, hb) = perfil[i - 1], perfil[i]
+            perfil.insert(i, (w, ha + (hb - ha) * (w - ua) / (ub - ua)))
+        vs = sorted({*vs, b, d})
+    dentro = lambda u, v: any(a < u < c and b < v < d for a, b, c, d in huecos)
     V, F, m = [], [], len(perfil)
     for v in vs:
         for u, h in perfil:
@@ -243,6 +250,7 @@ def chapa(nombre, u0, u1, vs, z, eje):
             V.append(P(x, y, z(x, y) + h))
     for s in range(len(vs) - 1):
         for i in range(m - 1):
+            if dentro((perfil[i][0] + perfil[i + 1][0]) / 2, (vs[s] + vs[s + 1]) / 2): continue
             q = [s * m + i, (s + 1) * m + i, (s + 1) * m + i + 1, s * m + i + 1]
             F.append(q if eje == "y" else q[::-1])
     return malla(nombre, V, F, M["chapa"])
@@ -489,12 +497,23 @@ def faldon(nombre, pol, z, quiebres):
     prisma(nombre, pol, lambda x, y: z(x, y) - .05, lambda x, y: z(x, y) - .004, M["machimbre"], quiebres)
 
 
+def ventanas_techo():
+    """Claraboyas que existen y, con el proyecto del pasillo, la nueva sobre la red: (x0, y0, x1, y1)."""
+    res = [(x, y, x + w, y + h) for x, y, w, h in (c["rect"] for c in CASA["claraboyas"])]
+    return res + ([ov("Ventana de techo").bounds] if PROYECTO == "pasillo-pa" else [])
+
+
 def techos_bajos():
     if PROYECTO != "pasillo-pa":    # el comedor hoy tiene cielorraso plano; la altura es estimada
         caja("cielorraso", 290, 820, 650, 1055, 2.65, 2.67, M["muro"])
         caja("cielorraso", 375, 1055, 655, 1460, 2.65, 2.67, M["muro"])
-    chapa("techo pb", 15, 650, (649, 1151, 1654), techo_pb, "y")
-    faldon("machimbre pb", box(15, 649, 650, 1654), techo_pb, QPB)
+    luces = ventanas_techo()
+    chapa("techo pb", 15, 650, (649, 1151, 1654), techo_pb, "y", luces)
+    faldon("machimbre pb", box(15, 649, 650, 1654).difference(unary_union([box(*l) for l in luces])), techo_pb, QPB)
+    for l in luces:                                        # marco y vidrio
+        e, v = box(*l), box(*l).buffer(-5, join_style="mitre")
+        prisma("marco ventana de techo", e.difference(v), lambda x, y: techo_pb(x, y) - .055, lambda x, y: techo_pb(x, y) + .11, M["hierro"])
+        prisma("vidrio ventana de techo", v, lambda x, y: techo_pb(x, y) + .075, lambda x, y: techo_pb(x, y) + .087, M["vidrio"])
     caja("cumbrera pb", 15, 1138, 650, 1164, CUMBRERA_PB - .01, CUMBRERA_PB + .05, M["chapa"])
     z = techo_pb(0, 1654)
     caja("canaleta", 15, 1654, 650, 1664, z - .10, z + .01, M["chapa"])
@@ -505,9 +524,6 @@ def techos_bajos():
         for y0, y1 in ((1480, 1652), (651, 805)):
             if y0 < 1000 and x < 335: continue
             prisma("tirante", box(x, y0, x + 6, y1), lambda x, y: techo_pb(x, y) - .17, lambda x, y: techo_pb(x, y) - .05, M["madera"])
-    x, y, w, h = CASA["claraboyas"][0]["rect"]
-    prisma("claraboya", box(x, y, x + w, y + h), lambda x, y: techo_pb(x, y), lambda x, y: techo_pb(x, y) + .12, M["acero"])
-    prisma("claraboya", box(x + 5, y + 5, x + w - 5, y + h - 5), lambda x, y: techo_pb(x, y) + .11, lambda x, y: techo_pb(x, y) + .13, M["negro"])
     chapa("techo quincho", 15, 684, (15, 400), techo_q, "x")
     faldon("machimbre quincho", box(15, 15, 400, 684), techo_q, ())
     z = techo_q(400, 0)
@@ -906,6 +922,8 @@ VISTAS = {  # cámara y objetivo en cm del plano + altura en m; sol: azimut desd
                               luces=[(470, 1330, 3.9, 60), (470, 960, 3.3, 60), (150, 1330, 3.7, 35)]),
     "pasillo-tv":        dict(proyecto="pasillo-pa", cam=(312, 1425, 1.65), mira=(600, 1100, 1.25), lente=19, sol=(25, 50), exp=.7,
                               luces=[(470, 1330, 3.6, 80), (470, 960, 3.3, 60), (735, 1080, 1.6, 5, (1, .10, .55)), (735, 1185, .85, 3, (1, .16, .05))]),
+    "altillo":           dict(proyecto="pasillo-pa", cam=(42, 965, 3.95), mira=(262, 1330, 3.95), lente=17, sol=(25, 50), exp=.7,
+                              luces=[(470, 1330, 3.6, 60), (150, 1050, 4.4, 45)]),
     "cocina":            dict(proyecto="cocina-muebles", cam=(852, 1360, 1.5), mira=(852, 700), recorte=3.64, lente=36.8, shift=-.03, sol=(20, 42), exp=.6,
                               luces=[(800, 880, 2.6, 45), (960, 850, 2.6, 45)]),
     "cocina-planta":     dict(proyecto="cocina-muebles", cam=(876, 1030, 7.8), mira=(876, 852, .4), lente=46, sol=(300, 62), exp=.35),
@@ -978,6 +996,7 @@ def puntos_de_vista():
             if math.dist(a, b) > 40: break
         if b[1] > a[1]: a, b = b, a       # mirando al fondo (norte), con el sol del patio de frente
         if nom == "Comedor": a, b = (520, 1380), (560, 1080)      # se ven juntos el sillón y la TV
+        if nom == "Entrepiso": a, b = (200, 935), (125, 1240)      # de frente a la claraboya
         res.append(dict(nombre=nom, nivel=nivel, ojo=[a[0] / 100, -a[1] / 100, z], mira=[b[0] / 100, -b[1] / 100]))
     return res
 

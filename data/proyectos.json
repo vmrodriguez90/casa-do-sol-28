@@ -60,7 +60,7 @@
       "imagenes": [
         {
           "archivo": "renders/pasillo.jpg",
-          "texto": "Desde el frente: la red hasta la pared, el hueco con barra del entrepiso a la izquierda y los postes en las puntas del hueco de la TV. La mesa y las sillas son ambientación."
+          "texto": "Desde el frente: la red hasta la pared, la ventana de techo nueva, el hueco con barra del entrepiso a la izquierda y los postes en las puntas del hueco de la TV. La mesa y las sillas son ambientación."
         },
         {
           "archivo": "renders/pasillo-red.jpg",
@@ -71,6 +71,10 @@
           "texto": "El sillón de 5 cuerpos en L contra la pared, mirando a la TV. El rack queda libre entre los dos postes."
         },
         {
+          "archivo": "renders/altillo.jpg",
+          "texto": "El altillo: la claraboya que ya existe y el hueco con barra que mira al comedor. Las banquetas son ambientación."
+        },
+        {
           "archivo": "renders/pasillo-arriba.jpg",
           "texto": "Parado sobre el pasillo. Ojo: según el plano, frente al vano los escalones estarían entre +1,38 y +1,93, más abajo que el pasillo (+2,48). Hay que medirlos en la casa."
         }
@@ -78,8 +82,8 @@
       "estado": "planificado",
       "prioridad": "media",
       "fase": "futura-pasillo",
-      "version": "Anteproyecto v4, 29/12/2026: hueco con barra, red y postes corridos (precios del 15/11/2026, sin esos cambios)",
-      "descripcion": "Pasillo de 3,65 × 1,00 m a nivel +2,48 que une el entrepiso del garage con la escalera de H°A° de la planta alta, cruzando por encima del comedor y centrado bajo la cumbrera. Estructura de hierro: 2 vigas IPN 140, viguetas de caño, fenólico + piso flotante y baranda de 1,00 m en los dos lados. Se demuele la escalera de madera y su tabique (el comedor pasa de 2,80 a 3,65 m de ancho en ese sector), se saca todo el cielorraso (el comedor queda en doble altura) y se abre un vano con dintel en el muro oeste de la planta alta. Entre el pasillo y el frente va una red acostada tipo catamarán, a la que se entra desde el pasillo. La pared del entrepiso se abre con un hueco ancho, sin marco ni vidrio, con una mesada tipo barra que mira al comedor.",
+      "version": "Anteproyecto v4, 29/12/2026: hueco con barra, red, ventana de techo y postes corridos (precios del 15/11/2026, sin esos cambios)",
+      "descripcion": "Pasillo de 3,65 × 1,00 m a nivel +2,48 que une el entrepiso del garage con la escalera de H°A° de la planta alta, cruzando por encima del comedor y centrado bajo la cumbrera. Estructura de hierro: 2 vigas IPN 140, viguetas de caño, fenólico + piso flotante y baranda de 1,00 m en los dos lados. Se demuele la escalera de madera y su tabique (el comedor pasa de 2,80 a 3,65 m de ancho en ese sector), se saca todo el cielorraso (el comedor queda en doble altura) y se abre un vano con dintel en el muro oeste de la planta alta. Entre el pasillo y el frente va una red acostada tipo catamarán, a la que se entra desde el pasillo. La pared del entrepiso se abre con un hueco ancho, sin marco ni vidrio, con una mesada tipo barra que mira al comedor. Sobre la red, una ventana de techo grande le da luz natural al comedor.",
       "aviso": "Anteproyecto orientativo: antes de ejecutar, lo tiene que verificar un ingeniero o arquitecto.",
       "ambientes": [
         "comedor",
@@ -131,6 +135,10 @@
         [
           "Hueco del entrepiso",
           "2,25 m de ancho, sin marco ni vidrio, con mesada de madera a 0,95 m del piso. Arriba sigue el techo: ~1,15 m de alto junto al pasillo y ~0,48 m del lado del frente"
+        ],
+        [
+          "Ventana de techo nueva",
+          "1,20 × 1,60 m, en la caída que da al frente, centrada sobre la red. La claraboya del altillo queda como está"
         ]
       ],
       "tareas": [
@@ -185,7 +193,7 @@
         {
           "id": "p-v8",
           "grupo": "Verificar antes de empezar",
-          "titulo": "Cotizar la red con su marco, el hueco con barra y la viga de apoyo",
+          "titulo": "Cotizar la red con su marco, el hueco con barra, la ventana de techo y la viga de apoyo",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -520,7 +528,8 @@
         "Los postes no pueden ir del otro lado de la escalera de H°A°: las vigas la cruzarían a +2,31, y ahí los escalones están entre +1,38 y +1,93. No se podría subir.",
         "La red tira de costado de lo que la sostiene, no solo hacia abajo. El ingeniero tiene que calcular el marco, los anclajes a la pared del frente y a la del garage, y la viga V1. Pedir red certificada para carga de personas.",
         "El hueco saca un tramo de la pared del entrepiso, que puede estar sosteniendo el techo: necesita dintel calculado. El paso de la baranda a la red conviene que tenga una puertita, sobre todo si hay chicos o perros.",
-        "Falta cotizar el hueco con su barra, la red con su marco y la viga de apoyo de los postes: no están en el presupuesto."
+        "La ventana de techo corta correas: hay que ver por dónde pasan al sacar el cielorraso y reforzar los bordes. Conviene vidrio laminado, porque abajo hay gente acostada, y algo para taparla del sol en verano.",
+        "Falta cotizar el hueco con su barra, la red con su marco, la ventana de techo y la viga de apoyo de los postes: no están en el presupuesto."
       ],
       "overlay": [
         {
@@ -824,6 +833,30 @@
             [
               290,
               1460
+            ]
+          ]
+        },
+        {
+          "nivel": "techos",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "etiqueta": "Ventana de techo, 1,20 × 1,60 m",
+          "puntos": [
+            [
+              410,
+              1240
+            ],
+            [
+              530,
+              1240
+            ],
+            [
+              530,
+              1400
+            ],
+            [
+              410,
+              1400
             ]
           ]
         }
