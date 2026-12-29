@@ -8,7 +8,7 @@
     python3 tools/render_blender.py web                   # actualiza data/modelo3d.json, que usa 3d.html
 
 Vistas de la casa:     frente, patio, aerea, comedor, corte-pb, corte-pa
-Vistas de proyectos:   pasillo, pasillo-arriba, pasillo-red, pasillo-tv, altillo, cocina, cocina-planta, dormitorio, dormitorio-planta
+Vistas de proyectos:   pasillo, pasillo-arriba, pasillo-red, pasillo-tv, altillo, cocina, cocina-vitrina, cocina-planta, dormitorio, dormitorio-planta
 Las de proyectos toman las posiciones de los 'overlay' de data/proyectos.json.  Con --blend guarda también el .blend.
 Lo que NO está en los datos (alturas de aberturas, altura de PA, colores) son los supuestos de abajo.
 """
@@ -24,6 +24,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 CASA = json.loads((RAIZ / "data/casa.json").read_text())
 PROYECTOS = {p["id"]: p for p in json.loads((RAIZ / "data/proyectos.json").read_text())["proyectos"]}
 PROYECTO = None     # id del proyecto que se dibuja como si ya estuviera hecho
+SIN_VITRINA = False
 
 # ---------- supuestos (m) ----------
 PISO_PB, PISO_ENT, PISO_PA = 0.10, 2.45, 2.85   # cotas de casa.json
@@ -754,11 +755,11 @@ def pasillo():
             caja("barrote", x - 1, y - 1, x + 1, y + 1, z + .12, z + .96, h)
 
 
-def modulo(x0, y0, x1, y1, z0, z1, mira, frentes, mat):
+def modulo(x0, y0, x1, y1, z0, z1, mira, frentes, mat, zocalo=True):
     """Bajo mesada con zócalo; frentes: anchos relativos y cantidad de cajones (0 = puerta)."""
     caja("cuerpo", x0, y0, x1, y1, z0 + .08, z1, mat)
     dx, dy = dict(sur=(0, 1), oeste=(-1, 0), norte=(0, -1))[mira]
-    caja("zócalo", x0 + max(-dx * 5, 0), y0 + max(-dy * 5, 0), x1 - max(dx * 5, 0), y1 - max(dy * 5, 0), z0, z0 + .08, M["negro"])
+    if zocalo: caja("zócalo", x0 + max(-dx * 5, 0), y0 + max(-dy * 5, 0), x1 - max(dx * 5, 0), y1 - max(dy * 5, 0), z0, z0 + .08, M["negro"])
     largo = (x1 - x0) if dy else (y1 - y0)
     u = x0 if dy else y0
     for ancho, cajones in frentes:
@@ -793,16 +794,41 @@ def cocina():
     blando(caja("heladera", x0 + 1, y0 + 3, x1 - 1, y1 - 5, z + .02, z + 1.78, M["acero"]), .01)
     for a, b in ((.05, .60), (.615, 1.77)): blando(caja("puerta heladera", x0 + 1, y1 - 5, x1 - 1, y1, z + a, z + b, M["acero"]), .01)
     for a, b in ((.40, .57), (.65, 1.05)): caja("manija", x0 + 5, y1, x0 + 7, y1 + 3, z + a, z + b, M["alu"])
-    x0, y0, x1, y1 = ov("Isla").bounds                   # módulo de 52 + 28 de voladizo para sentarse
+    x0, y0, x1, y1 = ov("Isla").bounds                   # a la altura de la mesada: las ruedas van en lugar del zócalo
     for a in (x0 + 8, x1 - 8):
-        for b in (y1 - 45, y1 - 8): cilindro("rueda", a, b, 3, z, z + .08, M["negro"])
-    caja("base", x0 + 1, y1 - 52, x1 - 1, y1, z + .08, z + .10, M["machimbre"])
-    modulo(x0 + 1, y1 - 52, x1 - 1, y1 - 2, z + .08, z + .96, "sur", [(40, 0), (40, 0), (40, 3)], M["frente"])
-    blando(caja("tapa isla", x0, y0, x1, y1, z + .96, z + .996, M["roble"]), .004)
+        for b in (y1 - 45, y1 - 8): cilindro("rueda", a, b, 2.5, z, z + .055, M["negro"])
+    caja("base", x0 + 1, y1 - 52, x1 - 1, y1 - 2, z + .055, z + .08, M["negro"])
+    modulo(x0 + 1, y1 - 52, x1 - 1, y1 - 2, z, zm, "sur", [(40, 0), (40, 0), (40, 3)], M["frente"], False)
+    caja("tapa isla", x0, y0, x1, y1, zm, zm + .03, M["granito"])
     for x in (x0 + 32, x0 + 88):                         # banquetas
-        cilindro("banqueta", x, y0 + 2, 17, z + .69, z + .73, M["roble"], n=32)
+        cilindro("banqueta", x, y0 + 2, 17, z + .60, z + .64, M["roble"], n=32)
         for a in (-11, 11):
-            for b in (-11, 11): caja("pata", x + a - 1, y0 + 2 + b - 1, x + a + 1, y0 + 2 + b + 1, z, z + .69, M["hierro"])
+            for b in (-11, 11): caja("pata", x + a - 1, y0 + 2 + b - 1, x + a + 1, y0 + 2 + b + 1, z, z + .60, M["hierro"])
+    if not SIN_VITRINA: vitrina(*ov("Vitrina").bounds, z)      # en la vista de frente queda de espaldas, tapando la cámara
+
+
+def vitrina(x0, y0, x1, y1, z, alto=1.90):
+    """Mueble alto blanco con dos puertas de madera y vidrio, patas inclinadas; mira al fondo (norte)."""
+    b, R, F = z + .15, M["roble"], M["frente"]
+    for a, c in ((x0, x0 + 2), (x1 - 2, x1)): caja("lateral", a, y0 + 2.2, c, y1, b, z + alto, F)
+    for c in (b, z + alto - .02): caja("tapa", x0 + 2, y0 + 2.2, x1 - 2, y1, c, c + .02, F)
+    caja("fondo", x0 + 2, y1 - 1, x1 - 2, y1, b + .02, z + alto - .02, F)
+    h = (alto - .19) / 5
+    estantes = [b + .02 + h * i for i in range(5)]
+    for c in estantes[1:]: caja("estante", x0 + 2, y0 + 5, x1 - 2, y1 - 1, c - .018, c, F)
+    m, c0, c1 = (x0 + x1) / 2, b + .005, z + alto - .005
+    for u0, u1, t in ((x0 + .4, m - .15, m - 4.2), (m + .15, x1 - .4, m + 2.2)):
+        for a in (u0, u1 - 6): caja("puerta", a, y0, a + 6, y0 + 2, c0, c1, R)
+        for c in (c0, c1 - .06): caja("puerta", u0 + 6, y0, u1 - 6, y0 + 2, c, c + .06, R)
+        caja("vidrio vitrina", u0 + 6, y0 + .8, u1 - 6, y0 + 1.2, c0 + .06, c1 - .06, M["vidrio"])
+        caja("tirador", t, y0 - 2, t + 2, y0, z + .95, z + 1.09, R)
+    for a, sx in ((x0 + 5, -1), (x1 - 5, 1)):
+        for c, sy in ((y0 + 7, -1), (y1 - 5, 1)): tubos("pata", [[(a + sx * 3, c + sy * 2, z), (a, c, b)]], .016, R, 3)
+    for i, dx, rad, al, mat in ((1, 16, 5, .16, "loza"), (1, 27, 4, .10, "rollo"), (2, 50, 7, .07, "loza"), (3, 18, 6, .13, "azul"),
+                                (3, 52, 4, .20, "loza"), (4, 24, 7, .09, "loza"), (0, 20, 8, .12, "loza")):      # vajilla: ambientación
+        cilindro("vajilla", x0 + dx, (y0 + y1) / 2 + 3, rad, estantes[i], estantes[i] + al, M[mat], rad * .75, 28)
+    for i, dx in ((2, 14), (0, 46)):
+        for k in range(3): caja("libro", x0 + dx, y0 + 12, x0 + dx + 19 - k, y0 + 27, estantes[i] + k * .03, estantes[i] + k * .03 + .027, M[("azul", "frente", "tela")[k]])
 
 
 def dormitorio():
@@ -926,7 +952,9 @@ VISTAS = {  # cámara y objetivo en cm del plano + altura en m; sol: azimut desd
                               luces=[(470, 1330, 3.6, 80), (470, 960, 3.3, 60), (735, 1080, 1.6, 5, (1, .10, .55)), (735, 1185, .85, 3, (1, .16, .05))]),
     "altillo":           dict(proyecto="pasillo-pa", cam=(42, 965, 3.95), mira=(262, 1330, 3.95), lente=17, sol=(25, 50), exp=.7,
                               luces=[(470, 1330, 3.6, 60), (150, 1050, 4.4, 45)]),
-    "cocina":            dict(proyecto="cocina-muebles", cam=(852, 1360, 1.5), mira=(852, 700), recorte=3.64, lente=36.8, shift=-.03, sol=(20, 42), exp=.6,
+    "cocina":            dict(proyecto="cocina-muebles", cam=(852, 1360, 1.5), mira=(852, 700), recorte=3.64, sin_vitrina=True, lente=36.8, shift=-.03, sol=(20, 42), exp=.6,
+                              luces=[(800, 880, 2.6, 45), (960, 850, 2.6, 45)]),
+    "cocina-vitrina":    dict(proyecto="cocina-muebles", cam=(832, 782, 1.62), mira=(930, 1000, 1.05), lente=18, sol=(330, 42), exp=.6,
                               luces=[(800, 880, 2.6, 45), (960, 850, 2.6, 45)]),
     "cocina-planta":     dict(proyecto="cocina-muebles", cam=(876, 1030, 7.8), mira=(876, 852, .4), lente=46, sol=(300, 62), exp=.35),
     "dormitorio":        dict(proyecto="dormitorio-tarima", cam=(300, 985, 4.4), mira=(1000, 985), recorte=4.22, lente=51, shift=-.155, shift_x=-.45, aspecto=.72, sol=(-30, 40), exp=.6,
@@ -1038,7 +1066,8 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     crear_materiales()
     if a.vista == "web": return exportar_web()
-    global PROYECTO
+    global PROYECTO, SIN_VITRINA
+    SIN_VITRINA = "sin_vitrina" in VISTAS[a.vista]
     PROYECTO = VISTAS[a.vista].get("proyecto")
     exterior(a.vista)
     solo_pb = {"corte-pb": 1.55, "cocina-planta": 2.2}

@@ -89,7 +89,7 @@ El plano se dibuja así: los muros salen del PDF y todo lo demás (puertas, vent
 pip install bpy shapely
 python3 tools/render_blender.py frente                            # o patio, aerea, comedor, corte-pb, corte-pa
 python3 tools/render_blender.py patio --ancho 640 --muestras 12   # prueba rápida
-python3 tools/render_blender.py cocina                            # proyectos: pasillo, pasillo-arriba, pasillo-red, pasillo-tv, altillo, cocina, cocina-planta, dormitorio, dormitorio-planta
+python3 tools/render_blender.py cocina                            # proyectos: pasillo, pasillo-arriba, pasillo-red, pasillo-tv, altillo, cocina, cocina-vitrina, cocina-planta, dormitorio, dormitorio-planta
 ```
 
 La página `3d.html` (botón **3D** de la web) muestra el mismo modelo en el navegador: se gira, se corta por planta y se recorre por dentro. Lee `data/modelo3d.json`, que **no se actualiza solo**: después de cambiar el plano hay que regenerarlo.

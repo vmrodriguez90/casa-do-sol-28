@@ -868,7 +868,11 @@
       "imagenes": [
         {
           "archivo": "renders/cocina.jpg",
-          "texto": "Bajo mesadas blancos con el granito actual, heladera al fondo e isla con ruedas."
+          "texto": "Bajo mesadas blancos con el granito actual, heladera al fondo e isla con ruedas y tapa de granito, a la misma altura que la mesada."
+        },
+        {
+          "archivo": "renders/cocina-vitrina.jpg",
+          "texto": "Hacia el lavadero: la vitrina donde estaba la heladera. La vajilla y las banquetas son ambientación."
         },
         {
           "archivo": "renders/cocina-planta.jpg",
@@ -878,8 +882,8 @@
       "estado": "idea",
       "prioridad": "media",
       "fase": null,
-      "version": "Anteproyecto v1, 15/12/2026 (precios de kappesberg.ar del 15/12/2026)",
-      "descripcion": "Cambiar los muebles bajo mesada de la L por módulos estándar Kappesberg (línea MDF) y volver a poner arriba el mismo granito. En la medianera van 2 piezas grandes: el esquinero de 98 y un bajo mesada de 120; en el fondo, uno de 80 bajo la pileta. La barra y la mesa empotrada se reemplazan por una isla de 120 × 80 cm con ruedas, que se usa como mesa y se acerca a las mesadas para trabajar. La heladera pasa a la pared del fondo, donde hoy toca la barra. El mueble del horno se mantiene.",
+      "version": "Anteproyecto v2, 29/12/2026: isla de granito a la altura de la mesada y vitrina (precios del 15/12/2026, sin esos cambios)",
+      "descripcion": "Cambiar los muebles bajo mesada de la L por módulos estándar Kappesberg (línea MDF) y volver a poner arriba el mismo granito. En la medianera van 2 piezas grandes: el esquinero de 98 y un bajo mesada de 120; en el fondo, uno de 80 bajo la pileta. La barra y la mesa empotrada se reemplazan por una isla de 120 × 80 cm con ruedas y tapa de granito, a la misma altura que la mesada, que se usa como mesa y se acerca a las mesadas para trabajar. La heladera pasa a la pared del fondo, donde hoy toca la barra, y en su lugar va un mueble alto con dos puertas de vidrio. El mueble del horno se mantiene.",
       "aviso": "Confirmado el 15/12/2026: la mesada de la bacha (164 cm) cubre el rincón y la del anafe (167 cm) arranca en su frente. Antes de comprar falta medir el borde del anafe (101 a 119 cm de la pared del fondo) y el centro de la bacha (30 a 70 cm de la punta, lado barra).",
       "ambientes": [
         "cocina"
@@ -911,7 +915,11 @@
         ],
         [
           "Isla",
-          "120 × 80 cm: módulo de 120 × 52 + 28 cm de voladizo para 2 banquetas. Con ruedas, ~1,00 m de alto"
+          "120 × 80 cm: módulo de 120 × 52 + 28 cm de voladizo para 2 banquetas. Tapa de granito a ~91 cm, la misma altura que la mesada. Con ruedas de 50 mm en lugar del zócalo"
+        ],
+        [
+          "Vitrina",
+          "73 cm de ancho (lo que mide ese tramo de pared) × 38 de fondo × ~1,90 m de alto. Blanca, con 2 puertas de madera y vidrio y patas de madera"
         ],
         [
           "Circulación",
@@ -990,7 +998,7 @@
         {
           "id": "c-c2",
           "grupo": "Compra",
-          "titulo": "Comprar 4 ruedas giratorias con freno (75 mm, 50 kg o más cada una) y la placa de fenólico para la base de la isla",
+          "titulo": "Comprar 4 ruedas giratorias con freno (50 mm, 75 kg o más cada una) y la placa de fenólico para la base de la isla",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -998,7 +1006,7 @@
         {
           "id": "c-c3",
           "grupo": "Compra",
-          "titulo": "Decidir la tapa de la isla: reusar la de la mesa (120 × 80) si sale entera, o hacer una nueva",
+          "titulo": "Pedir precio de la tapa de granito de la isla (120 × 80) y de la vitrina (73 cm de ancho)",
           "estado": "pendiente",
           "responsable": null,
           "fecha": null
@@ -1211,7 +1219,7 @@
         },
         {
           "rubro": "Isla",
-          "producto": "Rueda giratoria con freno 75 mm (50 kg o más)",
+          "producto": "Rueda giratoria con freno 50 mm (75 kg o más, por el granito)",
           "para": "Debajo de la base de la isla",
           "cantidad": "4 u",
           "unitario": null,
@@ -1220,12 +1228,21 @@
         },
         {
           "rubro": "Isla",
-          "producto": "Tapa 120 × 80 cm (melamina 36 mm con canto, o madera)",
+          "producto": "Tapa de granito 120 × 80 cm (igual o parecido al de la mesada)",
           "para": "Superficie de la isla con voladizo de 28 cm para sentarse",
           "cantidad": "1 u",
           "unitario": null,
           "subtotal": null,
-          "proveedor": "Carpintero (o reusar la tapa de la mesa)"
+          "proveedor": "Marmolería"
+        },
+        {
+          "rubro": "Vitrina",
+          "producto": "Mueble alto con 2 puertas de madera y vidrio, ~73 × 38 × 190 cm",
+          "para": "Donde estaba la heladera vieja",
+          "cantidad": "1 u",
+          "unitario": null,
+          "subtotal": null,
+          "proveedor": "A definir (mueblería o carpintero)"
         }
       ],
       "notas": [
@@ -1236,13 +1253,15 @@
         "Alternativas más baratas: línea Elara (MDP canela y negro), con la misma distribución, y la misma L Elara con una isla comprada hecha, que es la más barata de todas. Sus presupuestos están abajo, en «Alternativa: …»; no suman al total.",
         "El especiero extraíble de 20 cm y el cajonero de 60 solo vienen en Nogal. Si se elige ese color, el relleno de 25 junto a la pileta puede ser el especiero ($ 109.000).",
         "Kappesberg no vende islas ni muebles con ruedas: la isla se arma con el bajo mesada de 120 sobre una base de fenólico con 4 ruedas con freno, y una tapa más grande que el mueble para poder sentarse de un lado.",
-        "Con ruedas la isla queda en ~1,00 m (88 del módulo + base + ruedas + tapa): altura de barra, con banquetas de asiento a 70–75 cm. Para dejarla a ~91 cm como la mesada, ruedas de 50 mm y que el carpintero recorte el zócalo, o usar el módulo Elara, que viene con patas.",
+        "La isla queda a la altura de la mesada (~91 cm) con ruedas de 50 mm escondidas en lugar del zócalo, que recorta el carpintero, o con el módulo Elara, que viene con patas. Banquetas de asiento a 60–65 cm.",
+        "La tapa de granito de 120 × 80 pesa entre 50 y 80 kg según el espesor. Hace falta reforzar la base, ruedas de más carga y ménsulas de hierro para el voladizo de 28 cm.",
         "El granito se levanta y se vuelve a poner arriba de los muebles nuevos: la altura la da el mueble (88 cm + granito). Por eso entran el marmolero y el gasista.",
         "El plano se corrigió con las medidas del 15/12/2026: mesadas, anafe, mueble del horno, barra y mesa. La posición de la bacha es aproximada.",
         "Con las aberturas corregidas el 22/12/2026 (ventana 35 cm más a la derecha, puerta-ventana 22,5 cm más a la izquierda), la heladera entra justo entre las dos: la puerta-ventana termina ~1,5 cm antes y la ventana empieza ~1 cm después. Medir ese tramo de pared antes de comprarla.",
         "Precios de kappesberg.ar del 15/12/2026, ya con el descuento de la web (~55 % sobre el precio de lista), que cambia seguido. Envío gratis a CABA y Provincia de Buenos Aires. El armado no está incluido.",
         "La mano de obra es estimada: pedir 2 o 3 presupuestos.",
-        "El hueco que deja la heladera vieja (contra el lavadero) queda libre: sirve para estacionar la isla o, más adelante, para una despensa alta."
+        "Donde estaba la heladera vieja (contra el lavadero) va la vitrina. Ese tramo de pared mide 73 cm: un mueble más ancho sobresaldría sobre el paso. Conviene atornillarla a la pared, porque es alta y poco profunda.",
+        "Falta cotizar la vitrina y la tapa de granito de la isla: el presupuesto todavía incluye una tapa común."
       ],
       "overlay": [
         {
@@ -1522,6 +1541,35 @@
               926
             ]
           ]
+        },
+        {
+          "nivel": "pb",
+          "tipo": "poligono",
+          "estilo": "nuevo",
+          "puntos": [
+            [
+              912,
+              962
+            ],
+            [
+              985,
+              962
+            ],
+            [
+              985,
+              1000
+            ],
+            [
+              912,
+              1000
+            ]
+          ],
+          "etiqueta": "Vitrina",
+          "etiqueta_en": [
+            948,
+            985
+          ],
+          "etiqueta_tam": 13
         },
         {
           "nivel": "pb",
