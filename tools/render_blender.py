@@ -579,6 +579,7 @@ def equipamiento(nivel):
             alto = .82 if "bano" in m["id"] else .88
             c(.08, alto, "mueble", 1); c(alto, alto + .03, "granito")
         elif t == "barra": c(0, 1.0, "mueble", 2); c(1.0, 1.03, "granito")
+        elif t == "mesa" and "sillas" in m: mesa_comedor(*r, piso, m["sillas"])
         elif t == "mesa":
             c(.72, .76, "madera")
             for a in (r[0] + 3, r[2] - 8):
@@ -639,6 +640,19 @@ def blando(o, radio, seg=4):
     b = o.modifiers.new("b", "BEVEL"); b.width = radio; b.segments = seg; b.limit_method = "ANGLE"
     o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
     return o
+
+
+def mesa_comedor(x0, y0, x1, y1, z, sillas):
+    """Mesa con sillas; cada silla es [x, y, dx, dy]: centro del asiento y hacia dónde queda el respaldo."""
+    blando(caja("mesa", x0, y0, x1, y1, z + .72, z + .76, M["roble"]), .006)
+    for x in (x0 + 7, x1 - 14):
+        for y in (y0 + 7, y1 - 14): caja("pata", x, y, x + 7, y + 7, z, z + .72, M["roble"])
+    for a, b, dx, dy in sillas:
+        blando(caja("asiento", a - 20, b - 20, a + 20, b + 20, z + .43, z + .47, M["tela"]), .012)
+        (u0, u1), (v0, v1) = [(d * 18, d * 21) if d else (-20, 20) for d in (dx, dy)]
+        blando(caja("respaldo", a + u0, b + v0, a + u1, b + v1, z + .55, z + .85, M["tela"]), .012)
+        for u in (-18, 16):
+            for v in (-18, 16): caja("pata", a + u, b + v, a + u + 2, b + v + 2, z, z + (.85 if u * dx + v * dy > 0 else .43), M["hierro"])
 
 
 def sillon(a0, b0, a1, b1, z, mira):
@@ -738,18 +752,6 @@ def pasillo():
         for i in range(1, n):
             x = desde + i * (650 - desde) / n
             caja("barrote", x - 1, y - 1, x + 1, y + 1, z + .12, z + .96, h)
-    # mesa y sillas: ambientación, no son parte del proyecto
-    X, Y, z = 478, 925, PISO_PB
-    caja("mesa", X - 45, Y - 80, X + 45, Y + 80, z + .72, z + .76, M["roble"])
-    for a in (-38, 32):
-        for b in (-73, 67): caja("pata", X + a, Y + b, X + a + 6, Y + b + 6, z, z + .72, M["roble"])
-    for lado in (-1, 1):
-        for d in (-48, 0, 48):
-            a, b = X + lado * 62, Y + d
-            blando(caja("asiento", a - 20, b - 20, a + 20, b + 20, z + .43, z + .47, M["tela"]), .012)
-            blando(caja("respaldo", a + lado * 18, b - 20, a + lado * 21, b + 20, z + .55, z + .85, M["tela"]), .012)
-            for u in (-18, 16):
-                for w in (-18, 16): caja("pata", a + u, b + w, a + u + 2, b + w + 2, z, z + (.85 if u * lado > 0 else .43), h)
 
 
 def modulo(x0, y0, x1, y1, z0, z1, mira, frentes, mat):

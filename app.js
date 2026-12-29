@@ -562,6 +562,7 @@
         }
         continue;
       }
+      for (const [sx, sy] of m.sillas || []) el("rect", { x: sx - 20, y: sy - 20, width: 40, height: 40, rx: 5, class: "eq-cuerpo" }, grupo);
       const [x, y, w, h] = m.rect;
       el("rect", { x, y, width: w, height: h, rx: m.tipo === "bacha" ? 6 : m.tipo === "banera" ? 8 : 2, class: "eq-cuerpo" }, grupo);
       if (m.tipo === "ducha-panel") {

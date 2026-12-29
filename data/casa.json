@@ -1435,13 +1435,64 @@
       "fijo": false
     },
     {
+      "id": "mesa-comedor",
+      "nivel": "pb",
+      "tipo": "mesa",
+      "nombre": "Mesa del comedor, 1,50 × 1,20 m, con 6 sillas",
+      "rect": [
+        388,
+        902,
+        150,
+        120
+      ],
+      "fijo": false,
+      "sillas": [
+        [
+          425,
+          885,
+          0,
+          -1
+        ],
+        [
+          501,
+          885,
+          0,
+          -1
+        ],
+        [
+          425,
+          1039,
+          0,
+          1
+        ],
+        [
+          501,
+          1039,
+          0,
+          1
+        ],
+        [
+          371,
+          962,
+          -1,
+          0
+        ],
+        [
+          555,
+          962,
+          1,
+          0
+        ]
+      ]
+    },
+    {
       "id": "sillon-comedor",
       "nivel": "pb",
       "tipo": "sillon",
-      "nombre": "Sillón de 5 cuerpos en L, 3,00 × 2,00 m (medidas estimadas)",
+      "nombre": "Sillón de 5 cuerpos en L, 3,00 × 2,00 m (medidas estimadas), a 20 cm de las sillas",
       "rect": [
         380,
-        1040,
+        1080,
         200,
         300
       ],
@@ -1449,27 +1500,27 @@
       "poligono": [
         [
           380,
-          1040
+          1080
         ],
         [
           580,
-          1040
+          1080
         ],
         [
           580,
-          1130
+          1170
         ],
         [
           470,
-          1130
+          1170
         ],
         [
           470,
-          1340
+          1380
         ],
         [
           380,
-          1340
+          1380
         ]
       ]
     }
