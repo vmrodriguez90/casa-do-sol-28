@@ -1,0 +1,629 @@
+#!/usr/bin/env python3
+"""Arma la casa en 3D con Blender a partir de data/casa.json y planos/*.svg y la renderiza.
+
+    pip install bpy shapely          # Blender como módulo de Python (Python 3.13)
+    python3 tools/render_blender.py frente --salida renders
+    python3 tools/render_blender.py patio --ancho 640 --muestras 16   # prueba rápida
+
+Vistas: frente, patio, aerea, corte-pb, corte-pa.  Con --blend guarda también el .blend.
+Lo que NO está en los datos (alturas de aberturas, altura de PA, colores) son los supuestos de abajo.
+"""
+import argparse, json, math, random, re, sys
+from pathlib import Path
+import bpy
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
+from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
+
+RAIZ = Path(__file__).resolve().parent.parent
+CASA = json.loads((RAIZ / "data/casa.json").read_text())
+
+# ---------- supuestos (m) ----------
+PISO_PB, PISO_ENT, PISO_PA = 0.10, 2.45, 2.85   # cotas de casa.json
+LOSA = 0.20                 # espesor de losa de PA
+CUMBRERA_PB = 5.00          # sale de "altura libre arriba ~2,45 en el centro" del proyecto pasillo-pa
+TECHO_PA_BAJO = 2.55        # altura sobre el piso de PA en la medianera (sin medir)
+QUINCHO_ALTO = 3.30         # techo del quincho contra la medianera (sin medir)
+DINTEL, ANTEPECHO, ANTEPECHO_COCINA = 2.05, 0.90, 1.05   # sobre el piso (sin medir)
+CARGA = 0.20                # muro medianero por encima del techo
+
+
+def techo_pb(x, y): return CUMBRERA_PB - 0.30 * abs(y - 1151) / 100
+def techo_pa(x, y): return PISO_PA + TECHO_PA_BAJO + 0.15 * (242 - abs(x - 858)) / 100
+def techo_q(x, y): return QUINCHO_ALTO - 0.15 * (x - 15) / 100
+
+
+# ---------- materiales ----------
+def material(nombre, color, rug=0.6, metal=0.0, ruido=0.0, escala=6, bump=0.0, placas=None, vidrio=False, trans=0.0):
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    b = n["Principled BSDF"]
+    col = (*color, 1)
+    b.inputs["Base Color"].default_value = col
+    b.inputs["Roughness"].default_value = rug
+    b.inputs["Metallic"].default_value = metal
+    if vidrio:   # refleja según el ángulo y deja pasar la luz sin cáusticas
+        out = n["Material Output"]
+        t, g, mx, f = (n.new("ShaderNode" + k) for k in ("BsdfTransparent", "BsdfGlossy", "MixShader", "LayerWeight"))
+        t.inputs[0].default_value = col
+        g.inputs["Roughness"].default_value = 0.02
+        f.inputs["Blend"].default_value = 0.25
+        l.new(f.outputs["Fresnel"], mx.inputs[0]); l.new(t.outputs[0], mx.inputs[1]); l.new(g.outputs[0], mx.inputs[2])
+        l.new(mx.outputs[0], out.inputs["Surface"])
+        return m
+    if trans:
+        b.inputs["Subsurface Weight"].default_value = trans
+    if not (ruido or bump or placas):
+        return m
+    tc = n.new("ShaderNodeTexCoord")
+    ult = None
+    if placas:
+        w, h, desf = placas
+        br = n.new("ShaderNodeTexBrick")
+        br.offset = desf
+        for k, v in (("Scale", 1), ("Brick Width", w), ("Row Height", h), ("Mortar Size", 0.004), ("Mortar Smooth", 0.1)):
+            br.inputs[k].default_value = v
+        br.inputs["Color1"].default_value = col
+        br.inputs["Color2"].default_value = (*[c * 0.86 for c in color], 1)
+        br.inputs["Mortar"].default_value = (*[c * 0.5 for c in color], 1)
+        l.new(tc.outputs["Object"], br.inputs["Vector"])
+        ult = br.outputs["Color"]
+    if ruido or bump:
+        nz = n.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = escala
+        nz.inputs["Detail"].default_value = 6
+        l.new(tc.outputs["Object"], nz.inputs["Vector"])
+        if ruido:
+            hs = n.new("ShaderNodeHueSaturation")
+            hs.inputs["Color"].default_value = col
+            if ult: l.new(ult, hs.inputs["Color"])
+            mr = n.new("ShaderNodeMapRange")
+            mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.3, 0.7
+            mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 1 - ruido, 1 + ruido
+            l.new(nz.outputs[0], mr.inputs["Value"]); l.new(mr.outputs[0], hs.inputs["Value"])
+            ult = hs.outputs[0]
+        if bump:
+            bp = n.new("ShaderNodeBump")
+            bp.inputs["Strength"].default_value = bump
+            bp.inputs["Distance"].default_value = 0.01
+            l.new(nz.outputs[0], bp.inputs["Height"]); l.new(bp.outputs[0], b.inputs["Normal"])
+    if ult: l.new(ult, b.inputs["Base Color"])
+    return m
+
+
+def crear_materiales():
+    global M
+    M = dict(
+        muro=material("Revoque", (.80, .77, .71), .9, ruido=.04, escala=3, bump=.15),
+        corte=material("Corte", (.07, .07, .08), .9),
+        chapa=material("Chapa prepintada", (.13, .14, .15), .38, .3),
+        madera=material("Madera", (.36, .19, .09), .5, ruido=.15, escala=9),
+        machimbre=material("Machimbre", (.50, .30, .15), .55, placas=(2.4, .10, .5)),
+        parquet=material("Piso de madera", (.42, .26, .14), .4, placas=(1.2, .14, .5)),
+        ceramica=material("Piso cerámico", (.62, .58, .52), .3, placas=(.60, .60, 0)),
+        bano=material("Piso baño", (.40, .43, .45), .25, placas=(.30, .30, 0)),
+        cemento=material("Cemento", (.42, .41, .39), .85, ruido=.1, escala=2, bump=.2),
+        vereda=material("Vereda 46x46", (.46, .42, .37), .8, placas=(.46, .46, 0), ruido=.08, escala=2),
+        vecino=material("Vecino (esquemático)", (.45, .45, .45), .95),
+        asfalto=material("Asfalto", (.075, .075, .08), .9, ruido=.15, escala=30, bump=.4),
+        tierra=material("Césped base", (.09, .12, .035), 1, ruido=.35, escala=1.5),
+        pasto=material("Pasto", (.17, .24, .06), .7, ruido=.3, escala=2),
+        hoja=material("Hojas de tilo", (.10, .22, .035), .6, ruido=.35, escala=3),
+        tronco=material("Tronco", (.13, .09, .06), .95, bump=.8, escala=25),
+        alu=material("Aluminio", (.045, .045, .05), .4, .5),
+        hierro=material("Reja", (.03, .03, .033), .45, .5),
+        vidrio=material("Vidrio", (.86, .92, .91), vidrio=True),
+        mueble=material("Melamina", (.70, .68, .64), .45),
+        granito=material("Granito", (.10, .10, .11), .15, ruido=.5, escala=120),
+        acero=material("Acero", (.55, .55, .56), .25, 1),
+        loza=material("Loza", (.85, .85, .84), .1),
+        ladrillo=material("Ladrillo", (.42, .17, .10), .85, ruido=.2, escala=12),
+        negro=material("Vidrio negro", (.01, .01, .012), .08),
+    )
+
+
+# ---------- geometría: entra en cm del plano, sale en m de Blender (x → este, −y → norte) ----------
+CORTE = None    # altura de corte activa
+
+
+def P(x, y, z): return (x / 100, -y / 100, z)
+
+
+def malla(nombre, verts, caras, mat, idx=None, suave=False):
+    me = bpy.data.meshes.new(nombre)
+    me.from_pydata(verts, [], caras)
+    for m in (mat if isinstance(mat, list) else [mat]): me.materials.append(m)
+    if idx: me.polygons.foreach_set("material_index", idx)
+    if suave: me.polygons.foreach_set("use_smooth", [True] * len(caras))
+    me.update()
+    o = bpy.data.objects.new(nombre, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def prisma(nombre, pol, z0, z1, mat, quiebres=()):
+    """Extruye un polígono; z0/z1 pueden ser funciones (techos inclinados). quiebres: ('x'|'y', valor)."""
+    if pol.is_empty: return
+    piezas = [pol]
+    for eje, v in quiebres:
+        G = 1e5
+        a, b = (box(-G, -G, v, G), box(v, -G, G, G)) if eje == "x" else (box(-G, -G, G, v), box(-G, v, G, G))
+        piezas = [p.intersection(q) for p in piezas for q in (a, b)]
+    f0 = z0 if callable(z0) else (lambda x, y: z0)
+    f1 = z1 if callable(z1) else (lambda x, y: z1)
+    V, F, I = [], [], []
+    for pz in piezas:
+        for g in getattr(pz, "geoms", [pz]):
+            if g.geom_type != "Polygon" or g.area < 0.5: continue
+            anillos = [list(r.coords)[:-1] for r in (g.exterior, *g.interiors)]
+            pts = [p for r in anillos for p in r]
+            zs = [(f0(*p), f1(*p)) for p in pts]
+            cortada = False
+            if CORTE is not None:
+                if min(a for a, _ in zs) >= CORTE: continue
+                cortada = mat is M["muro"] and max(b for _, b in zs) > CORTE   # solo los muros van en negro
+                zs = [(a, min(b, CORTE)) for a, b in zs]
+            k, n = len(V), len(pts)
+            V += [P(*p, a) for p, (a, _) in zip(pts, zs)] + [P(*p, b) for p, (_, b) in zip(pts, zs)]
+            for t in tessellate_polygon([[Vector((x, -y, 0)) for x, y in r] for r in anillos]):
+                (ax, ay), (bx, by), (cx, cy) = (pts[i] for i in t)
+                if (bx - ax) * -(cy - ay) + (by - ay) * (cx - ax) < 0: t = t[::-1]
+                F += [[k + n + i for i in t], [k + i for i in t[::-1]]]; I += [1 if cortada else 0, 0]
+            j = 0
+            for r in anillos:
+                m = len(r)
+                ar = sum(r[i][0] * -r[(i + 1) % m][1] + r[(i + 1) % m][0] * r[i][1] for i in range(m))
+                for i in range(m):
+                    a, b = k + j + i, k + j + (i + 1) % m
+                    F.append([a, b, b + n, a + n] if (ar > 0) == (r is anillos[0]) else [b, a, a + n, b + n]); I.append(0)
+                j += m
+    if V: return malla(nombre, V, F, [mat, M["corte"]], I)
+
+
+def caja(nombre, x0, y0, x1, y1, z0, z1, mat):
+    return prisma(nombre, box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)), z0, z1, mat)
+
+
+def barra(nombre, a, b, ancho, z0, z1, mat):
+    """Caja a lo largo del segmento a→b (cm), con espesor 'ancho'."""
+    from shapely.geometry import LineString
+    return prisma(nombre, LineString([a, b]).buffer(ancho / 2, cap_style="flat"), z0, z1, mat)
+
+
+def cilindro(nombre, x, y, r, z0, z1, mat, r2=None, n=20):
+    c = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+    r2 = r if r2 is None else r2
+    V = [P(x + r * a, y - r * b, z0) for a, b in c] + [P(x + r2 * a, y - r2 * b, z1) for a, b in c]
+    return malla(nombre, V, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + [list(range(n, 2 * n))], mat)
+
+
+def chapa(nombre, u0, u1, vs, z, eje):
+    """Chapa trapezoidal: nervios cada 25 cm a lo largo de la pendiente (v)."""
+    perfil, u = [], u0
+    while u < u1:
+        for d, h in ((0, 0), (15, 0), (17.5, .035), (22.5, .035)):
+            if u + d < u1: perfil.append((u + d, h))
+        u += 25
+    perfil.append((u1, 0))
+    V, F, m = [], [], len(perfil)
+    for v in vs:
+        for u, h in perfil:
+            x, y = (u, v) if eje == "y" else (v, u)
+            V.append(P(x, y, z(x, y) + h))
+    for s in range(len(vs) - 1):
+        for i in range(m - 1):
+            q = [s * m + i, (s + 1) * m + i, (s + 1) * m + i + 1, s * m + i + 1]
+            F.append(q if eje == "y" else q[::-1])
+    return malla(nombre, V, F, M["chapa"])
+
+
+# ---------- muros ----------
+def muros_svg(nivel, archivo):
+    txt = (RAIZ / "planos" / archivo).read_text()
+    bloque = re.search(r'<g id="muros".*?</g>', txt, re.S).group(0)
+    ps = []
+    for d in re.findall(r' d="([^"]*)"', bloque):
+        pts = [tuple(map(float, p)) for p in re.findall(r"(-?[\d.]+),(-?[\d.]+)", d)]
+        ps.append(Polygon(pts).buffer(0))
+    u = unary_union(ps).buffer(.3, join_style="mitre").buffer(-.3, join_style="mitre")
+    for c in CASA["correcciones"]:     # en orden: algunas quitan y otras agregan
+        if c["nivel"] != nivel: continue
+        x, y, w, h = c["rect"]
+        if c["tipo"] == "quitar-muro": u = u.difference(box(x, y, x + w, y + h))
+        if c["tipo"] == "agregar-muro": u = u.union(box(x, y, x + w, y + h))
+    return u.buffer(-1, join_style="mitre").buffer(1, join_style="mitre")   # sin láminas de milímetros
+
+
+QPB, QPA = [("y", 1151)], [("x", 858)]
+
+
+def muros_pb():
+    u = muros_svg("pb", "planta-baja.svg")
+    R = lambda *a: u.intersection(box(*a))
+    prisma("muro quincho", R(15, 15, 330, 685), 0, lambda x, y: techo_q(x, y) - .05, M["muro"])
+    prisma("medianera quincho", u.intersection(unary_union([box(-15, -15, 15, 685), box(-15, -15, 330, 15)])), 0,
+           lambda x, y: techo_q(15, y) + CARGA, M["muro"])
+    prisma("muro garage", R(-15, 685, 290, 1480), 0, PISO_ENT, M["muro"])
+    prisma("medianera frente", R(-15, 1480, 15, 1620), 0, lambda x, y: techo_pb(x, y) + CARGA, M["muro"])
+    tabique = unary_union([box(359, 1054, 376, 1391), box(290.5, 1054, 376, 1070.5)])
+    prisma("tabique escalera", u.intersection(tabique), 0, 2.70, M["muro"])
+    resto = u.intersection(box(290, 685, 650, 1480)).difference(tabique)
+    prisma("muro comedor", resto, 0, lambda x, y: techo_pb(x, y) - .05, M["muro"], QPB)
+    prisma("muro pb", R(650, 685, 1115, 1620), 0, PISO_PA - LOSA, M["muro"])
+
+
+def muros_ent():
+    u = muros_svg("ent", "entrepiso.svg")
+    prisma("medianera entrepiso", u.intersection(box(-15, 685, 15, 1480)), PISO_ENT, lambda x, y: techo_pb(x, y) + CARGA, M["muro"], QPB)
+    prisma("muro entrepiso", u.intersection(box(15, 685, 290, 1480)), PISO_ENT, lambda x, y: techo_pb(x, y) - .05, M["muro"], QPB)
+
+
+def muros_pa():
+    u = muros_svg("pa", "planta-alta.svg")
+    prisma("muro pa", u.intersection(box(650, 685, 1085, 1620)), PISO_PA - .04, lambda x, y: techo_pa(x, y) - .05, M["muro"], QPA)
+    prisma("medianera pa", u.intersection(box(1085, 685, 1115, 1620)), PISO_PA - .04, lambda x, y: techo_pa(1085, y) + CARGA, M["muro"])
+
+
+# ---------- aberturas ----------
+def ventana(a, piso):
+    (x0, y0), (x1, y1) = a["p1"], a["p2"]
+    e = a["espesor"] / 2
+    if a["espesor"] == 15: y0 += .5     # el eje está redondeado: el muro va de 685 a 700 (o de 805 a 820)
+    pv = a["id"].startswith("pv")
+    z0 = piso if pv else piso + (ANTEPECHO_COCINA if a["id"] == "v-cocina" else ANTEPECHO)
+    z1 = piso + DINTEL
+    if not pv:
+        caja("antepecho", x0, y0 - e, x1, y0 + e, piso - (.04 if a["nivel"] == "pa" else .1), z0, M["muro"])
+        fuera = -1 if y0 < 1000 else 1
+        caja("alféizar", x0 - 3, y0, x1 + 3, y0 + fuera * (e + 4), z0 - .03, z0 + .01, M["cemento"])
+    dintel(box(x0, y0 - e, x1, y0 + e), z1, a["nivel"])
+    m, al = 5, M["alu"]
+    caja("marco", x0, y0 - 5, x1, y0 + 5, z0, z0 + .05, al)
+    caja("marco", x0, y0 - 5, x1, y0 + 5, z1 - .05, z1, al)
+    xm = (x0 + x1) / 2
+    for h, (p, q, d) in enumerate(((x0, xm + 3, -2), (xm - 3, x1, 2))):
+        for x in (p, q - m): caja("hoja", x, y0 + d - 2, x + m, y0 + d + 2, z0 + .05, z1 - .05, al)
+        for z in (z0 + .05, z1 - .11): caja("hoja", p, y0 + d - 2, q, y0 + d + 2, z, z + .06, al)
+        caja("vidrio", p + m, y0 + d - .3, q - m, y0 + d + .3, z0 + .1, z1 - .1, M["vidrio"])
+
+
+def dintel(pol, z, nivel):
+    x, y = pol.centroid.x, pol.centroid.y
+    if nivel == "pa": prisma("dintel", pol, z, lambda x, y: techo_pa(x, y) - .05, M["muro"], QPA)
+    elif x > 645: prisma("dintel", pol, z, PISO_PA - LOSA, M["muro"])
+    elif x < 290: prisma("dintel", pol, z, PISO_ENT, M["muro"])
+    else: prisma("dintel", pol, z, lambda x, y: techo_pb(x, y) - .05, M["muro"], QPB)
+
+
+def aberturas(nivel):
+    piso = PISO_PA if nivel == "pa" else PISO_PB
+    ext = {"pb": muros_svg("pb", "planta-baja.svg"), "pa": muros_svg("pa", "planta-alta.svg")}[nivel]
+    for a in CASA["aberturas"]:
+        if a["nivel"] != nivel: continue
+        if a["tipo"] == "ventana": ventana(a, piso); continue
+        (x0, y0), (x1, y1) = a["linea"]
+        z1 = piso + DINTEL
+        esp = {"porton": 20, "puerta-plegadiza": 15, "puerta-vaiven": 20}.get(a["tipo"], 15 if a["id"] == "puerta-entrada" else 10)
+        from shapely.geometry import LineString
+        L = math.hypot(x1 - x0, y1 - y0)
+        ex, ey = (x1 - x0) / L * 5, (y1 - y0) / L * 5
+        vano = LineString([(x0 - ex, y0 - ey), (x1 + ex, y1 + ey)]).buffer(esp / 2, cap_style="flat").difference(ext.buffer(.2))
+        dintel(vano, z1, nivel)
+        if a["tipo"] == "porton":
+            for i in range(14):
+                z = piso - .05 + i * (DINTEL + .05) / 14
+                caja("portón", x0, y0 - 3, x1, y0 + 3 - (i % 2) * .8, z, z + (DINTEL + .05) / 14 - .008, M["madera"])
+        elif a["tipo"] == "puerta-plegadiza":
+            for i in range(a["modulos"]):
+                p = x0 + i * (x1 - x0) / 4
+                w = (x1 - x0) / 4
+                for x in (p, p + w - 7): caja("módulo", x, y0 - 2, x + 6, y0 + 2, piso, z1, M["alu"])
+                for z in (piso, z1 - .08): caja("módulo", p, y0 - 2, p + w - 1, y0 + 2, z, z + .08, M["alu"])
+                caja("vidrio", p + 6, y0 - .3, p + w - 7, y0 + .3, piso + .08, z1 - .08, M["vidrio"])
+        else:
+            barra("puerta", (x0, y0), (x1, y1), 4.5, piso + .01, z1, M["madera"])
+
+
+# ---------- losas, escaleras, techos ----------
+def pisos(nivel):
+    for a in CASA["ambientes"]:
+        if a["nivel"] != nivel or not a.get("cota_piso"): continue
+        z = float(a["cota_piso"])
+        m = "bano" if "bano" in a["id"] else "parquet" if nivel != "pb" or a["id"] == "estar" else \
+            "cemento" if a["id"] in ("garage", "quincho") else "ceramica"
+        pol = Polygon(a["poligono"]).buffer(5, join_style="mitre")
+        if nivel == "pa": pol = pol.difference(HUECO)
+        prisma("piso " + a["nombre"], pol, z - .04, z, M[m])
+
+
+HUECO = unary_union([box(665, 1010, 765, 1320), box(765, 1010, 790, 1100)])
+
+
+def losa_pa():
+    prisma("losa", box(650, 685, 1115, 1620).difference(HUECO), PISO_PA - LOSA, PISO_PA - .04, M["muro"])
+    for x0, y0, x1, y1 in ((765, 1100, 769, 1320),):       # baranda del hueco
+        caja("baranda", x0, y0, x1, y1, PISO_PA + .92, PISO_PA + .96, M["madera"])
+        for y in range(y0, y1 + 1, 11): caja("baranda", x0 + 1, y, x0 + 2.5, y + 1.5, PISO_PA, PISO_PA + .92, M["hierro"])
+
+
+def escaleras():
+    e1, e2 = CASA["escaleras"]
+    # madera: 12 pedadas + descanso
+    n, r = e1["pedadas"], (PISO_ENT - PISO_PB) / (e1["pedadas"] + 1)
+    p = (e1["y_inicio"] - e1["y_fin"]) / n
+    for i in range(n):
+        y, z = e1["y_inicio"] - i * p, PISO_PB + (i + 1) * r
+        caja("escalón", e1["x0"], y, e1["x1"], y - p - 2, z - .04, z, M["madera"])
+    for x in (e1["x0"] + 1, e1["x1"] - 6):                 # zancas
+        prisma("zanca", box(x, e1["y_fin"], x + 5, e1["y_inicio"]),
+               lambda x, y: max(PISO_PB, PISO_PB + (e1["y_inicio"] - y) / p * r - .18),
+               lambda x, y: PISO_PB + (e1["y_inicio"] - y) / p * r + .02, M["madera"])
+    x, y, w, h = e1["descanso"]
+    caja("descanso", x, y, x + w, y + h, PISO_ENT - .1, PISO_ENT, M["madera"])
+    # H°A°: 10 pedadas, 3 compensadas que giran al este y una última hasta el piso de PA
+    n, k = e2["pedadas"], e2["compensados"]
+    r = (PISO_PA - PISO_PB) / (n + k + 2)
+    p = (e2["y_inicio"] - e2["y_fin"]) / n
+    for i in range(n):
+        y, z = e2["y_inicio"] - i * p, PISO_PB + (i + 1) * r
+        caja("escalón", e2["x0"], y, e2["x1"], y - p, max(PISO_PB, z - .36), z, M["cemento"])
+    X0, X1, Y0, Y1 = e2["x0"], e2["x1"], e2["y_tope"], e2["y_fin"]
+    c = (X1, Y1)
+    for i, pol in enumerate(([c, (X0, Y1), (X0, Y1 - 52)], [c, (X0, Y1 - 52), (X0, Y0), (X1 - 52, Y0)], [c, (X1 - 52, Y0), (X1, Y0)])):
+        z = PISO_PB + (n + 1 + i) * r
+        prisma("escalón compensado", Polygon(pol), z - .36, z, M["cemento"])
+    caja("escalón", 765, Y0, 790, Y1, PISO_PA - r - .2, PISO_PA - r, M["cemento"])
+
+
+def faldon(nombre, pol, z, quiebres):
+    prisma(nombre, pol, lambda x, y: z(x, y) - .05, lambda x, y: z(x, y) - .004, M["machimbre"], quiebres)
+
+
+def techos_bajos():
+    chapa("techo pb", 15, 650, (649, 1151, 1654), techo_pb, "y")
+    faldon("machimbre pb", box(15, 649, 650, 1654), techo_pb, QPB)
+    caja("cumbrera pb", 15, 1138, 650, 1164, CUMBRERA_PB - .01, CUMBRERA_PB + .05, M["chapa"])
+    z = techo_pb(0, 1654)
+    caja("canaleta", 15, 1654, 650, 1664, z - .10, z + .01, M["chapa"])
+    caja("canaleta", 330, 639, 650, 649, z - .10, z + .01, M["chapa"])
+    caja("viga frente", 15, 1600, 650, 1614, techo_pb(0, 1607) - .30, techo_pb(0, 1614) - .05, M["madera"])
+    caja("viga galería", 330, 692, 650, 704, techo_pb(0, 698) - .28, techo_pb(0, 692) - .05, M["madera"])
+    for x in range(60, 650, 75):                           # tirantes a la vista en los aleros
+        for y0, y1 in ((1480, 1652), (651, 805)):
+            if y0 < 1000 and x < 335: continue
+            prisma("tirante", box(x, y0, x + 6, y1), lambda x, y: techo_pb(x, y) - .17, lambda x, y: techo_pb(x, y) - .05, M["madera"])
+    x, y, w, h = CASA["claraboyas"][0]["rect"]
+    prisma("claraboya", box(x, y, x + w, y + h), lambda x, y: techo_pb(x, y), lambda x, y: techo_pb(x, y) + .12, M["acero"])
+    prisma("claraboya", box(x + 5, y + 5, x + w - 5, y + h - 5), lambda x, y: techo_pb(x, y) + .11, lambda x, y: techo_pb(x, y) + .13, M["negro"])
+    chapa("techo quincho", 15, 684, (15, 400), techo_q, "x")
+    faldon("machimbre quincho", box(15, 15, 400, 684), techo_q, ())
+    z = techo_q(400, 0)
+    caja("canaleta", 400, 15, 410, 684, z - .10, z + .01, M["chapa"])
+    x, y, w, h = CASA["chimeneas"][0]["rect"]
+    caja("chimenea", x, y, x + w, y + h, 0.9, 4.3, M["ladrillo"])
+    caja("sombrero", x - 6, y - 6, x + w + 6, y + h + 6, 4.42, 4.48, M["cemento"])
+    for a, b in ((x, y), (x + w - 6, y), (x, y + h - 6), (x + w - 6, y + h - 6)): caja("chimenea", a, b, a + 6, b + 6, 4.3, 4.42, M["ladrillo"])
+
+
+def techo_alto():
+    chapa("techo pa", 649, 1654, (616, 858, 1085), techo_pa, "x")
+    faldon("machimbre pa", box(616, 649, 1085, 1654), techo_pa, QPA)
+    caja("cumbrera pa", 845, 649, 871, 1654, techo_pa(858, 0) - .01, techo_pa(858, 0) + .05, M["chapa"])
+    z = techo_pa(616, 0)
+    caja("canaleta", 606, 649, 616, 1654, z - .10, z + .01, M["chapa"])
+    for y0, y1 in ((649, 652), (1651, 1654)):              # cenefas
+        prisma("cenefa", box(616, y0, 1085, y1), lambda x, y: techo_pa(x, y) - .16, lambda x, y: techo_pa(x, y) + .03, M["chapa"], QPA)
+    for y in (1114, 1137, 1160):                           # CH TT y CV sobre la medianera
+        cilindro("caño", 1095, y, 5.5, techo_pa(1085, 0), techo_pa(1085, 0) + 1.0, M["acero"])
+
+
+# ---------- equipamiento del plano ----------
+def sanitario(m, piso):
+    x, y = m["pos"]
+    def g(dx, dy):  # pos = centro de la taza; el fondo del artefacto mira a la pared (rot 0: pared hacia +y)
+        t = math.radians(m["rot"])
+        return x + dx * math.cos(t) - dy * math.sin(t), y + dx * math.sin(t) + dy * math.cos(t)
+    n = 24
+    taza = [g(17 * math.cos(2 * math.pi * i / n), 23 * math.sin(2 * math.pi * i / n) - 6) for i in range(n)]
+    prisma(m["nombre"], Polygon(taza), piso, piso + .40, M["loza"])
+    hueco = [g(11 * math.cos(2 * math.pi * i / n), 16 * math.sin(2 * math.pi * i / n) - 7) for i in range(n)]
+    prisma("asiento", Polygon(hueco), piso + .40, piso + .403, M["cemento"])
+    if m["tipo"] == "inodoro": prisma("mochila", Polygon([g(-19, 12), g(19, 12), g(19, 27), g(-19, 27)]), piso, piso + .78, M["loza"])
+
+
+def equipamiento(nivel):
+    piso = PISO_PA if nivel == "pa" else PISO_PB
+    for m in CASA["equipamiento"]:
+        if m["nivel"] != nivel: continue
+        t, nom = m["tipo"], m["nombre"]
+        if "rect" in m:
+            x, y, w, h = m["rect"]; r = (x, y, x + w, y + h)
+        c = lambda z0, z1, mat, d=0: caja(nom, r[0] + d, r[1] + d, r[2] - d, r[3] - d, piso + z0, piso + z1, M[mat])
+        if t in ("inodoro", "bidet"): sanitario(m, piso)
+        elif t == "parrilla":
+            caja(nom, r[0], r[1], r[2], r[3], piso, piso + .80, M["ladrillo"])
+            caja(nom, r[0] + 8, r[1] + 8, r[2] - 8, r[3] - 2, piso + .80, piso + .82, M["negro"])
+            for i in range(24): caja("hierros", r[0] + 10 + i * 5.6, r[1] + 8, r[0] + 11.2 + i * 5.6, r[3] - 4, piso + .92, piso + .935, M["acero"])
+            for a, b in ((r[0], r[0] + 8), (r[2] - 8, r[2])): caja(nom, a, r[1], b, r[3], piso + .8, piso + 1.75, M["ladrillo"])
+            prisma("campana", box(r[0], r[1], r[2], r[3]), piso + 1.75, lambda x, y: techo_q(x, y) - .05, M["ladrillo"])
+        elif t == "mesada":
+            alto = .82 if "bano" in m["id"] else .88
+            c(.08, alto, "mueble", 1); c(alto, alto + .03, "granito")
+        elif t == "barra": c(0, 1.0, "mueble", 2); c(1.0, 1.03, "granito")
+        elif t == "mesa":
+            c(.72, .76, "madera")
+            for a in (r[0] + 3, r[2] - 8):
+                for b in (r[1] + 3, r[3] - 8): caja("pata", a, b, a + 5, b + 5, piso, piso + .72, M["madera"])
+        elif t == "bacha":
+            z = .85 if "bano" in m["id"] or "lavatorio" in m["id"] else .91
+            c(z, z + .012, "loza" if z < .9 else "acero"); c(z + .012, z + .014, "corte" if z < .9 else "alu", 4)
+        elif t == "anafe":
+            c(.91, .918, "negro")
+            for a in (.28, .72):
+                for b in (.28, .72): cilindro("hornalla", x + w * a, y + h * b, 7, piso + .918, piso + .935, M["acero"])
+        elif t == "horno": c(0, 2.1, "mueble"); caja(nom, r[0] - .5, r[1] + 5, r[0], r[3] - 5, piso + .8, piso + 1.4, M["negro"])
+        elif t == "heladera": c(0, 1.85, "acero", 3)
+        elif t == "lavarropas": pass                       # va debajo de la mesada
+        elif t == "placard":
+            c(0, 2.3, "mueble")
+        elif t == "ducha": prisma(nom, Polygon(m["poligono"]), piso, piso + .06, M["loza"])
+        elif t == "ducha-panel":
+            c(0, .03, "loza"); barra("panel", *m["panel"], 1, piso + .03, piso + 1.95, M["vidrio"])
+
+
+# ---------- exterior ----------
+def hojas(nombre, puntos, mat, tam, rnd, erguidas=False):
+    V, F = [], []
+    for x, y, z in puntos:
+        a, t = rnd.uniform(0, 2 * math.pi), tam * rnd.uniform(.6, 1.3)
+        k = len(V)
+        if erguidas:      # brizna: triángulo parado con algo de inclinación
+            dx, dy = math.cos(a) * .004, math.sin(a) * .004
+            V += [(x - dx, y - dy, z), (x + dx, y + dy, z), (x + rnd.gauss(0, .3) * t, y + rnd.gauss(0, .3) * t, z + t)]
+            F.append((k, k + 1, k + 2))
+        else:
+            u = Vector((math.cos(a), math.sin(a), rnd.uniform(-.5, .5))) * t
+            v = Vector((-math.sin(a), math.cos(a), rnd.uniform(-.9, .9))) * t * .8
+            c = Vector((x, y, z))
+            V += [c - u, c - v * .5, c + u, c + v * .5]; F.append((k, k + 1, k + 2, k + 3))
+    return malla(nombre, V, F, mat)
+
+
+def cesped(pol, dens, rnd):
+    x0, y0, x1, y1 = pol.bounds
+    n = int((x1 - x0) * (y1 - y0) / 1e4 * dens)
+    hojas("pasto", [P(rnd.uniform(x0 + 1, x1 - 1), rnd.uniform(y0 + 1, y1 - 1), .02) for _ in range(n)], M["pasto"], .055, rnd, True)
+
+
+def arbol(x, y, rnd):
+    cilindro("tronco", x, y, 9, 0, 2.6, M["tronco"], 6)
+    pts = []
+    for _ in range(5200 * 3):  # copa ovoide de tilo, más densa hacia afuera
+        d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized() * rnd.uniform(.45, 1.0) ** .6
+        k = 1 + .16 * math.sin(5 * d.x + 3 * d.z + x) * math.cos(4 * d.y - 2 * d.z)
+        pts.append((x / 100 + d.x * 1.0 * k * (1 - .3 * max(d.z, 0)), -y / 100 + d.y * 1.0 * k * (1 - .3 * max(d.z, 0)), 4.0 + d.z * 1.5 * k))
+    hojas("copa", pts, M["hoja"], .055, rnd)
+    cilindro("tronco", x, y, 6, 2.6, 4.6, M["tronco"], 2)
+
+
+def exterior(vista):
+    rnd = random.Random(28)
+    Z = {z["id"]: Polygon(z["poligono"]) for z in CASA["zonas"]}
+    prisma("terreno", box(-15, -15, 1115, 1830), -.3, 0, M["cemento"])
+    prisma("césped", Z["patio"], 0, .02, M["tierra"])
+    prisma("galería", Z["galeria"].buffer(0), 0, .08, M["ceramica"])
+    prisma("frente", Z["frente"].difference(box(650, 685, 1115, 1620)), 0, .03, M["vereda"])
+    cantero = Z["cantero-vereda"]
+    prisma("vereda", box(-15, 1830, 1115, 2230).difference(cantero), -.3, 0, M["vereda"])
+    prisma("cantero", cantero, -.3, 0, M["tierra"])
+    cesped(Z["patio"], 2600, rnd); cesped(cantero, 1500, rnd)
+    if vista in ("frente", "aerea"):
+        for a in CASA["elementos_exteriores"]:
+            if a["tipo"] == "arbol": arbol(*a["centro"], rnd)
+    G = 200 if vista.startswith("corte") else 3500
+    prisma("cordón", box(-G, 2230, 1100 + G, 2245), -.3, 0, M["cemento"])
+    if vista.startswith("corte"): prisma("calle", box(-15, 2245, 1115, 2300), -.3, -.13, M["asfalto"])
+    else:
+        prisma("calle", box(-G, 2245, 1100 + G, 3100), -.3, -.13, M["asfalto"])
+        prisma("vereda vecina", box(-G, 1830, -15, 2230).union(box(1115, 1830, 1100 + G, 2230)), -.3, 0, M["vereda"])
+        prisma("lotes vecinos", box(-G, -G, 1100 + G, 1830).difference(box(-15, -15, 1115, 1830)), -.3, -.01, M["vecino"])
+    if vista == "frente":      # volúmenes esquemáticos: no representan a los vecinos reales
+        for x0, x1, h in ((-1400, -16, 3.1), (1116, 2600, 3.4)): caja("vecino", x0, 900, x1, 1700, 0, h, M["vecino"])
+    for a in CASA["elementos_exteriores"]:
+        if a["tipo"] == "cerco":
+            from shapely.geometry import LineString
+            prisma("cerco", LineString(a["linea"]).buffer(7.5, cap_style="square", join_style="mitre").difference(box(-15, -15, 330, 685)), 0, 2.0, M["muro"])
+        if a["tipo"] in ("reja", "porton"):
+            (x0, y), (x1, _) = a["linea"]
+            d = .06 if a["tipo"] == "porton" else 0
+            for z in (.12, 1.0, 1.72): caja("reja", x0, y - 1.5, x1, y + 1.5, z, z + .04, M["hierro"])
+            n = round((x1 - x0) / 11)
+            for i in range(n + 1):
+                x = x0 + (x1 - x0) * i / n
+                caja("reja", x - .8, y - .8, x + .8, y + .8, .08, 1.80, M["hierro"])
+            for x in (x0 + 3, x1 - 3): caja("poste", x - 3, y - 3, x + 3, y + 3, 0, 1.85, M["hierro"])
+    for x0, x1 in ((-15, 15), (1085, 1115)): caja("muro lateral frente", x0, 1620, x1, 1830, 0, 2.0, M["muro"])
+
+
+# ---------- luz, cámara y render ----------
+VISTAS = {  # cámara y objetivo en cm del plano + altura en m; sol: azimut desde el norte y elevación
+    "frente":   dict(cam=(640, 3080, 1.65), mira=(560, 1500), lente=30, shift=.10, sol=(118, 26), exp=.35),
+    "patio":    dict(cam=(1050, 45, 1.75), mira=(560, 760), lente=19, shift=.06, sol=(48, 48), exp=.35),
+    "aerea":    dict(cam=(-900, 3000, 13.5), mira=(520, 1080, 1.2), lente=35, sol=(300, 45), exp=.2),
+    "corte-pb": dict(cam=(560, 2900, 34), mira=(550, 965, 0), lente=62, sol=(310, 60), exp=.35),
+    "corte-pa": dict(cam=(1180, 2350, 17), mira=(850, 1165, 2.7), lente=52, sol=(60, 60), exp=.35),
+}
+
+
+def escena(v, ancho, alto, muestras, hilos):
+    s = bpy.context.scene
+    az, el = map(math.radians, v["sol"])
+    sol = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
+    lz = bpy.data.lights.new("Sol", "SUN"); lz.energy = 4.2; lz.angle = .012; lz.color = (1, .93, .82)
+    o = bpy.data.objects.new("Sol", lz); s.collection.objects.link(o)
+    o.rotation_euler = sol.to_track_quat("Z", "Y").to_euler()
+    w = bpy.data.worlds.new("Cielo"); s.world = w; w.use_nodes = True
+    n, l = w.node_tree.nodes, w.node_tree.links
+    bg = n["Background"]
+    tc, sep, rampa = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeValToRGB")
+    l.new(tc.outputs["Generated"], sep.inputs[0]); l.new(sep.outputs[2], rampa.inputs[0]); l.new(rampa.outputs[0], bg.inputs[0])
+    e = rampa.color_ramp.elements
+    e[0].position, e[0].color = 0.0, (.78, .85, .92, 1)
+    e[1].position, e[1].color = .55, (.16, .34, .68, 1)
+    bg.inputs[1].default_value = 1.0
+    c = bpy.data.cameras.new("Cámara"); c.lens = v["lente"]; c.clip_end = 500
+    co = bpy.data.objects.new("Cámara", c); s.collection.objects.link(co); s.camera = co
+    co.location = P(*v["cam"])
+    m = v["mira"]
+    obj = Vector(P(*m)) if len(m) == 3 else Vector(P(*m, v["cam"][2]))   # sin altura: cámara nivelada, verticales rectas
+    co.rotation_euler = (obj - co.location).to_track_quat("-Z", "Y").to_euler()
+    c.shift_y = v.get("shift", 0)
+    r = s.render
+    r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.resolution_percentage = ancho, alto, 100
+    if hilos: r.threads_mode = "FIXED"; r.threads = hilos
+    cy = s.cycles
+    cy.device = "CPU"; cy.samples = muestras; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02
+    cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"
+    cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transparent_max_bounces = 12
+    cy.sample_clamp_indirect = 5
+    s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"
+    s.view_settings.exposure = v["exp"]
+
+
+def main():
+    global CORTE
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("vista", choices=VISTAS)
+    ap.add_argument("--salida", default="renders", type=Path)
+    ap.add_argument("--ancho", type=int, default=1920)
+    ap.add_argument("--muestras", type=int, default=32)
+    ap.add_argument("--hilos", type=int, default=0)
+    ap.add_argument("--blend", action="store_true", help="guardar también el .blend")
+    a = ap.parse_args()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    crear_materiales()
+    exterior(a.vista)
+    if a.vista == "corte-pb": CORTE = 1.55
+    pisos("pb"); muros_pb(); aberturas("pb"); equipamiento("pb"); escaleras()
+    if a.vista != "corte-pb":
+        pisos("ent"); muros_ent(); losa_pa(); techos_bajos()
+        if a.vista == "corte-pa": CORTE = PISO_PA + 1.5
+        pisos("pa"); muros_pa(); aberturas("pa"); equipamiento("pa")
+        CORTE = None
+        if a.vista != "corte-pa": techo_alto()
+    alto = round(a.ancho * (1.25 if a.vista == "corte-pb" else .625))
+    escena(VISTAS[a.vista], a.ancho, alto, a.muestras, a.hilos)
+    a.salida.mkdir(parents=True, exist_ok=True)
+    base = (a.salida / a.vista).resolve()
+    if a.blend: bpy.ops.wm.save_as_mainfile(filepath=str(base) + ".blend")
+    im = bpy.context.scene.render.image_settings
+    im.file_format = "JPEG"; im.quality = 92
+    bpy.context.scene.render.filepath = str(base) + ".jpg"
+    bpy.ops.render.render(write_still=True)
+    print("listo:", str(base) + ".jpg")
+
+
+if __name__ == "__main__":
+    main()

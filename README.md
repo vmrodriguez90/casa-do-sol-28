@@ -81,6 +81,18 @@ python3 tools/extraer_cotas.py privado/obra.pdf
 
 El plano se dibuja así: los muros salen del PDF y todo lo demás (puertas, ventanas, escaleras, artefactos, cotas, rótulos) se dibuja desde los datos. Para cambiar una puerta o una ventana se edita `aberturas` en `data/casa.json`.
 
+## Renderizar la casa en 3D
+
+`tools/render_blender.py` arma la casa en Blender con los mismos datos del plano (muros, aberturas, escaleras, techos, artefactos) y guarda las imágenes en `renders/`. No hace falta abrir Blender: se instala como módulo de Python 3.13.
+
+```bash
+pip install bpy shapely
+python3 tools/render_blender.py frente                            # o patio, aerea, corte-pb, corte-pa
+python3 tools/render_blender.py patio --ancho 640 --muestras 12   # prueba rápida
+```
+
+Con `--blend` guarda también el archivo `.blend`. Lo que el plano no dice (alturas de ventanas y de techos, colores, materiales) está como supuestos al principio del script.
+
 ## Publicar en GitHub Pages
 
 Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
