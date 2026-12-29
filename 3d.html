@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casa do Sol en 3D</title>
+  <meta name="claude:search" content="Modelo 3D interactivo de una casa de dos plantas, para mirar en el navegador. Se gira con el dedo o el mouse, se le saca el techo para ver cada planta, se cambia la altura del corte y se entra a los ambientes a recorrerlos tocando el piso. Maqueta virtual, recorrido virtual, visor 3D de arquitectura.">
+  <script>
+    try { var t = localStorage.getItem("cds:tema"); t = t && JSON.parse(t); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .top { position: relative; padding: 10px 16px; }
+    .top .tabs a { padding-block: 9px; }
+    #escena { position: relative; flex: 1; width: 100%; max-width: none; margin: 0; padding: 0; min-height: 0; background: linear-gradient(#8fb4da, #dfe8ee 70%); }
+    #escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    #escena canvas:active { cursor: grabbing; }
+    #escena canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+    .panel { position: absolute; left: 12px; right: 12px; bottom: 12px; margin-inline: auto; width: fit-content; max-width: calc(100% - 24px);
+      display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: center;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 10px; }
+    .plantas { display: flex; gap: 4px; }
+    .panel button, .panel select { font: inherit; font-size: 14px; min-height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+    .panel select { font-size: 16px; max-width: 100%; }
+    .panel button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .panel :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .panel button { white-space: nowrap; }
+    .panel label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    input[type=range] { width: 130px; height: 44px; accent-color: var(--accent); }
+    .aviso { position: absolute; left: 12px; right: 12px; top: 12px; margin: 0 auto; width: fit-content; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 10px;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 14px; text-align: center; pointer-events: none; }
+    @media (max-width: 560px) {
+      .top { flex-wrap: nowrap; padding: 8px 12px; } .top h1 { font-size: 16px; }
+      .top .sub { display: none; } .top .tabs { width: auto; flex: none; }
+      .panel { width: auto; }
+      .plantas { width: 100%; }
+      .plantas button { flex: 1; padding: 0 4px; font-size: 13px; }
+      .panel > label { width: 100%; } .panel > label > * { flex: 1; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
+      "orbita": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js"
+    } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="sol" aria-hidden="true"></span>
+      <div>
+        <h1>Casa do Sol en 3D</h1>
+        <p class="sub">Alturas, colores y puertas del quincho: estimados</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Secciones" id="volver"><a href="index.html#plano">Volver al plano</a></nav>
+  </header>
+
+  <main id="escena">
+    <p class="aviso" id="aviso" role="status">Cargando el modelo…</p>
+    <div class="panel" id="panel" hidden>
+      <div class="plantas" role="group" aria-label="Qué parte se ve" id="plantas">
+        <button type="button" data-planta="todo">Completa</button>
+        <button type="button" data-planta="pa">P. alta</button>
+        <button type="button" data-planta="ent">Entrepiso</button>
+        <button type="button" data-planta="pb">P. baja</button>
+      </div>
+      <label id="l-corte" hidden>Altura del corte <input type="range" id="corte" min="0" max="100"></label>
+      <label>Entrar a
+        <select id="lugar"><option value="">Elegí un ambiente</option></select>
+      </label>
+      <button type="button" id="salir" hidden>Salir a ver la casa</button>
+    </div>
+  </main>
+
+  <script type="module">
+  const $ = (id) => document.getElementById(id);
+  const aviso = (t) => { $("aviso").textContent = t; $("aviso").hidden = !t; };
+  try {
+    const [THREE, { OrbitControls }, modelo] = await Promise.all([import("three"), import("orbita"), bajar("data/modelo3d.json")]);
+    iniciar(THREE, OrbitControls, modelo);
+  } catch (e) {
+    console.error(e);
+    aviso("No se pudo mostrar el modelo 3D. Revisá la conexión y que el navegador tenga WebGL activado.");
+  }
+
+  async function bajar(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(url + " " + r.status);
+    if (!r.body) return r.json();
+    const lector = r.body.getReader(), partes = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      partes.push(value); n += value.length;
+      aviso(`Cargando el modelo… ${Math.round(n / 1024)} KB`);
+    }
+    return JSON.parse(await new Blob(partes).text());
+  }
+
+  function iniciar(T, OrbitControls, modelo) {
+    const caja = $("escena");
+    const render = new T.WebGLRenderer({ antialias: true, alpha: true });
+    render.setPixelRatio(Math.min(devicePixelRatio, 2));
+    render.shadowMap.enabled = true;
+    render.shadowMap.type = T.PCFSoftShadowMap;
+    render.shadowMap.autoUpdate = false;
+    render.toneMapping = T.AgXToneMapping;
+    render.toneMappingExposure = 1.7;
+    render.localClippingEnabled = true;
+    const lienzo = render.domElement;
+    lienzo.tabIndex = 0;
+    lienzo.setAttribute("role", "img");
+    lienzo.setAttribute("aria-label", "Modelo 3D de la casa. Arrastrá para girar; adentro, usá las flechas para caminar.");
+    caja.prepend(lienzo);
+
+    const escena = new T.Scene();
+    const camara = new T.PerspectiveCamera(40, 1, 0.05, 400);
+    escena.add(new T.HemisphereLight(0xdfeaf7, 0xb5a48c, 2.3));
+    // el sol entra desde el noroeste alto; el frente de la casa mira al sur (z positiva)
+    const sol = new T.DirectionalLight(0xffeccd, 3.2);
+    sol.position.set(-12, 30, 22); sol.target.position.set(5.5, 0, 10);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(4096, 4096);
+    Object.assign(sol.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 80 });
+    sol.shadow.normalBias = 0.03; sol.shadow.bias = -0.0004;
+    escena.add(sol, sol.target);
+    const relleno = new T.DirectionalLight(0xcfe0ff, 0.7); // sin sombra: despega las paredes entre sí
+    relleno.position.set(20, 10, -14); escena.add(relleno);
+
+    // ---- texturas: dibujadas acá, en metros ----
+    const placas = (ancho, alto, trabado, tono = 14) => {
+      const n = 4, c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = c.height = 512;
+      const w = 512 / (trabado ? 2 : n), h = 512 / n;
+      let semilla = 7;
+      const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+      for (let f = 0; f < n; f++) for (let k = -1; k < 512 / w; k++) {
+        const v = 255 - azar() * tono * (trabado ? 3 : 1);
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        g.fillRect((k + (trabado && f % 2 ? .5 : 0)) * w, f * h, w, h);
+        g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 2;
+        g.strokeRect((k + (trabado && f % 2 ? .5 : 0)) * w, f * h, w, h);
+      }
+      return textura(c, ancho * (trabado ? 2 : n), alto * n);
+    };
+    const manchas = (metros, fuerza, puntos) => {
+      const c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = c.height = 512; g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < puntos; i++) {
+        g.fillStyle = `rgba(0,0,0,${Math.random() * fuerza})`;
+        g.fillRect(Math.random() * 512, Math.random() * 512, 2, 5);
+      }
+      return textura(c, metros, metros);
+    };
+    const textura = (c, mx, my) => {
+      const t = new T.CanvasTexture(c);
+      t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / mx, 1 / my);
+      t.colorSpace = T.SRGBColorSpace; t.anisotropy = render.capabilities.getMaxAnisotropy();
+      return t;
+    };
+    const TEX = {
+      "Piso cerámico": placas(.6, .6), "Piso baño": placas(.3, .3), "Vereda 46x46": placas(.46, .46, false, 24),
+      "Piso de madera": placas(1.2, .14, true), "Machimbre": placas(2.4, .1, true),
+      "Césped base": manchas(2, .35, 26000), "Asfalto": manchas(2, .4, 9000), "Granito": manchas(.6, .5, 9000),
+    };
+
+    // ---- malla: mm del plano (x este, y norte, z arriba) → metros de three (x, z arriba→y, −y→z) ----
+    const planos = { pb: new T.Plane(new T.Vector3(0, -1, 0), 99), ent: new T.Plane(new T.Vector3(0, -1, 0), 99), pa: new T.Plane(new T.Vector3(0, -1, 0), 99) };
+    const capas = {}, solidos = [], cortado = { value: 0 };
+    for (const m of modelo.mallas) {
+      const pos = new Float32Array(m.t.length * 3), uv = new Float32Array(m.t.length * 2);
+      m.t.forEach((i, k) => { pos[k * 3] = m.v[i * 3] / 1000; pos[k * 3 + 1] = m.v[i * 3 + 2] / 1000; pos[k * 3 + 2] = -m.v[i * 3 + 1] / 1000; });
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+      geo.computeVertexNormals();
+      const nor = geo.attributes.normal.array;
+      for (let k = 0; k < m.t.length; k++) {   // proyección según hacia dónde mira la cara
+        const [x, y, z] = [pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]];
+        const [ax, ay, az] = [nor[k * 3], nor[k * 3 + 1], nor[k * 3 + 2]].map(Math.abs);
+        uv[k * 2] = ax > ay && ax > az ? z : x;
+        uv[k * 2 + 1] = ay >= ax && ay >= az ? z : y;
+      }
+      geo.setAttribute("uv", new T.BufferAttribute(uv, 2));
+      const d = modelo.materiales[m.material], vidrio = m.material === "Vidrio";
+      const mat = new T.MeshStandardMaterial({
+        color: vidrio ? 0x9fb8c2 : new T.Color(...d.color).multiplyScalar(m.material.startsWith("Césped") ? 2 : 1.15),
+        roughness: vidrio ? .05 : Math.max(d.rug, .3), metalness: d.metal * .4, map: TEX[m.material] || null,
+        transparent: vidrio, opacity: vidrio ? .28 : 1, depthWrite: !vidrio,
+        side: T.DoubleSide, clipShadows: true,
+        clippingPlanes: planos[m.nivel === "puertas" ? "pb" : m.nivel] ? [planos[m.nivel === "puertas" ? "pb" : m.nivel]] : null,
+      });
+      if (m.material === "Revoque") mat.onBeforeCompile = (s) => {   // el interior del muro cortado se ve lleno
+        s.uniforms.cortado = cortado;
+        s.fragmentShader = "uniform float cortado;\n" + s.fragmentShader.replace("#include <opaque_fragment>",
+          "if (!gl_FrontFacing && cortado > .5) outgoingLight = vec3(.02, .021, .026);\n#include <opaque_fragment>");
+      };
+      const malla = new T.Mesh(geo, mat);
+      malla.castShadow = !vidrio; malla.receiveShadow = !vidrio;
+      if (vidrio) malla.renderOrder = 2; else solidos.push(malla);
+      (capas[m.nivel] ||= escena.add(new T.Group()).children.at(-1)).add(malla);
+    }
+
+    // ---- vista de afuera ----
+    const orbita = new OrbitControls(camara, lienzo);
+    Object.assign(orbita, { maxPolarAngle: Math.PI / 2 - .03, minDistance: 4, maxDistance: 60, enableDamping: false });
+    const PLANTAS = {
+      todo: { capas: ["exterior", "pb", "puertas", "ent", "pa", "techo-bajo", "techo-alto"], ojo: [-9, 11, 31], mira: [5.4, 1.6, 10.5] },
+      pa: { capas: ["exterior", "pb", "puertas", "ent", "pa", "techo-bajo"], corte: [3.1, 5.6, 4.4], ojo: [14, 17, 21], mira: [8.4, 3, 11.4] },
+      ent: { capas: ["exterior", "pb", "puertas", "ent"], corte: [2.7, 5, 3.6], ojo: [6, 17, 22], mira: [3.4, 2, 10.8] },
+      pb: { capas: ["exterior", "pb", "puertas"], corte: [.4, 2.65, 1.6], ojo: [5.6, 25, 24], mira: [5.5, 0, 9.6] },
+    };
+    let planta = "todo", adentro = null, pedido = 0;
+    const pedir = () => { pedido ||= requestAnimationFrame(() => { pedido = 0; render.render(escena, camara); }); };
+    const sombras = () => { render.shadowMap.needsUpdate = true; pedir(); };
+    orbita.addEventListener("change", pedir);
+
+    function centrar() {          // afuera, la casa se centra en lo que el panel deja libre
+      const w = caja.clientWidth, h = caja.clientHeight;
+      if (adentro) camara.clearViewOffset(); else camara.setViewOffset(w, h, 0, $("panel").offsetHeight / 2, w, h);
+      camara.updateProjectionMatrix();
+    }
+    function encuadrar() {        // en pantallas angostas la cámara se aleja para que entre toda la casa
+      const p = PLANTAS[planta], lejos = Math.min(2.1, Math.max(planta === "todo" ? 1.1 : 1.35, 1.3 / camara.aspect));
+      const mira = new T.Vector3(...p.mira);
+      camara.position.set(...p.ojo).sub(mira).multiplyScalar(lejos).add(mira);
+      camara.fov = 40; centrar();
+      orbita.target.copy(mira); orbita.update();
+    }
+    function cortar(h) {
+      for (const n in planos) planos[n].constant = planta === "todo" ? 99 : planta === "ent" || planta === n ? h : 99;
+      cortado.value = planta === "todo" ? 0 : 1;
+      sombras();
+    }
+    function verPlanta(id, mover = true) {
+      planta = id; adentro = null;
+      const p = PLANTAS[id];
+      for (const c in capas) capas[c].visible = p.capas.includes(c);
+      $("l-corte").hidden = !p.corte;
+      if (p.corte) Object.assign($("corte"), { min: p.corte[0] * 100, max: p.corte[1] * 100 }).value = p.corte[2] * 100;
+      cortar(p.corte ? p.corte[2] : 99);
+      document.querySelectorAll("[data-planta]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.planta === id));
+      $("plantas").hidden = false; $("salir").hidden = true; $("lugar").value = "";
+      orbita.enabled = true;
+      if (mover) encuadrar();
+      aviso("Arrastrá para girar y pellizcá o usá la rueda para acercarte");
+      pedir();
+    }
+
+    // ---- vista de adentro: mirar arrastrando, caminar tocando el piso o con las flechas ----
+    const OJO = 1.6;
+    function entrar(v) {
+      const antes = planta;
+      verPlanta("todo", false); planta = antes;
+      for (const c in capas) capas[c].visible = c !== "puertas";   // puertas abiertas para poder pasar
+      for (const n in planos) planos[n].constant = 99;
+      cortado.value = 0;
+      orbita.enabled = false;
+      adentro = { giro: Math.atan2(v.mira[0] - v.ojo[0], v.mira[1] - v.ojo[1]), alza: -.08, piso: v.ojo[2] };
+      camara.position.set(v.ojo[0], v.ojo[2] + OJO, -v.ojo[1]);
+      camara.fov = camara.aspect < 1 ? 85 : 68; $("plantas").hidden = true; $("l-corte").hidden = true; $("salir").hidden = false;
+      $("lugar").value = modelo.vistas.indexOf(v);
+      centrar();
+      aviso("Arrastrá para mirar y tocá el piso para caminar");
+      mirar(); sombras();
+    }
+    function mirar() {
+      const { giro, alza } = adentro, p = camara.position;
+      camara.lookAt(p.x + Math.sin(giro) * Math.cos(alza), p.y + Math.sin(alza), p.z - Math.cos(giro) * Math.cos(alza));
+      pedir();
+    }
+    const rayo = new T.Raycaster();
+    const visibles = () => solidos.filter((m) => m.parent.visible);
+    function caminar(dx, dz) {     // no atraviesa muros y sube o baja con el piso y las escaleras
+      const p = camara.position, d = Math.hypot(dx, dz);
+      if (!d) return false;
+      const dir = new T.Vector3(dx / d, 0, dz / d);
+      for (const alto of [.95, 1.5]) {
+        rayo.set(new T.Vector3(p.x, adentro.piso + alto, p.z), dir); rayo.near = 0; rayo.far = d + .22;
+        if (rayo.intersectObjects(visibles(), false).length) return false;
+      }
+      rayo.set(new T.Vector3(p.x + dx, adentro.piso + .75, p.z + dz), new T.Vector3(0, -1, 0)); rayo.far = 1.4;
+      const piso = rayo.intersectObjects(visibles(), false)[0];
+      if (!piso) return false;
+      adentro.piso = piso.point.y;
+      p.set(p.x + dx, adentro.piso + OJO, p.z + dz);
+      mirar();
+      return true;
+    }
+    let paseo = 0;
+    function irHasta(x, z) {
+      cancelAnimationFrame(paseo);
+      const paso = () => {
+        const p = camara.position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
+        if (!adentro || d < .03) return;
+        const k = Math.min(.09, d) / d;
+        if (caminar(dx * k, dz * k)) paseo = requestAnimationFrame(paso);
+      };
+      paso();
+    }
+    let dedo = null;
+    lienzo.addEventListener("pointerdown", () => aviso(""));
+    lienzo.addEventListener("pointerdown", (e) => {
+      if (!adentro || !e.isPrimary) return;
+      cancelAnimationFrame(paseo);
+      dedo = { x: e.clientX, y: e.clientY, mov: 0 };
+      lienzo.setPointerCapture(e.pointerId);
+    });
+    lienzo.addEventListener("pointermove", (e) => {
+      if (!adentro || !dedo || !e.isPrimary) return;
+      const dx = e.clientX - dedo.x, dy = e.clientY - dedo.y, k = camara.fov * Math.PI / 180 / lienzo.clientHeight;
+      adentro.giro -= dx * k; adentro.alza = Math.max(-1.3, Math.min(1.3, adentro.alza + dy * k));
+      dedo = { x: e.clientX, y: e.clientY, mov: dedo.mov + Math.abs(dx) + Math.abs(dy) };
+      mirar();
+    });
+    lienzo.addEventListener("pointerup", (e) => {
+      if (!adentro || !dedo || !e.isPrimary) return;
+      const toque = dedo.mov < 8; dedo = null;
+      if (!toque) return;
+      const r = lienzo.getBoundingClientRect();
+      rayo.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camara);
+      rayo.near = 0; rayo.far = 30;
+      const p = rayo.intersectObjects(visibles(), false)[0];
+      if (p) irHasta(p.point.x, p.point.z);
+    });
+    lienzo.addEventListener("pointercancel", () => { dedo = null; });
+    lienzo.addEventListener("keydown", (e) => {
+      if (!adentro) return;
+      const t = { ArrowUp: 1, w: 1, ArrowDown: -1, s: -1 }[e.key], g = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 }[e.key];
+      if (!t && !g) return;
+      e.preventDefault(); cancelAnimationFrame(paseo);
+      if (g) { adentro.giro += g * .09; mirar(); }
+      if (t) caminar(Math.sin(adentro.giro) * .2 * t, -Math.cos(adentro.giro) * .2 * t);
+    });
+
+    // ---- controles ----
+    modelo.vistas.forEach((v, i) => $("lugar").add(new Option(v.nombre + (v.nivel === "pa" ? " (arriba)" : ""), i)));
+    $("plantas").addEventListener("click", (e) => { const b = e.target.closest("[data-planta]"); if (b) verPlanta(b.dataset.planta); });
+    $("corte").addEventListener("input", (e) => cortar(e.target.value / 100));
+    $("lugar").addEventListener("change", (e) => { if (e.target.value !== "") { entrar(modelo.vistas[e.target.value]); lienzo.focus({ preventScroll: true }); } });
+    $("salir").addEventListener("click", () => verPlanta(planta));
+    const tam = new ResizeObserver(() => {
+      const w = caja.clientWidth, h = caja.clientHeight;
+      if (!w || !h) return;
+      render.setSize(w, h, false); camara.aspect = w / h; centrar(); pedir();
+    });
+    render.setSize(caja.clientWidth, caja.clientHeight, false);
+    camara.aspect = caja.clientWidth / caja.clientHeight;
+    tam.observe(caja);
+    $("panel").hidden = false;
+    verPlanta("todo");
+    window.casa3d = { camara, entrar, verPlanta, modelo };
+  }
+  </script>
+</body>
+</html>

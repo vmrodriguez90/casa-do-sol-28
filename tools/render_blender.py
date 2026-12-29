@@ -5,6 +5,8 @@
     python3 tools/render_blender.py frente --salida renders
     python3 tools/render_blender.py patio --ancho 640 --muestras 16   # prueba rápida
 
+    python3 tools/render_blender.py web                   # actualiza data/modelo3d.json, que usa 3d.html
+
 Vistas: frente, patio, aerea, corte-pb, corte-pa.  Con --blend guarda también el .blend.
 Lo que NO está en los datos (alturas de aberturas, altura de PA, colores) son los supuestos de abajo.
 """
@@ -126,12 +128,21 @@ def crear_materiales():
 
 # ---------- geometría: entra en cm del plano, sale en m de Blender (x → este, −y → norte) ----------
 CORTE = None    # altura de corte activa
+WEB = None      # con la vista 'web': {(nivel, material): [vértices, triángulos]} en lugar de mallas de Blender
+NIVEL = "exterior"
 
 
 def P(x, y, z): return (x / 100, -y / 100, z)
 
 
 def malla(nombre, verts, caras, mat, idx=None, suave=False):
+    if WEB is not None:
+        m = mat[0] if isinstance(mat, list) else mat
+        V, T = WEB.setdefault((NIVEL, m.name), ([], []))
+        k = len(V) // 3
+        V += [round(c * 1000) for v in verts for c in v]            # milímetros
+        T += [k + i for c in caras for j in range(1, len(c) - 1) for i in (c[0], c[j], c[j + 1])]
+        return
     me = bpy.data.meshes.new(nombre)
     me.from_pydata(verts, [], caras)
     for m in (mat if isinstance(mat, list) else [mat]): me.materials.append(m)
@@ -330,7 +341,10 @@ def aberturas(nivel):
                 for z in (piso, z1 - .08): caja("módulo", p, y0 - 2, p + w - 1, y0 + 2, z, z + .08, M["alu"])
                 caja("vidrio", p + 6, y0 - .3, p + w - 7, y0 + .3, piso + .08, z1 - .08, M["vidrio"])
         else:
+            global NIVEL
+            antes, NIVEL = NIVEL, "puertas"      # capa aparte: la web las abre al recorrer la casa por dentro
             barra("puerta", (x0, y0), (x1, y1), 4.5, piso + .01, z1, M["madera"])
+            NIVEL = antes
 
 
 # ---------- losas, escaleras, techos ----------
@@ -499,6 +513,7 @@ def hojas(nombre, puntos, mat, tam, rnd, erguidas=False):
 
 
 def cesped(pol, dens, rnd):
+    if WEB is not None: return      # en la web alcanza con la textura
     x0, y0, x1, y1 = pol.bounds
     n = int((x1 - x0) * (y1 - y0) / 1e4 * dens)
     hojas("pasto", [P(rnd.uniform(x0 + 1, x1 - 1), rnd.uniform(y0 + 1, y1 - 1), .02) for _ in range(n)], M["pasto"], .055, rnd, True)
@@ -507,11 +522,11 @@ def cesped(pol, dens, rnd):
 def arbol(x, y, rnd):
     cilindro("tronco", x, y, 9, 0, 2.6, M["tronco"], 6)
     pts = []
-    for _ in range(5200 * 3):  # copa ovoide de tilo, más densa hacia afuera
+    for _ in range(5200 * 3 if WEB is None else 2600):  # copa ovoide de tilo, más densa hacia afuera
         d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized() * rnd.uniform(.45, 1.0) ** .6
         k = 1 + .16 * math.sin(5 * d.x + 3 * d.z + x) * math.cos(4 * d.y - 2 * d.z)
         pts.append((x / 100 + d.x * 1.0 * k * (1 - .3 * max(d.z, 0)), -y / 100 + d.y * 1.0 * k * (1 - .3 * max(d.z, 0)), 4.0 + d.z * 1.5 * k))
-    hojas("copa", pts, M["hoja"], .055, rnd)
+    hojas("copa", pts, M["hoja"], .055 if WEB is None else .13, rnd)
     cilindro("tronco", x, y, 6, 2.6, 4.6, M["tronco"], 2)
 
 
@@ -526,12 +541,12 @@ def exterior(vista):
     prisma("vereda", box(-15, 1830, 1115, 2230).difference(cantero), -.3, 0, M["vereda"])
     prisma("cantero", cantero, -.3, 0, M["tierra"])
     cesped(Z["patio"], 2600, rnd); cesped(cantero, 1500, rnd)
-    if vista in ("frente", "aerea"):
+    if vista in ("frente", "aerea", "web"):
         for a in CASA["elementos_exteriores"]:
             if a["tipo"] == "arbol": arbol(*a["centro"], rnd)
-    G = 200 if vista.startswith("corte") else 3500
+    G = 200 if vista.startswith("corte") or vista == "web" else 3500
     prisma("cordón", box(-G, 2230, 1100 + G, 2245), -.3, 0, M["cemento"])
-    if vista.startswith("corte"): prisma("calle", box(-15, 2245, 1115, 2300), -.3, -.13, M["asfalto"])
+    if vista.startswith("corte") or vista == "web": prisma("calle", box(-15 if vista != "web" else -200, 2245, 1115 if vista != "web" else 1300, 2300 if vista != "web" else 2700), -.3, -.13, M["asfalto"])
     else:
         prisma("calle", box(-G, 2245, 1100 + G, 3100), -.3, -.13, M["asfalto"])
         prisma("vereda vecina", box(-G, 1830, -15, 2230).union(box(1115, 1830, 1100 + G, 2230)), -.3, 0, M["vereda"])
@@ -599,10 +614,58 @@ def escena(v, ancho, alto, muestras, hilos):
     s.view_settings.exposure = v["exp"]
 
 
+def puntos_de_vista():
+    """Para cada ambiente, desde dónde pararse y hacia dónde mirar para ver lo más posible."""
+    from shapely.geometry import LineString
+    res = []
+    lugares = [(a["nombre"], a["nivel"], float(a["cota_piso"]), a["poligono"]) for a in CASA["ambientes"]
+               if "placard" not in a["id"] and "-nh-" not in a["id"]]
+    lugares += [("Patio", "pb", 0, z["poligono"]) for z in CASA["zonas"] if z["id"] == "patio"]
+    for nom, nivel, z, pol in lugares:
+        libre = Polygon(pol)
+        for m in CASA["equipamiento"]:
+            if m["nivel"] == nivel and "rect" in m:
+                x, y, w, h = m["rect"]; libre = libre.difference(box(x, y, x + w, y + h))
+        if "escalera" in nom: libre = libre.difference(HUECO.buffer(5)).difference(box(665, 1010, 775, 1353))
+        for margen in (45, 30, 20, 10):
+            u = libre.buffer(-margen)
+            if u.is_empty: continue
+            u = max(getattr(u, "geoms", [u]), key=lambda g: g.area)
+            c = [p for p in u.exterior.segmentize(40).coords]
+            a, b = max(((a, b) for a in c for b in c if u.buffer(1).contains(LineString([a, b]))),
+                       key=lambda q: math.dist(*q), default=(c[0], c[0]))
+            if math.dist(a, b) > 40: break
+        if b[1] > a[1]: a, b = b, a       # mirando al fondo (norte), con el sol del patio de frente
+        res.append(dict(nombre=nom, nivel=nivel, ojo=[a[0] / 100, -a[1] / 100, z], mira=[b[0] / 100, -b[1] / 100]))
+    return res
+
+
+def exportar_web():
+    global WEB, NIVEL
+    WEB = {}
+    exterior("web")
+    for NIVEL, pasos in (("pb", (lambda: pisos("pb"), muros_pb, lambda: aberturas("pb"), lambda: equipamiento("pb"), escaleras)),
+                         ("ent", (lambda: pisos("ent"), muros_ent)),
+                         ("pa", (losa_pa, lambda: pisos("pa"), muros_pa, lambda: aberturas("pa"), lambda: equipamiento("pa"))),
+                         ("techo-bajo", (techos_bajos,)), ("techo-alto", (techo_alto,))):
+        for f in pasos: f()
+    mats = {}
+    for m in M.values():
+        b = m.node_tree.nodes["Principled BSDF"].inputs
+        mats[m.name] = dict(color=[round(c, 4) for c in b["Base Color"].default_value[:3]],
+                            rug=round(b["Roughness"].default_value, 2), metal=round(b["Metallic"].default_value, 2))
+    sal = dict(_ayuda="Generado con tools/render_blender.py web. Posiciones en mm: x este, y norte, z arriba.",
+               materiales=mats, vistas=puntos_de_vista(),
+               mallas=[dict(nivel=n, material=m, v=v, t=t) for (n, m), (v, t) in WEB.items()])
+    f = RAIZ / "data/modelo3d.json"
+    f.write_text(json.dumps(sal, ensure_ascii=False, separators=(",", ":")))
+    print("listo:", f, f.stat().st_size // 1024, "KB,", sum(len(t) for _, t in WEB.values()) // 3, "triángulos")
+
+
 def main():
     global CORTE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("vista", choices=VISTAS)
+    ap.add_argument("vista", choices=[*VISTAS, "web"])
     ap.add_argument("--salida", default="renders", type=Path)
     ap.add_argument("--ancho", type=int, default=1920)
     ap.add_argument("--muestras", type=int, default=32)
@@ -611,6 +674,7 @@ def main():
     a = ap.parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     crear_materiales()
+    if a.vista == "web": return exportar_web()
     exterior(a.vista)
     if a.vista == "corte-pb": CORTE = 1.55
     pisos("pb"); muros_pb(); aberturas("pb"); equipamiento("pb"); escaleras()

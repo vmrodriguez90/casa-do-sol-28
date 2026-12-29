@@ -91,6 +91,12 @@ python3 tools/render_blender.py frente                            # o patio, aer
 python3 tools/render_blender.py patio --ancho 640 --muestras 12   # prueba rápida
 ```
 
+La página `3d.html` (botón **3D** de la web) muestra el mismo modelo en el navegador: se gira, se corta por planta y se recorre por dentro. Lee `data/modelo3d.json`, que **no se actualiza solo**: después de cambiar el plano hay que regenerarlo.
+
+```bash
+python3 tools/render_blender.py web
+```
+
 Con `--blend` guarda también el archivo `.blend`. Lo que el plano no dice (alturas de ventanas y de techos, colores, materiales) está como supuestos al principio del script.
 
 ## Publicar en GitHub Pages
