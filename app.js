@@ -1119,6 +1119,7 @@
     return `<article class="card" id="proy-${p.id}">
       <div class="badges"><span class="badge ${p.estado}">${esc(p.estado)}</span>${p.prioridad ? `<span class="badge ${p.prioridad}">prioridad ${esc(p.prioridad)}</span>` : ""}${fase ? `<a class="badge futura" href="#fases/${fase.id}">fase: ${esc(fase.nombre)}</a>` : ""}</div>
       <h3>${esc(p.nombre)}</h3>
+      ${(p.imagenes || []).length ? `<div class="renders" tabindex="0" role="group" aria-label="Imágenes del proyecto">${p.imagenes.map((i) => `<figure><a href="${esc(i.archivo)}" target="_blank" rel="noopener" title="Ver en grande"><img src="${esc(i.archivo)}" alt="Render: ${esc(i.texto)}" loading="lazy"></a><figcaption>${esc(i.texto)}</figcaption></figure>`).join("")}</div>` : ""}
       ${p.version ? `<span class="muted" style="font-size:12px">${esc(p.version)}</span>` : ""}
       <p>${esc(p.descripcion || "")}</p>
       ${p.aviso ? `<p class="aviso" style="margin:0">${esc(p.aviso)}</p>` : ""}

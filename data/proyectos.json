@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'alternativas' (opcional): variantes del proyecto {nombre, descripcion, medidas, presupuesto, materiales, notas}; se muestran aparte en la tarjeta y no suman al total. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
+  "_ayuda": "Proyectos de obra. estado del proyecto: 'idea' | 'planificado' | 'en-curso' | 'terminado' | 'descartado'. Tareas: estado 'pendiente' | 'en-curso' | 'hecha', 'grupo' opcional para agruparlas. Ítems de presupuesto: monto (número), monto_max (opcional, para rangos), moneda 'ARS' | 'USD', estado 'estimado' | 'cotizado' | 'pagado', condicional: true si solo se gasta en cierto caso (no suma al total). 'materiales' (opcional): listado detallado de compras ('url' opcional, link al producto). 'medidas' y 'notas' (opcionales) se muestran en la tarjeta. 'imagenes' (opcional): lista de {archivo, texto}, por ejemplo los renders de tools/render_blender.py. 'alternativas' (opcional): variantes del proyecto {nombre, descripcion, medidas, presupuesto, materiales, notas}; se muestran aparte en la tarjeta y no suman al total. 'ambientes' resalta esos locales en el plano (ids de casa.json). 'overlay' dibuja el cambio propuesto: lista de {nivel, tipo: 'linea'|'poligono'|'punto', estilo: 'nuevo'|'demoler'|'estructura'|'referencia'|'proyeccion', puntos, etiqueta, etiqueta_en (opcional: [x, y] donde va el texto), etiqueta_tam (opcional: tamaño del texto, por defecto 19)}.",
   "proyectos": [
     {
       "id": "relevamiento-sanitario",
@@ -57,6 +57,16 @@
     {
       "id": "pasillo-pa",
       "nombre": "Pasillo en altura: entrepiso ↔ planta alta",
+      "imagenes": [
+        {
+          "archivo": "renders/pasillo.jpg",
+          "texto": "Desde el comedor, sin cielorraso ni escalera de madera. La mesa y las sillas son ambientación."
+        },
+        {
+          "archivo": "renders/pasillo-arriba.jpg",
+          "texto": "Parado sobre el pasillo. Ojo: según el plano, frente al vano los escalones estarían entre +1,38 y +1,93, más abajo que el pasillo (+2,48). Hay que medirlos en la casa."
+        }
+      ],
       "estado": "planificado",
       "prioridad": "media",
       "fase": "futura-pasillo",
@@ -687,6 +697,16 @@
     {
       "id": "cocina-muebles",
       "nombre": "Cocina: bajo mesadas nuevos, heladera al fondo e isla móvil",
+      "imagenes": [
+        {
+          "archivo": "renders/cocina.jpg",
+          "texto": "Bajo mesadas blancos con el granito actual, heladera al fondo e isla con ruedas."
+        },
+        {
+          "archivo": "renders/cocina-planta.jpg",
+          "texto": "Desde arriba, con la isla estacionada del lado del comedor."
+        }
+      ],
       "estado": "idea",
       "prioridad": "media",
       "fase": null,
@@ -1989,6 +2009,16 @@
     {
       "id": "dormitorio-tarima",
       "nombre": "Dormitorio del fondo: cama en tarima con sillón",
+      "imagenes": [
+        {
+          "archivo": "renders/dormitorio.jpg",
+          "texto": "Tarima de 0,60 con la cama, dos escalones y el sillón. El velador y la mesa de luz son ambientación."
+        },
+        {
+          "archivo": "renders/dormitorio-planta.jpg",
+          "texto": "Desde arriba. Ojo: el sillón tapa el lado de los escalones donde están dibujados los cajones; hay que definir hacia dónde abren."
+        }
+      ],
       "estado": "idea",
       "prioridad": null,
       "fase": null,
