@@ -310,7 +310,7 @@
       "area_m2": 20.1,
       "cota_piso": "+0.10",
       "humedo": false,
-      "nota": "Parrilla desde la pared izquierda y mesada al lado, contra el fondo. Se comunica con el garage por una puerta de 4 módulos que se abre casi completa.",
+      "nota": "Parrilla desde la pared izquierda y mesada al lado, contra el fondo. Se comunica con el garage por una puerta de 4 módulos que se abre casi completa y con el patio por dos puertas-ventana corredizas vidriadas que ocupan casi toda la pared (medidas estimadas).",
       "poligono": [
         [
           15,
@@ -1679,6 +1679,28 @@
         17
       ],
       "motivo": "Puerta-ventana de la cocina corrida 22,5 cm a la izquierda (dato del 22/12/2026): vano nuevo de la puerta-ventana"
+    },
+    {
+      "nivel": "pb",
+      "tipo": "quitar-muro",
+      "rect": [
+        314,
+        95,
+        17,
+        260
+      ],
+      "motivo": "Puerta-ventana corrediza del quincho al patio, lado parrilla (dato del 29/12/2026, medidas estimadas)"
+    },
+    {
+      "nivel": "pb",
+      "tipo": "quitar-muro",
+      "rect": [
+        314,
+        385,
+        17,
+        260
+      ],
+      "motivo": "Puerta-ventana corrediza del quincho al patio, lado galería (dato del 29/12/2026, medidas estimadas)"
     }
   ],
   "_ayuda_aberturas": "aberturas: puertas (bisagra → cierre = hoja cerrada; 'abre' 1 o -1 elige de qué lado barre) y ventanas (p1 → p2 sobre el eje del muro, 'espesor' del muro). escaleras: tramos con pedadas, compensados y línea de corte. Todo en cm.",
@@ -1835,6 +1857,40 @@
         812
       ],
       "espesor": 15
+    },
+    {
+      "id": "pv-quincho-fondo",
+      "nivel": "pb",
+      "tipo": "ventana",
+      "subtipo": "corrediza",
+      "nombre": "Puerta-ventana corrediza quincho–patio, lado parrilla (medidas estimadas)",
+      "p1": [
+        322.5,
+        95
+      ],
+      "p2": [
+        322.5,
+        355
+      ],
+      "espesor": 15,
+      "estado": "estimado"
+    },
+    {
+      "id": "pv-quincho-galeria",
+      "nivel": "pb",
+      "tipo": "ventana",
+      "subtipo": "corrediza",
+      "nombre": "Puerta-ventana corrediza quincho–patio, lado galería (medidas estimadas)",
+      "p1": [
+        322.5,
+        385
+      ],
+      "p2": [
+        322.5,
+        645
+      ],
+      "espesor": 15,
+      "estado": "estimado"
     },
     {
       "id": "v-comedor",

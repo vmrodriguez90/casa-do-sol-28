@@ -269,8 +269,14 @@ def muros_pa():
 # ---------- aberturas ----------
 def ventana(a, piso):
     (x0, y0), (x1, y1) = a["p1"], a["p2"]
+    vertical = x0 == x1         # sobre un muro que corre de fondo a frente: se intercambian los ejes
+    if vertical: x0, y0, x1, y1 = y0, x0, y1, x1
+
+    def caja(nombre, u0, v0, u1, v1, *resto):
+        return globals()["caja"](nombre, *((v0, u0, v1, u1) if vertical else (u0, v0, u1, v1)), *resto)
+
     e = a["espesor"] / 2
-    if a["espesor"] == 15: y0 += .5     # el eje está redondeado: el muro va de 685 a 700 (o de 805 a 820)
+    if a["espesor"] == 15 and not vertical: y0 += .5     # el eje está redondeado: el muro va de 685 a 700 (o de 805 a 820)
     pv = a["id"].startswith("pv")
     z0 = piso if pv else piso + (ANTEPECHO_COCINA if a["id"] == "v-cocina" else ANTEPECHO)
     z1 = piso + DINTEL
@@ -278,7 +284,7 @@ def ventana(a, piso):
         caja("antepecho", x0, y0 - e, x1, y0 + e, piso - (.04 if a["nivel"] == "pa" else .1), z0, M["muro"])
         fuera = -1 if y0 < 1000 else 1
         caja("alféizar", x0 - 3, y0, x1 + 3, y0 + fuera * (e + 4), z0 - .03, z0 + .01, M["cemento"])
-    dintel(box(x0, y0 - e, x1, y0 + e), z1, a["nivel"])
+    dintel(box(y0 - e, x0, y0 + e, x1) if vertical else box(x0, y0 - e, x1, y0 + e), z1, a["nivel"])
     m, al = 5, M["alu"]
     caja("marco", x0, y0 - 5, x1, y0 + 5, z0, z0 + .05, al)
     caja("marco", x0, y0 - 5, x1, y0 + 5, z1 - .05, z1, al)
@@ -292,6 +298,7 @@ def ventana(a, piso):
 def dintel(pol, z, nivel):
     x, y = pol.centroid.x, pol.centroid.y
     if nivel == "pa": prisma("dintel", pol, z, lambda x, y: techo_pa(x, y) - .05, M["muro"], QPA)
+    elif y < 685: prisma("dintel", pol, z, lambda x, y: techo_q(x, y) - .05, M["muro"])
     elif x > 645: prisma("dintel", pol, z, PISO_PA - LOSA, M["muro"])
     elif x < 290: prisma("dintel", pol, z, PISO_ENT, M["muro"])
     else: prisma("dintel", pol, z, lambda x, y: techo_pb(x, y) - .05, M["muro"], QPB)
@@ -334,7 +341,7 @@ def pisos(nivel):
         m = "bano" if "bano" in a["id"] else "parquet" if nivel != "pb" or a["id"] == "estar" else \
             "cemento" if a["id"] in ("garage", "quincho") else "ceramica"
         pol = Polygon(a["poligono"]).buffer(5, join_style="mitre")
-        if nivel == "pa": pol = pol.difference(HUECO)
+        if nivel == "pa": pol = pol.difference(HUECO).difference(box(650, 1000, 765, 1330))
         prisma("piso " + a["nombre"], pol, z - .04, z, M[m])
 
 
@@ -550,10 +557,10 @@ def exterior(vista):
 # ---------- luz, cámara y render ----------
 VISTAS = {  # cámara y objetivo en cm del plano + altura en m; sol: azimut desde el norte y elevación
     "frente":   dict(cam=(640, 3080, 1.65), mira=(560, 1500), lente=30, shift=.10, sol=(118, 26), exp=.35),
-    "patio":    dict(cam=(1050, 45, 1.75), mira=(560, 760), lente=19, shift=.06, sol=(48, 48), exp=.35),
+    "patio":    dict(cam=(1050, 45, 1.75), mira=(530, 600), lente=18, shift=.06, sol=(48, 48), exp=.35),
     "aerea":    dict(cam=(-900, 3000, 13.5), mira=(520, 1080, 1.2), lente=35, sol=(300, 45), exp=.2),
     "corte-pb": dict(cam=(560, 2900, 34), mira=(550, 965, 0), lente=62, sol=(310, 60), exp=.35),
-    "corte-pa": dict(cam=(1180, 2350, 17), mira=(850, 1165, 2.7), lente=52, sol=(60, 60), exp=.35),
+    "corte-pa": dict(cam=(1060, 2050, 21), mira=(870, 1165, 2.7), lente=58, sol=(60, 60), exp=.35),
 }
 
 
@@ -613,7 +620,7 @@ def main():
         pisos("pa"); muros_pa(); aberturas("pa"); equipamiento("pa")
         CORTE = None
         if a.vista != "corte-pa": techo_alto()
-    alto = round(a.ancho * (1.25 if a.vista == "corte-pb" else .625))
+    alto = round(a.ancho * {"corte-pb": 1.25, "corte-pa": 1}.get(a.vista, .625))
     escena(VISTAS[a.vista], a.ancho, alto, a.muestras, a.hilos)
     a.salida.mkdir(parents=True, exist_ok=True)
     base = (a.salida / a.vista).resolve()
