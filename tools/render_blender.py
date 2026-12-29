@@ -589,7 +589,7 @@ def equipamiento(nivel):
                 caja("frente rack", r[0] - 1.6, a + .3, r[0], b - .3, piso + .08, piso + .41, M["frente"])
         elif t == "sillon":     # sin el tabique (proyecto del pasillo) se corre hasta la pared del garage
             d = 88 if PROYECTO == "pasillo-pa" else 0
-            sillon(r[0] - d, r[1], r[2] - d, r[3], piso, 1)
+            sillon_l(r[0] - d, r[1], r[2] - d, r[3], piso)
         elif t == "tv":
             caja(nom, r[0], r[1], r[2], r[3], piso + .51, piso + 1.05, M["negro"])
             for b in (r[1] + 15, r[3] - 18): caja("pie", r[0] - 8, b, r[2] + 8, b + 3, piso + .45, piso + .52, M["negro"])
@@ -636,6 +636,23 @@ def sillon(a0, b0, a1, b1, z, mira):
     for i in range(2): blando(caja("almohadón", X(20), b0 + 16 + i * w, X(f), b0 + 16 + (i + 1) * w, z + .28, z + .45, M["tela"]), .05)
     for d in (8, f - 10):
         for v in (b0 + 6, b1 - 9): caja("pata", X(d), v, X(d + 3), v + 3, z, z + .13, M["hierro"])
+
+
+def sillon_l(a0, b0, a1, b1, z, f=90):
+    """Sillón de 5 cuerpos en L: respaldo contra la pared oeste y la punta de la L del lado del fondo."""
+    t, h = M["tela"], M["hierro"]
+    blando(caja("sillón base", a0 + 4, b0 + 4, a0 + f - 4, b1 - 3, z + .12, z + .30, t), .03)
+    blando(caja("sillón base", a0 + f - 6, b0 + 4, a1 - 3, b0 + f - 4, z + .12, z + .30, t), .03)
+    blando(caja("sillón respaldo", a0 + 2, b0 + 2, a0 + 22, b1 - 2, z + .25, z + .80, t), .06)
+    blando(caja("sillón respaldo", a0 + 18, b0 + 2, a1 - 4, b0 + 22, z + .25, z + .80, t), .06)
+    blando(caja("apoyabrazos", a0 + 3, b1 - 16, a0 + f - 2, b1, z + .12, z + .58, t), .05)
+    blando(caja("apoyabrazos", a1 - 16, b0 + 3, a1, b0 + f - 2, z + .12, z + .58, t), .05)
+    blando(caja("almohadón", a0 + 20, b0 + 20, a0 + f, b0 + f, z + .28, z + .45, t), .05)            # esquina
+    w = (b1 - 16 - b0 - f) / 3
+    for i in range(3): blando(caja("almohadón", a0 + 20, b0 + f + i * w, a0 + f, b0 + f + (i + 1) * w, z + .28, z + .45, t), .05)
+    blando(caja("almohadón", a0 + f, b0 + 20, a1 - 16, b0 + f, z + .28, z + .45, t), .05)
+    for x, y in ((a0 + 8, b0 + 8), (a0 + 8, b1 - 12), (a0 + f - 12, b1 - 12), (a1 - 12, b0 + 8), (a1 - 12, b0 + f - 12)):
+        caja("pata", x, y, x + 3, y + 3, z, z + .13, h)
 
 
 def tubos(nombre, lineas, radio, mat, res=0):
@@ -960,6 +977,7 @@ def puntos_de_vista():
                        key=lambda q: math.dist(*q), default=(c[0], c[0]))
             if math.dist(a, b) > 40: break
         if b[1] > a[1]: a, b = b, a       # mirando al fondo (norte), con el sol del patio de frente
+        if nom == "Comedor": a, b = (520, 1380), (560, 1080)      # se ven juntos el sillón y la TV
         res.append(dict(nombre=nom, nivel=nivel, ojo=[a[0] / 100, -a[1] / 100, z], mira=[b[0] / 100, -b[1] / 100]))
     return res
 

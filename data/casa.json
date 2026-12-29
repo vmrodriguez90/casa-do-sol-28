@@ -1438,14 +1438,40 @@
       "id": "sillon-comedor",
       "nivel": "pb",
       "tipo": "sillon",
-      "nombre": "Sillón frente a la TV (medidas estimadas)",
+      "nombre": "Sillón de 5 cuerpos en L, 3,00 × 2,00 m (medidas estimadas)",
       "rect": [
         380,
-        1005,
-        90,
-        210
+        1040,
+        200,
+        300
       ],
-      "fijo": false
+      "fijo": false,
+      "poligono": [
+        [
+          380,
+          1040
+        ],
+        [
+          580,
+          1040
+        ],
+        [
+          580,
+          1130
+        ],
+        [
+          470,
+          1130
+        ],
+        [
+          470,
+          1340
+        ],
+        [
+          380,
+          1340
+        ]
+      ]
     }
   ],
   "correcciones": [
