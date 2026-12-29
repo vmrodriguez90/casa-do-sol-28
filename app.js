@@ -585,7 +585,7 @@
       } else if (m.tipo === "parrilla") {
         for (let i = 1; i < 6; i++) el("line", { x1: x + 8, y1: y + h * i / 6, x2: x + w - 8, y2: y + h * i / 6, class: "eq-linea-f" }, grupo);
       }
-      const corto = { heladera: "Heladera", horno: "Horno", lavarropas: "", anafe: "", bacha: "", parrilla: "Parrilla", mesa: "Mesa", barra: "Barra", banera: "", "ducha-panel": "", placard: "PL" }[m.tipo];
+      const corto = { heladera: "Heladera", horno: "Horno", lavarropas: "", anafe: "", bacha: "", parrilla: "Parrilla", mesa: "Mesa", barra: "Barra", banera: "", "ducha-panel": "", rack: "", placard: "PL" }[m.tipo];
       const txt = corto ?? (w > 120 || h > 120 ? m.nombre : "");
       if (txt) {
         const vertical = h > w * 2.2;
@@ -620,6 +620,14 @@
           const [x, y, w, h] = c.rect;
           if (c.tipo === "quitar-muro") el("rect", { x, y, width: w, height: h, class: "muro-quitado" }, g2);
           if (c.tipo === "agregar-muro") el("rect", { x, y, width: w, height: h, class: "muro-agregado" }, g2);
+        }
+        for (const h of (S.casa.huecos_escalera || []).filter((h) => h.nivel === nivel)) {
+          // el vano queda abierto a la altura del corte; la línea punteada es la pared que sigue arriba
+          const [x, y, w, a] = h.muro, gh = el("g", { class: "hueco" }, g2);
+          el("title", {}, gh, h.nombre);
+          el("rect", { x, y, width: w, height: a, class: "muro-quitado" }, gh);
+          const lados = a > w ? [[x, y, x, y + a], [x + w, y, x + w, y + a]] : [[x, y, x + w, y], [x, y + a, x + w, y + a]];
+          for (const [x1, y1, x2, y2] of lados) el("line", { x1, y1, x2, y2, class: "eq-cerrada" }, gh);
         }
         if (!opts.mini) dibujarEquipamiento(el("g", {}, raiz), nivel, capas.muebles !== false);
         dibujarAberturas(el("g", {}, raiz), nivel);

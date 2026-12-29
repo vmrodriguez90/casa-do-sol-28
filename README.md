@@ -87,7 +87,7 @@ El plano se dibuja así: los muros salen del PDF y todo lo demás (puertas, vent
 
 ```bash
 pip install bpy shapely
-python3 tools/render_blender.py frente                            # o patio, aerea, corte-pb, corte-pa
+python3 tools/render_blender.py frente                            # o patio, aerea, comedor, corte-pb, corte-pa
 python3 tools/render_blender.py patio --ancho 640 --muestras 12   # prueba rápida
 python3 tools/render_blender.py cocina                            # proyectos: pasillo, pasillo-arriba, cocina, cocina-planta, dormitorio, dormitorio-planta
 ```

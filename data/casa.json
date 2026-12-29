@@ -1394,6 +1394,45 @@
       ],
       "fijo": true,
       "revision": 43
+    },
+    {
+      "id": "mueble-alto-comedor",
+      "nivel": "pb",
+      "tipo": "mueble-alto",
+      "nombre": "Mueble vertical, del piso al techo (medidas estimadas)",
+      "rect": [
+        645,
+        1010,
+        55,
+        30
+      ],
+      "fijo": false
+    },
+    {
+      "id": "rack-tv",
+      "nivel": "pb",
+      "tipo": "rack",
+      "nombre": "Rack de TV, de punta a punta del hueco (medidas estimadas)",
+      "rect": [
+        657,
+        1040,
+        45,
+        200
+      ],
+      "fijo": false
+    },
+    {
+      "id": "tv-comedor",
+      "nivel": "pb",
+      "tipo": "tv",
+      "nombre": "TV",
+      "rect": [
+        676,
+        1060,
+        6,
+        96
+      ],
+      "fijo": false
     }
   ],
   "correcciones": [
@@ -1701,6 +1740,38 @@
         260
       ],
       "motivo": "Puerta-ventana corrediza del quincho al patio, lado galería (dato del 29/12/2026, medidas estimadas)"
+    }
+  ],
+  "_ayuda_huecos": "huecos_escalera: espacios abiertos debajo de una escalera. 'muro' [x, y, ancho, alto] es el tramo de pared que falta por debajo de la línea de la escalera; 'fondo' (opcional) es la x hasta donde llega el hueco cuando tiene un cierre atrás. La altura se calcula con la pendiente de la escalera.",
+  "huecos_escalera": [
+    {
+      "id": "hueco-tv",
+      "escalera": "esc-pa",
+      "nivel": "pb",
+      "nombre": "Hueco bajo la escalera de H°A°, abierto al comedor (rack y TV)",
+      "muro": [
+        655,
+        1010,
+        10,
+        230
+      ],
+      "fondo": 765,
+      "estado": "estimado",
+      "nota": "Lo dijo el dueño el 29/12/2026: unos 2 m de rack y todo el ancho de la escalera de fondo. El borde de arriba sigue la pendiente de la escalera."
+    },
+    {
+      "id": "hueco-madera",
+      "escalera": "esc-entrepiso",
+      "nivel": "pb",
+      "nombre": "Hueco bajo la escalera de madera, sin muebles",
+      "muro": [
+        290,
+        1055,
+        70,
+        15
+      ],
+      "estado": "estimado",
+      "nota": "Dato del 29/12/2026: abajo es hueco y no tiene mueble. En la foto del comedor la pared de piedra se ve entera, así que se dibuja abierto en la punta que da al fondo. Falta confirmar de qué lado se abre."
     }
   ],
   "_ayuda_aberturas": "aberturas: puertas (bisagra → cierre = hoja cerrada; 'abre' 1 o -1 elige de qué lado barre) y ventanas (p1 → p2 sobre el eje del muro, 'espesor' del muro). escaleras: tramos con pedadas, compensados y línea de corte. Todo en cm.",
