@@ -457,7 +457,7 @@
       "area_m2": 2.73,
       "cota_piso": "+0.10",
       "humedo": true,
-      "nota": "Ventilación forzada por conducto 4\". Mesada contra el fondo con, en orden: pileta, lavarropas y termotanque contra la pared. Está abierto hacia la cocina (dos pasos a los costados de la heladera) y hacia el pasillo. La pared del lado del pasillo solo existe a lo largo de la mesada. En el rincón junto a la medianera hay un placard (por ahí suben los caños de agua).",
+      "nota": "Ventilación forzada por conducto 4\". Mesada contra el fondo con, en orden: pileta, lavarropas y termotanque contra la pared. Está abierto hacia la cocina (dos pasos a los costados de la heladera: 1,00 m del lado del horno y ~0,70 m del lado del pasillo) y hacia el pasillo. La pared del lado del pasillo solo existe a lo largo de la mesada. En el rincón junto a la medianera hay un placard (por ahí suben los caños de agua).",
       "poligono": [
         [
           875,
@@ -1133,7 +1133,7 @@
       "tipo": "heladera",
       "nombre": "Heladera en mueble de melamina",
       "rect": [
-        912,
+        853,
         935,
         73,
         65
@@ -1578,24 +1578,12 @@
       "nivel": "pb",
       "tipo": "quitar-muro",
       "rect": [
-        875,
+        926,
         998,
-        37,
+        97,
         14
       ],
-      "motivo": "Paso abierto cocina–lavadero",
-      "revision": 5
-    },
-    {
-      "nivel": "pb",
-      "tipo": "quitar-muro",
-      "rect": [
-        985,
-        998,
-        38,
-        14
-      ],
-      "motivo": "Paso entre la heladera y la mesada",
+      "motivo": "Paso de 1,00 m entre la columna de la heladera y el mueble del horno (dato del 29/12/2026)",
       "revision": 27
     },
     {
@@ -1700,7 +1688,7 @@
       "rect": [
         850,
         998,
-        26,
+        3,
         14
       ],
       "motivo": "La pared cocina–lavadero termina antes del pasillo",
@@ -1711,9 +1699,9 @@
       "tipo": "quitar-muro",
       "rect": [
         864,
-        1008,
+        1010,
         12,
-        77
+        75
       ],
       "motivo": "La pared del lavadero empieza donde arranca la mesada",
       "revision": 25

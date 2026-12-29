@@ -923,7 +923,7 @@
         ],
         [
           "Circulación",
-          "~90 cm entre la isla y las mesadas cuando se acerca a trabajar; 70 cm de paso hacia el lavadero"
+          "~90 cm entre la isla y las mesadas cuando se acerca a trabajar; hacia el lavadero, 1,00 m entre la vitrina y el horno y ~70 cm del otro lado"
         ],
         [
           "Mueble del horno",
@@ -1328,25 +1328,25 @@
           "estilo": "demoler",
           "puntos": [
             [
-              912,
+              853,
               935
             ],
             [
-              985,
+              926,
               935
             ],
             [
-              985,
+              926,
               1000
             ],
             [
-              912,
+              853,
               1000
             ]
           ],
           "etiqueta": "sale",
           "etiqueta_en": [
-            948,
+            889,
             952
           ],
           "etiqueta_tam": 12
@@ -1548,25 +1548,25 @@
           "estilo": "nuevo",
           "puntos": [
             [
-              912,
+              853,
               962
             ],
             [
-              985,
+              926,
               962
             ],
             [
-              985,
+              926,
               1000
             ],
             [
-              912,
+              853,
               1000
             ]
           ],
           "etiqueta": "Vitrina",
           "etiqueta_en": [
-            948,
+            889,
             985
           ],
           "etiqueta_tam": 13

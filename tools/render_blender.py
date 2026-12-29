@@ -954,7 +954,7 @@ VISTAS = {  # cámara y objetivo en cm del plano + altura en m; sol: azimut desd
                               luces=[(470, 1330, 3.6, 60), (150, 1050, 4.4, 45)]),
     "cocina":            dict(proyecto="cocina-muebles", cam=(852, 1360, 1.5), mira=(852, 700), recorte=3.64, sin_vitrina=True, lente=36.8, shift=-.03, sol=(20, 42), exp=.6,
                               luces=[(800, 880, 2.6, 45), (960, 850, 2.6, 45)]),
-    "cocina-vitrina":    dict(proyecto="cocina-muebles", cam=(832, 782, 1.62), mira=(930, 1000, 1.05), lente=18, sol=(330, 42), exp=.6,
+    "cocina-vitrina":    dict(proyecto="cocina-muebles", cam=(862, 785, 1.62), mira=(925, 1000, 1.05), lente=17, sol=(330, 42), exp=.6,
                               luces=[(800, 880, 2.6, 45), (960, 850, 2.6, 45)]),
     "cocina-planta":     dict(proyecto="cocina-muebles", cam=(876, 1030, 7.8), mira=(876, 852, .4), lente=46, sol=(300, 62), exp=.35),
     "dormitorio":        dict(proyecto="dormitorio-tarima", cam=(300, 985, 4.4), mira=(1000, 985), recorte=4.22, lente=51, shift=-.155, shift_x=-.45, aspecto=.72, sol=(-30, 40), exp=.6,
